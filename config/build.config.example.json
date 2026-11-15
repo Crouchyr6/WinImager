@@ -1,0 +1,225 @@
+{
+  "schemaVersion": 2,
+  "paths": {
+    "workDir": "work",
+    "outputDir": "output",
+    "logDir": "logs",
+    "adkRoot": "auto"
+  },
+  "prerequisites": {
+    "allowBuildMismatch": false
+  },
+  "source": {
+    "isoPath": "input/iso/Win11_DE_x64.iso",
+    "edition": "Windows 11 Pro",
+    "minFreeGb": 60,
+    "autoDetect": false,
+    "autoDetectFolders": []
+  },
+  "languages": {
+    "base": "de-DE",
+    "additional": [
+      "en-US"
+    ],
+    "inputLocale": "0407:00000407",
+    "timeZone": "W. Europe Standard Time",
+    "lpFodIsoPath": "input/langpack/LanguagesAndOptionalFeatures.iso",
+    "fods": [
+      "Basic",
+      "OCR",
+      "Handwriting",
+      "TextToSpeech",
+      "Speech"
+    ]
+  },
+  "updates": {
+    "folder": "input/updates",
+    "items": [],
+    "requireLcu": true,
+    "resetBase": true,
+    "applyToBootWim": true,
+    "updateWinRe": true,
+    "catalog": {
+      "enabled": true,
+      "osVersion": "25H2",
+      "architecture": "x64",
+      "includeLcu": true,
+      "includeNet": true,
+      "includeSafeOs": true,
+      "allowPreview": false,
+      "extraQueries": []
+    }
+  },
+  "drivers": {
+    "root": "input/drivers",
+    "models": [
+      {
+        "id": "Latitude-XXXX",
+        "match": [
+          "Latitude XXXX"
+        ],
+        "path": "Latitude-XXXX",
+        "vendor": "Dell"
+      }
+    ],
+    "winpeStoragePack": "",
+    "onNoMatch": "prompt",
+    "vendors": [
+      "Dell",
+      "HP",
+      "Lenovo",
+      "Microsoft",
+      "Catalog"
+    ],
+    "vendorCatalogUrls": {
+      "dell": "",
+      "hp": "",
+      "lenovo": "",
+      "updateCatalog": "",
+      "surfacePacks": ""
+    }
+  },
+  "software": {
+    "items": [
+      {
+        "name": "Beispiel-Agent",
+        "enabled": true,
+        "installer": "input/software/Beispiel-Agent/Setup.exe",
+        "files": [
+          "input/software/Beispiel-Agent/agent-config.dat"
+        ],
+        "args": "/S",
+        "type": "exe",
+        "successCodes": [
+          0,
+          3010,
+          1641
+        ],
+        "detectService": "Beispiel-Agent",
+        "timeoutMin": 15,
+        "deleteStagingAfterInstall": true
+      }
+    ]
+  },
+  "apps": {
+    "remove": []
+  },
+  "features": {
+    "enable": [],
+    "disable": [],
+    "removePayload": false,
+    "failOnUnknown": true
+  },
+  "capabilities": {
+    "remove": [],
+    "add": []
+  },
+  "oobe": {
+    "hideEula": true,
+    "hideNetwork": true,
+    "hideAccount": true,
+    "hidePrivacy": true
+  },
+  "account": {
+    "name": "WinImagerSetup",
+    "passwordSource": "random-at-install",
+    "autoLogonCount": 3,
+    "cleanup": {
+      "mode": "task-on-join",
+      "action": "remove"
+    }
+  },
+  "productKey": {
+    "mode": "generic-pro"
+  },
+  "disk": {
+    "target": "auto-internal",
+    "layout": "gpt-uefi",
+    "efiMb": 260,
+    "recoveryMb": 1000,
+    "minDiskGb": 60
+  },
+  "safety": {
+    "confirmationMode": "type-serial-suffix"
+  },
+  "iso": {
+    "label": "WINIMAGER_W11",
+    "splitWim": "auto",
+    "splitSizeMb": 3800,
+    "fileSystem": "UDF",
+    "recompressWim": true
+  },
+  "phase2": {
+    "enabled": false,
+    "mode": "none",
+    "domain": {
+      "name": "",
+      "ou": "",
+      "computerNameMode": "windows",
+      "computerNamePrefix": ""
+    }
+  },
+  "logging": {
+    "level": "Info",
+    "keepBuilds": 10
+  },
+  "settings": {
+    "privacy": {
+      "disableAdvertisingId": false,
+      "disableTailoredExperiences": false,
+      "disableActivityHistory": false,
+      "disableLocation": false,
+      "disableWebSearch": false,
+      "disableConsumerContent": false,
+      "disableCopilot": false,
+      "disableRecall": false,
+      "disableWidgets": false,
+      "disableOneDriveSync": false
+    },
+    "telemetry": {
+      "level": "unchanged",
+      "disableFeedbackNotifications": false
+    },
+    "edge": {
+      "enabled": false,
+      "homepage": "",
+      "newTabPage": "",
+      "startupMode": "unchanged",
+      "showHomeButton": false,
+      "hideFirstRun": false
+    },
+    "defaultApps": {
+      "associationsFile": "",
+      "associations": []
+    },
+    "startMenu": {
+      "layoutFile": "",
+      "taskbarLayoutFile": ""
+    },
+    "bitlocker": {
+      "prepare": false,
+      "encryptionMethod": "XtsAes256",
+      "preventAutoDeviceEncryption": false
+    },
+    "power": {
+      "enabled": false,
+      "scheme": "unchanged",
+      "monitorTimeoutMin": -1,
+      "sleepTimeoutMin": -1,
+      "hibernate": "unchanged",
+      "fastStartup": "unchanged",
+      "lidCloseAction": "unchanged"
+    },
+    "registry": []
+  },
+  "smokeTest": {
+    "enabled": false,
+    "required": false,
+    "memoryGB": 8,
+    "diskGB": 100,
+    "cpuCount": 4,
+    "switchName": "",
+    "installTimeoutMin": 120,
+    "keepVm": false
+  }
+}

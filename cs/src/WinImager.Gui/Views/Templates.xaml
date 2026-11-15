@@ -1,0 +1,458 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:vm="clr-namespace:WinImager.Gui.ViewModels"
+                    xmlns:v="clr-namespace:WinImager.Gui.Views">
+
+    <v:BoolToVisibilityConverter x:Key="BoolToVis"/>
+    <v:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True"/>
+    <v:NonZeroToVisibilityConverter x:Key="NonZeroToVis"/>
+    <v:NullToVisibilityConverter x:Key="NotNullToVis"/>
+    <v:NullToVisibilityConverter x:Key="NullToVis" Invert="True"/>
+
+    <!-- ================= Felder (aus dem Datenmodell) ================= -->
+
+    <!-- Kopfzeile eines Feldes: Beschriftung + Info-Knopf (i), der eine Erklaerung mit Beispielen ein-/ausblendet -->
+    <DataTemplate x:Key="FieldHeader">
+        <StackPanel>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                <TextBlock Text="{Binding Label}" Style="{StaticResource LabelText}" VerticalAlignment="Center" MaxWidth="560"/>
+                <Button Style="{StaticResource IconButton}" Content="&#xE946;" Width="28" Height="28" Margin="6,0,0,0"
+                        Command="{Binding ToggleInfoCommand}" Visibility="{Binding HasInfo, Converter={StaticResource BoolToVis}}"
+                        ToolTip="Erklärung und Beispiele ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"/>
+            </StackPanel>
+            <Border Visibility="{Binding IsInfoOpen, Converter={StaticResource BoolToVis}}" Background="{DynamicResource BrushInfoBg}"
+                    CornerRadius="6" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
+                <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:BoolFieldViewModel}">
+        <StackPanel Margin="0,0,0,10">
+            <Border Style="{StaticResource SettingRow}">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <CheckBox Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Value, Mode=TwoWay}"
+                              AutomationProperties.Name="{Binding Label}">
+                        <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
+                    </CheckBox>
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE946;" Width="28" Height="28" Margin="8,0,0,0"
+                            Command="{Binding ToggleInfoCommand}" Visibility="{Binding HasInfo, Converter={StaticResource BoolToVis}}"
+                            ToolTip="Erklärung ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"/>
+                </Grid>
+            </Border>
+            <Border Visibility="{Binding IsInfoOpen, Converter={StaticResource BoolToVis}}" Background="{DynamicResource BrushInfoBg}"
+                    CornerRadius="6" Padding="14,10" Margin="0,6,0,0">
+                <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:TextFieldViewModel}">
+        <StackPanel Margin="0,0,0,16">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldHeader}" IsTabStop="False"/>
+            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" HorizontalAlignment="Left"
+                     Width="{Binding ControlWidth}" AutomationProperties.Name="{Binding Label}"/>
+            <TextBlock Style="{StaticResource ErrorText}" Text="{Binding Error}" Margin="0,4,0,0"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVis}}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:LinesFieldViewModel}">
+        <StackPanel Margin="0,0,0,16">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldHeader}" IsTabStop="False"/>
+            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ScrollingTextBox}"
+                     AcceptsReturn="True" TextWrapping="NoWrap" HorizontalAlignment="Left" Width="560" Height="104"
+                     VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                     v:Behaviors.ForwardWheel="True" AutomationProperties.Name="{Binding Label}"
+                     AutomationProperties.HelpText="Eine Eintragung pro Zeile"/>
+            <TextBlock Text="{Binding Hint}" Style="{StaticResource CaptionText}" Margin="2,4,0,0"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:EnumFieldViewModel}">
+        <StackPanel Margin="0,0,0,16">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldHeader}" IsTabStop="False"/>
+            <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Value, Mode=TwoWay}" HorizontalAlignment="Left" Width="320"
+                      AutomationProperties.Name="{Binding Label}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PathFieldViewModel}">
+        <StackPanel Margin="0,0,0,16">
+            <ContentControl Content="{Binding}" ContentTemplate="{StaticResource FieldHeader}" IsTabStop="False"/>
+            <Grid HorizontalAlignment="Left" Width="640">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Label}"/>
+                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="{Binding BrowseGlyph}" Command="{Binding Browse}"
+                        Margin="6,0,0,0" Width="38" Height="34" ToolTip="{Binding BrowseName}" AutomationProperties.Name="{Binding BrowseName}"/>
+            </Grid>
+        </StackPanel>
+    </DataTemplate>
+
+    <!-- ================= Schaltflaechen ================= -->
+
+    <DataTemplate DataType="{x:Type vm:ActionViewModel}">
+        <Button x:Name="Btn" Command="{Binding Command}" ToolTip="{Binding ToolTip}" Margin="0,0,10,10"
+                AutomationProperties.Name="{Binding Text}">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource IconText}" Text="{Binding Glyph}" Margin="0,0,8,0"/>
+                <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
+            </StackPanel>
+        </Button>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsPrimary}" Value="True">
+                <Setter TargetName="Btn" Property="Style" Value="{StaticResource AccentButton}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <ItemsPanelTemplate x:Key="WrapPanelTemplate">
+        <WrapPanel/>
+    </ItemsPanelTemplate>
+
+    <!-- ================= Abschnitte ================= -->
+
+    <DataTemplate DataType="{x:Type vm:FieldsSection}">
+        <Border Style="{StaticResource Card}" Padding="22,20,22,6">
+            <ItemsControl ItemsSource="{Binding Fields}" IsTabStop="False"/>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AdvancedSection}">
+        <StackPanel Margin="0,12,0,0">
+            <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleCommand}" HorizontalAlignment="Left" Padding="10,6"
+                    AutomationProperties.Name="Erweiterte Einstellungen ein- oder ausklappen">
+                <StackPanel Orientation="Horizontal">
+                    <TextBlock Style="{StaticResource IconText}" Text="{Binding Chevron}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
+                </StackPanel>
+            </Button>
+            <Border Style="{StaticResource Card}" Padding="22,20,22,6" Margin="0,8,0,0" Visibility="{Binding IsExpanded, Converter={StaticResource BoolToVis}}">
+                <ItemsControl ItemsSource="{Binding Fields}" IsTabStop="False"/>
+            </Border>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ActionsSection}">
+        <ItemsControl ItemsSource="{Binding Actions}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False" Margin="0,0,0,6"/>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:NoticeSection}">
+        <Border Background="{DynamicResource BrushInfoBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6"
+                Padding="14,10" Margin="0,0,0,16">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Style="{StaticResource IconText}" Text="&#xE946;" Foreground="{DynamicResource BrushAccent}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxWidth="820"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:GridSection}">
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding Grid.Title}" Style="{StaticResource SectionText}"/>
+                <TextBlock Text="{Binding Grid.Description}" Style="{StaticResource MutedText}" Margin="0,4,0,12"/>
+                <v:GridEditor DataContext="{Binding Grid}" Height="300"/>
+                <WrapPanel Margin="0,12,0,0">
+                    <Button Command="{Binding Grid.AddRowCommand}" Margin="0,0,10,0" AutomationProperties.Name="Zeile hinzufügen" ToolTip="Neue Zeile am Ende einfügen">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE710;" Margin="0,0,8,0"/><TextBlock Text="Zeile hinzufügen"/></StackPanel>
+                    </Button>
+                    <Button Command="{Binding Grid.RemoveCommand}" Margin="0,0,10,0" AutomationProperties.Name="Ausgewählte Zeile entfernen" ToolTip="Ausgewählte Zeile entfernen (Entf)">
+                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,8,0"/><TextBlock Text="Ausgewählte Zeile entfernen"/></StackPanel>
+                    </Button>
+                    <StackPanel Orientation="Horizontal" Visibility="{Binding Grid.CanReorder, Converter={StaticResource BoolToVis}}">
+                        <Button Command="{Binding Grid.MoveUpCommand}" Margin="0,0,6,0" Width="38" ToolTip="Nach oben" AutomationProperties.Name="Zeile nach oben">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70E;"/>
+                        </Button>
+                        <Button Command="{Binding Grid.MoveDownCommand}" Margin="0,0,10,0" Width="38" ToolTip="Nach unten" AutomationProperties.Name="Zeile nach unten">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70D;"/>
+                        </Button>
+                    </StackPanel>
+                </WrapPanel>
+                <ItemsControl ItemsSource="{Binding Grid.ExtraActions}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Windows-Apps -->
+    <DataTemplate DataType="{x:Type vm:AppItemViewModel}">
+        <CheckBox IsChecked="{Binding IsChecked, Mode=TwoWay}" Width="410" Margin="0,2,12,2" AutomationProperties.Name="{Binding Label}">
+            <StackPanel Margin="0,2">
+                <TextBlock Text="{Binding Label}"/>
+                <TextBlock Text="{Binding Pattern}" Style="{StaticResource CaptionText}"/>
+            </StackPanel>
+        </CheckBox>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:AppsSection}">
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="{Binding Apps.Summary}" Style="{StaticResource SectionText}"/>
+                <TextBlock Text="Haken gesetzt = App wird installiert (bleibt im Image). Haken entfernt = App wird nicht installiert, sondern aus dem Image entfernt. Geschützte System-Apps (Store, Sicherheit, Laufzeiten, Codecs) stehen hier nicht zur Auswahl und bleiben immer erhalten." Style="{StaticResource MutedText}" Margin="0,4,0,12"/>
+                <ItemsControl ItemsSource="{Binding Apps.Items}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False"/>
+                <TextBlock Text="Weitere Apps, die NICHT installiert werden sollen (eine pro Zeile)" Style="{StaticResource LabelText}" Margin="0,16,0,6"/>
+                <Border Background="{DynamicResource BrushInfoBg}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
+                    <StackPanel>
+                        <TextBlock Text="Hier stehen Apps, die nicht in der Liste oben vorkommen. Alles, was hier eingetragen ist, wird aus dem Image entfernt. Geschützte System-Apps werden auch hier nie entfernt." TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
+                        <TextBlock Text="Beispiele (je eine Zeile):" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                        <TextBlock Text="Microsoft.BingNews        genau diese App" Style="{StaticResource CaptionText}" FontFamily="Consolas"/>
+                        <TextBlock Text="*Xbox*                    alle Apps, deren Name &quot;Xbox&quot; enthält" Style="{StaticResource CaptionText}" FontFamily="Consolas"/>
+                        <TextBlock Text="Clipchamp.*               alle Apps, die mit &quot;Clipchamp.&quot; beginnen" Style="{StaticResource CaptionText}" FontFamily="Consolas"/>
+                        <TextBlock Text="Den exakten Namen zeigt &quot;Inventar aus ISO lesen...&quot;. * steht für beliebigen Text. Ein Muster ohne Treffer ergibt nur eine Warnung im Log." TextWrapping="Wrap" Style="{StaticResource CaptionText}" Margin="0,8,0,0"/>
+                    </StackPanel>
+                </Border>
+                <TextBox Text="{Binding Apps.Extra, UpdateSourceTrigger=PropertyChanged}" Style="{StaticResource ScrollingTextBox}" AcceptsReturn="True"
+                         HorizontalAlignment="Left" Width="560" Height="96" v:Behaviors.ForwardWheel="True"
+                         AutomationProperties.Name="Weitere Apps, die nicht installiert werden, eine pro Zeile"/>
+                <WrapPanel Margin="0,14,0,0">
+                    <Button Command="{Binding Apps.InstallAllCommand}" Style="{StaticResource AccentButton}" Margin="0,0,10,0" Content="Alles installieren" ToolTip="Alle Haken setzen und die freie Liste leeren: keine App wird entfernt"/>
+                    <Button Command="{Binding Apps.UninstallAllCommand}" Margin="0,0,10,0" Content="Alles deinstallieren" ToolTip="Alle Haken entfernen: alle Apps der Liste werden aus dem Image entfernt"/>
+                    <Button Command="{Binding Apps.TypicalCommand}" Margin="0,0,10,0" Content="Empfohlene Auswahl" ToolTip="Typische Fremd- und Spiele-Apps abwählen, den Rest behalten"/>
+                    <Button Command="{Binding Apps.InventoryCommand}" Margin="0,0,10,0" Content="Inventar aus ISO lesen..."/>
+                </WrapPanel>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <!-- Treiber: Quellen als Kacheln -->
+    <DataTemplate DataType="{x:Type vm:DriverSourceViewModel}">
+        <Border x:Name="Tile" Width="300" Margin="0,0,12,12" Padding="16,14" CornerRadius="8" BorderThickness="1"
+                Background="{DynamicResource BrushSurfaceAlt}" BorderBrush="{DynamicResource BrushBorder}">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Border x:Name="Mono" Width="40" Height="40" CornerRadius="8" Background="{DynamicResource BrushControl}"
+                            BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1">
+                        <TextBlock x:Name="MonoText" Text="{Binding Monogram}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <TextBlock Text="{Binding Name}" Style="{StaticResource SectionText}" FontSize="15" Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="210"/>
+                </StackPanel>
+                <TextBlock Grid.Row="1" Text="{Binding Description}" Style="{StaticResource MutedText}" Margin="0,10,0,12" FontSize="13"/>
+                <CheckBox Grid.Row="2" Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding IsEnabled, Mode=TwoWay}" IsEnabled="{Binding CanToggle}"
+                          AutomationProperties.Name="{Binding ToggleName}">
+                    <TextBlock Text="{Binding ToggleText}"/>
+                </CheckBox>
+            </Grid>
+        </Border>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding IsEnabled}" Value="True">
+                <Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Tile" Property="BorderThickness" Value="2"/>
+                <Setter TargetName="Mono" Property="Background" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Mono" Property="BorderBrush" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="MonoText" Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DriverSourcesSection}">
+        <Border Style="{StaticResource Card}">
+            <StackPanel>
+                <TextBlock Text="Treiberquellen" Style="{StaticResource SectionText}"/>
+                <TextBlock Text="{Binding Drivers.EnabledSummary}" Style="{StaticResource MutedText}" Margin="0,4,0,14"
+                           AutomationProperties.LiveSetting="Polite"/>
+                <ItemsControl ItemsSource="{Binding Drivers.Sources}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:DriverActionsSection}">
+        <ItemsControl ItemsSource="{Binding Drivers.Actions}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False" Margin="0,0,0,6"/>
+    </DataTemplate>
+
+    <!-- Anwenden: Schritte mit Statussymbol -->
+    <DataTemplate DataType="{x:Type vm:StepViewModel}">
+        <Grid Margin="0,3" MinHeight="26" AutomationProperties.Name="{Binding AutomationName}">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="30"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBlock x:Name="Icon" Style="{StaticResource IconText}" Text="&#xEA3A;" Foreground="{DynamicResource BrushTextMuted}" RenderTransformOrigin="0.5,0.5">
+                <TextBlock.RenderTransform>
+                    <RotateTransform x:Name="Spin" Angle="0"/>
+                </TextBlock.RenderTransform>
+            </TextBlock>
+            <TextBlock x:Name="Title" Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+            <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+        </Grid>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding State}" Value="Running">
+                <Setter TargetName="Icon" Property="Text" Value="&#xE895;"/>
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
+                <Setter TargetName="Title" Property="FontWeight" Value="SemiBold"/>
+                <DataTrigger.EnterActions>
+                    <BeginStoryboard x:Name="SpinStory">
+                        <Storyboard RepeatBehavior="Forever">
+                            <DoubleAnimation Storyboard.TargetName="Spin" Storyboard.TargetProperty="Angle" From="0" To="360" Duration="0:0:1.6"/>
+                        </Storyboard>
+                    </BeginStoryboard>
+                </DataTrigger.EnterActions>
+                <DataTrigger.ExitActions>
+                    <StopStoryboard BeginStoryboardName="SpinStory"/>
+                </DataTrigger.ExitActions>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Done">
+                <Setter TargetName="Icon" Property="Text" Value="&#xE73E;"/>
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushSuccess}"/>
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Warning">
+                <Setter TargetName="Icon" Property="Text" Value="&#xE7BA;"/>
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Failed">
+                <Setter TargetName="Icon" Property="Text" Value="&#xE711;"/>
+                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                <Setter TargetName="Title" Property="FontWeight" Value="SemiBold"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding State}" Value="Skipped">
+                <Setter TargetName="Icon" Property="Text" Value="&#xE738;"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:ApplySection}">
+        <StackPanel>
+            <WrapPanel Margin="0,0,0,6">
+                <Button Command="{Binding Apply.CheckCommand}" Margin="0,0,10,10" ToolTip="Prüft Voraussetzungen und Konfiguration, ohne zu bauen (--check-only)">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE73E;" Margin="0,0,8,0"/><TextBlock Text="Voraussetzungen prüfen"/></StackPanel>
+                </Button>
+                <Button Command="{Binding Apply.BuildCommand}" Style="{StaticResource AccentButton}" Margin="0,0,10,10" ToolTip="Baut die ISO">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE768;" Margin="0,0,8,0"/><TextBlock Text="ISO erstellen"/></StackPanel>
+                </Button>
+                <Button Command="{Binding Apply.AbortCommand}" Margin="0,0,10,10" ToolTip="Erster Klick: nach dem aktuellen Schritt abbrechen. Zweiter Klick: sofort beenden.">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE71A;" Margin="0,0,8,0"/><TextBlock Text="{Binding Apply.AbortLabel}"/></StackPanel>
+                </Button>
+                <Button Command="{Binding Apply.OpenLogCommand}" Margin="0,0,10,10" ToolTip="Log-Ordner des laufenden bzw. letzten Builds öffnen">
+                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xED25;" Margin="0,0,8,0"/><TextBlock Text="Log-Ordner öffnen"/></StackPanel>
+                </Button>
+            </WrapPanel>
+
+            <Border Style="{StaticResource SettingRow}" Margin="0,0,0,12" MaxWidth="640" HorizontalAlignment="Left">
+                <CheckBox Style="{StaticResource ToggleSwitchStyle}" IsChecked="{Binding Apply.SmokeAfterBuild, Mode=TwoWay}" Width="600"
+                          AutomationProperties.Name="Nach dem Build automatisch in Hyper-V testen (Smoke-Test)"
+                          ToolTip="Entspricht dem Kommandozeilenschalter --smoke-test bzw. --no-smoke-test">
+                    <TextBlock Text="Nach dem Build in Hyper-V testen (Smoke-Test, 20-60 Minuten)" TextWrapping="Wrap"/>
+                </CheckBox>
+            </Border>
+
+            <Border x:Name="Banner" Visibility="{Binding Apply.HasResult, Converter={StaticResource BoolToVis}}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16"
+                    BorderThickness="1" Background="{DynamicResource BrushInfoBg}" BorderBrush="{DynamicResource BrushBorder}"
+                    AutomationProperties.LiveSetting="Assertive">
+                <TextBlock Text="{Binding Apply.ResultText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding Apply.StepText}" Style="{StaticResource SectionText}" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock Grid.Column="1" Text="{Binding Apply.PercentText}" Style="{StaticResource MutedText}" Margin="12,0,0,0"/>
+                    </Grid>
+                    <ProgressBar Value="{Binding Apply.Percent, Mode=OneWay}" IsIndeterminate="{Binding Apply.IsIndeterminate}" Margin="0,12,0,4"
+                                 AutomationProperties.Name="Fortschritt"/>
+                    <ScrollViewer MaxHeight="300" VerticalScrollBarVisibility="Auto" Margin="0,10,0,0" Focusable="False"
+                                  Visibility="{Binding Apply.HasSteps, Converter={StaticResource BoolToVis}}">
+                        <ItemsControl ItemsSource="{Binding Apply.Steps}" IsTabStop="False"/>
+                    </ScrollViewer>
+                </StackPanel>
+            </Border>
+
+            <Border Style="{StaticResource Card}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="Protokoll (live)" Style="{StaticResource SectionText}" VerticalAlignment="Center"/>
+                        <CheckBox Grid.Column="1" Content="Automatisch scrollen" IsChecked="{Binding Apply.AutoScroll}" Margin="0,0,14,0" VerticalAlignment="Center"/>
+                        <Button Grid.Column="2" Style="{StaticResource SubtleButton}" Command="{Binding Apply.CopyLogCommand}" Margin="0,0,6,0" ToolTip="Log in die Zwischenablage kopieren" AutomationProperties.Name="Log kopieren">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE8C8;" Margin="0,0,8,0"/><TextBlock Text="Kopieren"/></StackPanel>
+                        </Button>
+                        <Button Grid.Column="3" Style="{StaticResource SubtleButton}" Command="{Binding Apply.ClearLogCommand}" ToolTip="Anzeige leeren (die Logdatei bleibt erhalten)" AutomationProperties.Name="Anzeige leeren">
+                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,8,0"/><TextBlock Text="Leeren"/></StackPanel>
+                        </Button>
+                    </Grid>
+                    <TextBox Style="{StaticResource LogBox}" Text="{Binding Apply.LogText, Mode=OneWay}" Height="360"
+                             v:Behaviors.AutoScroll="{Binding Apply.AutoScroll}" AutomationProperties.Name="Build-Protokoll"/>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+        <DataTemplate.Triggers>
+            <DataTrigger Binding="{Binding Apply.Result}" Value="Success">
+                <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushSuccessBg}"/>
+                <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushSuccess}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Apply.Result}" Value="Warning">
+                <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushWarningBg}"/>
+                <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushWarning}"/>
+            </DataTrigger>
+            <DataTrigger Binding="{Binding Apply.Result}" Value="Error">
+                <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushDangerBg}"/>
+                <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushDanger}"/>
+            </DataTrigger>
+        </DataTemplate.Triggers>
+    </DataTemplate>
+
+    <!-- ================= Seiten ================= -->
+
+    <DataTemplate DataType="{x:Type vm:PageViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="32,6,32,36">
+                <TextBlock Text="{Binding Title}" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="{Binding Help}" Style="{StaticResource MutedText}" Margin="0,8,0,22" MaxWidth="900" HorizontalAlignment="Left"/>
+                <ItemsControl ItemsSource="{Binding Sections}" IsTabStop="False"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SearchResultViewModel}">
+        <Border Style="{StaticResource Card}" Padding="20,14,20,6" Margin="0,0,0,12">
+            <StackPanel>
+                <Grid Margin="0,0,0,10">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding PageTitle}" Style="{StaticResource CaptionText}" VerticalAlignment="Center"/>
+                    <Button Grid.Column="1" Style="{StaticResource SubtleButton}" Command="{Binding GoCommand}" Content="Zur Seite" MinHeight="28" Padding="10,2"
+                            AutomationProperties.Name="{Binding GoName}"/>
+                </Grid>
+                <TextBlock Text="{Binding Title}" Style="{StaticResource LabelText}" Margin="0,0,0,12"
+                           Visibility="{Binding Field, Converter={StaticResource NullToVis}}"/>
+                <ContentControl Content="{Binding Field}" IsTabStop="False"/>
+            </StackPanel>
+        </Border>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SearchViewModel}">
+        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="32,6,32,36">
+                <TextBlock Text="Suche" Style="{StaticResource TitleText}"/>
+                <TextBlock Text="{Binding Header}" Style="{StaticResource MutedText}" Margin="0,8,0,22" AutomationProperties.LiveSetting="Polite"/>
+                <ItemsControl ItemsSource="{Binding Results}" IsTabStop="False"/>
+            </StackPanel>
+        </ScrollViewer>
+    </DataTemplate>
+</ResourceDictionary>

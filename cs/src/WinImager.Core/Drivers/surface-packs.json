@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "_hinweis": [
+    "Pflegbare Tabelle Modell -> Treiber-Paket fuer Microsoft Surface (kein stabiler, maschinenlesbarer Katalog bekannt).",
+    "Eintraege mit leerer 'url' werden ignoriert. 'url' muss ein DIREKTER HTTPS-Link auf microsoft.com sein (z. B. download.microsoft.com/download/.../SurfaceXxx_Win11_....msi),",
+    "NICHT die Download-Center-Seite (details.aspx). Den Link auf der Surface-Treiberseite im Download Center ermitteln und hier eintragen.",
+    "'match' = Teilstrings des WMI-Modells (Win32_ComputerSystem.Model), 'skus' = Teilstrings von SystemSKUNumber (z. B. Surface_Laptop_4_1950). 'format' = msi | zip | cab. 'os' = Windows11 | Windows10.",
+    "'sha256' ist optional, aber empfohlen. Pfad dieser Datei ueber drivers.vendorCatalogUrls.surfacePacks in der Konfiguration setzen."
+  ],
+  "_beispiel": {
+    "model": "Surface Laptop 4",
+    "match": [ "Surface Laptop 4" ],
+    "skus": [ "Surface_Laptop_4_1950", "Surface_Laptop_4_1951" ],
+    "version": "TT.MM.JJJJ oder Build-Nummer",
+    "url": "https://download.microsoft.com/download/<GUID>/<Datei>.msi",
+    "sha256": "",
+    "format": "msi",
+    "os": "Windows11"
+  },
+  "packs": []
+}

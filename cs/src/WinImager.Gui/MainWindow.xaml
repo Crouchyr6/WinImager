@@ -1,0 +1,171 @@
+<Window x:Class="WinImager.Gui.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="clr-namespace:WinImager.Gui.ViewModels"
+        Title="{Binding WindowTitle}" Icon="/Assets/app.ico" Width="1320" Height="860" MinWidth="1000" MinHeight="620"
+        WindowStartupLocation="CenterScreen" d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" Closing="Window_Closing" SourceInitialized="Window_SourceInitialized">
+
+    <Window.InputBindings>
+        <KeyBinding Gesture="Ctrl+S" Command="{Binding SaveCommand}"/>
+        <KeyBinding Gesture="Ctrl+Shift+S" Command="{Binding SaveAsCommand}"/>
+        <KeyBinding Gesture="Ctrl+O" Command="{Binding OpenCommand}"/>
+        <KeyBinding Gesture="Ctrl+N" Command="{Binding NewCommand}"/>
+        <KeyBinding Gesture="Ctrl+B" Command="{Binding ToggleNavCommand}"/>
+        <KeyBinding Gesture="F5" Command="{Binding ValidateCommand}"/>
+    </Window.InputBindings>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- ===== Kopfbereich: Navigation einklappen, Marke, Preset, Aktionen, Design ===== -->
+        <Border Grid.Row="0" Padding="12,10,18,10" Background="{DynamicResource BrushWindow}">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <Button Style="{StaticResource IconButton}" Content="&#xE700;" Command="{Binding ToggleNavCommand}" VerticalAlignment="Center"
+                        ToolTip="Navigation ein-/ausklappen (Strg+B)" AutomationProperties.Name="Navigation ein- oder ausklappen"/>
+
+                <StackPanel Grid.Column="1" Orientation="Horizontal" Margin="8,0,28,0" VerticalAlignment="Center">
+                    <Image Source="/Assets/logo.png" Width="32" Height="32" RenderOptions.BitmapScalingMode="HighQuality" AutomationProperties.Name="WinImager-Logo"/>
+                    <TextBlock Text="WinImager ISO Builder" FontSize="17" FontWeight="SemiBold" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,16,0">
+                    <Border Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6" Padding="12,5">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Text="Preset" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBlock Text="{Binding PresetLabel}" FontWeight="SemiBold" VerticalAlignment="Center" ToolTip="{Binding ConfigPath}"
+                                       TextTrimming="CharacterEllipsis" MaxWidth="320" AutomationProperties.Name="{Binding PresetLabel}"/>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+
+                <StackPanel Grid.Column="3" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource IconButton}" Content="&#xE710;" Command="{Binding NewCommand}" ToolTip="Neues Preset (Strg+N)" AutomationProperties.Name="Neues Preset"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE8E5;" Command="{Binding OpenCommand}" ToolTip="Preset öffnen (Strg+O)" AutomationProperties.Name="Preset öffnen"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE792;" Command="{Binding SaveAsCommand}" ToolTip="Speichern unter (Strg+Umschalt+S)" AutomationProperties.Name="Speichern unter"/>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE9D5;" Command="{Binding ValidateCommand}" ToolTip="Konfiguration prüfen (F5)" AutomationProperties.Name="Konfiguration prüfen" Margin="0,0,10,0"/>
+                    <Button Style="{StaticResource AccentButton}" Command="{Binding SaveCommand}" ToolTip="Speichern (Strg+S)" AutomationProperties.Name="Speichern">
+                        <StackPanel Orientation="Horizontal">
+                            <TextBlock Style="{StaticResource IconText}" Text="&#xE74E;" Margin="0,0,8,0"/>
+                            <TextBlock Text="Speichern"/>
+                        </StackPanel>
+                    </Button>
+                </StackPanel>
+
+                <StackPanel Grid.Column="4" Orientation="Horizontal" VerticalAlignment="Center" Margin="18,0,0,0">
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE790;" Margin="0,0,8,0" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <ComboBox ItemsSource="{Binding ThemeOptions}" SelectedItem="{Binding SelectedTheme, Mode=TwoWay}" DisplayMemberPath="Text" Width="110"
+                              ToolTip="Design: System, Hell oder Dunkel" AutomationProperties.Name="Design"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+
+        <!-- ===== Navigation + Inhalt ===== -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <Border Background="{DynamicResource BrushSidebar}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,1,0" Width="{Binding NavWidth}">
+                <ListBox x:Name="Nav" Style="{StaticResource NavListBox}" ItemsSource="{Binding NavView}" SelectedItem="{Binding SelectedNav, Mode=TwoWay}"
+                         AutomationProperties.Name="Navigation" Margin="0,6,0,6">
+                    <ListBox.GroupStyle>
+                        <GroupStyle>
+                            <GroupStyle.HeaderTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Name}" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Margin="22,14,8,4"
+                                               Visibility="{Binding DataContext.NavCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolToVis}}"/>
+                                </DataTemplate>
+                            </GroupStyle.HeaderTemplate>
+                        </GroupStyle>
+                    </ListBox.GroupStyle>
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid Margin="6,0,8,0" ToolTip="{Binding Title}" AutomationProperties.Name="{Binding Title}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="40"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Style="{StaticResource IconText}" Text="{Binding Glyph}" FontSize="17"/>
+                                <TextBlock Grid.Column="1" Text="{Binding Title}" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"
+                                           Visibility="{Binding DataContext.NavCompact, RelativeSource={RelativeSource AncestorType=Window}, Converter={StaticResource InvBoolToVis}}"/>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </Border>
+
+            <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Suchfeld ueber den Seiten -->
+                <Grid Grid.Row="0" Margin="32,14,32,14" MaxWidth="1000" HorizontalAlignment="Stretch">
+                    <TextBox x:Name="SearchBox" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}" Padding="40,6,40,6"
+                             AutomationProperties.Name="Einstellungen durchsuchen" ToolTip="Einstellungen durchsuchen (Strg+F)">
+                        <TextBox.InputBindings>
+                            <KeyBinding Key="Escape" Command="{Binding ClearSearchCommand}"/>
+                        </TextBox.InputBindings>
+                    </TextBox>
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xE721;" HorizontalAlignment="Left" Margin="14,0,0,0" IsHitTestVisible="False"
+                               Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Text="Einstellungen durchsuchen   (Strg+F)" Foreground="{DynamicResource BrushTextMuted}" Margin="42,0,0,0" VerticalAlignment="Center"
+                               IsHitTestVisible="False">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="Visibility" Value="Collapsed"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Text, ElementName=SearchBox}" Value="">
+                                        <Setter Property="Visibility" Value="Visible"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <Button Style="{StaticResource IconButton}" Content="&#xE711;" Command="{Binding ClearSearchCommand}" HorizontalAlignment="Right" Width="30" Height="28" Margin="0,0,4,0"
+                            FontSize="12" ToolTip="Suche leeren (Esc)" AutomationProperties.Name="Suche leeren" Focusable="False"
+                            Visibility="{Binding SearchText.Length, Converter={StaticResource NonZeroToVis}}"/>
+                </Grid>
+
+                <ContentControl Grid.Row="1" Content="{Binding Current}" IsTabStop="False" Focusable="False"/>
+            </Grid>
+        </Grid>
+
+        <!-- ===== Statusleiste ===== -->
+        <Border Grid.Row="2" Background="{DynamicResource BrushSurfaceAlt}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,1,0,0" Padding="18,7">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Status}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" FontSize="13"
+                           ToolTip="{Binding Status}" AutomationProperties.LiveSetting="Polite" AutomationProperties.Name="Status"/>
+                <StackPanel Grid.Column="1" Orientation="Horizontal">
+                    <StackPanel Orientation="Horizontal" Margin="0,0,18,0" Visibility="{Binding IsBuildRunning, Converter={StaticResource BoolToVis}}">
+                        <TextBlock Text="Build läuft" FontSize="12" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                        <ProgressBar IsIndeterminate="True" Width="120" Height="4" VerticalAlignment="Center" AutomationProperties.Name="Build läuft"/>
+                    </StackPanel>
+                    <TextBlock Style="{StaticResource IconText}" Text="&#xEA18;" FontSize="13" Margin="0,0,6,0" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Text="{Binding AdminText}" FontSize="12" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
+                               ToolTip="Der Build benötigt Administratorrechte (Start über Start-Gui.cmd)"/>
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

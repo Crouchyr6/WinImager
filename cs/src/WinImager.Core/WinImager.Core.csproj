@@ -1,0 +1,21 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable><LangVersion>latest</LangVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- WMI-Geraeteerkennung (Drivers/WmiDeviceInfoSource.cs). Kompiliert auf allen Plattformen; Aufrufe sind per OperatingSystem.IsWindows() geschuetzt. -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- Pflegbare Surface-Tabelle neben die Assembly kopieren (Standardpfad der Surface-Provider-Tabelle). -->
+    <None Update="Drivers\surface-packs.json">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </None>
+  </ItemGroup>
+
+</Project>

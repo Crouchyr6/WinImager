@@ -1,0 +1,75 @@
+<v:DialogWindow x:Class="WinImager.Gui.Views.LanguageDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:v="clr-namespace:WinImager.Gui.Views"
+                Title="Sprachen auswählen" Width="800" Height="780" MinWidth="640" MinHeight="560" ResizeMode="CanResizeWithGrip">
+    <Grid Margin="24,20,24,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <ScrollViewer VerticalScrollBarVisibility="Auto" MaxHeight="400" Focusable="False">
+            <StackPanel Margin="0,0,10,0">
+                <TextBlock Text="{Binding SourceInfo}" Style="{StaticResource MutedText}" Margin="0,0,0,8" AutomationProperties.LiveSetting="Polite"/>
+                <Button Content="Aus ISO/Ordner einlesen" Command="{Binding ScanCommand}" HorizontalAlignment="Left"/>
+
+                <TextBlock Text="Basissprache (Windows-Anzeigesprache)" Style="{StaticResource LabelText}" Margin="0,16,0,6"/>
+                <ComboBox ItemsSource="{Binding BaseChoices}" SelectedValuePath="Tag" DisplayMemberPath="Text" SelectedValue="{Binding BaseTag, Mode=TwoWay}"
+                          AutomationProperties.Name="Basissprache"/>
+
+                <TextBlock Text="Tastatur" Style="{StaticResource LabelText}" Margin="0,14,0,6"/>
+                <ComboBox ItemsSource="{Binding Keyboards}" SelectedValuePath="Value" DisplayMemberPath="Text" SelectedValue="{Binding KeyboardValue, Mode=TwoWay}"
+                          AutomationProperties.Name="Tastatur"/>
+
+                <TextBlock Text="Zeitzone" Style="{StaticResource LabelText}" Margin="0,14,0,6"/>
+                <ComboBox ItemsSource="{Binding TimeZones}" SelectedValuePath="Id" DisplayMemberPath="Text" SelectedValue="{Binding TimeZoneId, Mode=TwoWay}"
+                          AutomationProperties.Name="Zeitzone"/>
+
+                <TextBlock Text="Sprach-Features (Features on Demand, gelten für alle gewählten Sprachen)" Style="{StaticResource LabelText}" Margin="0,16,0,6"/>
+                <ItemsControl ItemsSource="{Binding Fods}" IsTabStop="False">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Name}" IsChecked="{Binding IsChecked, Mode=TwoWay}" Margin="0,2,20,2"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </StackPanel>
+        </ScrollViewer>
+
+        <StackPanel Grid.Row="1" Margin="0,16,0,6">
+            <TextBlock Text="Zusätzliche Anzeigesprachen (Haken setzen)" Style="{StaticResource LabelText}" Margin="0,0,0,6"/>
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+                <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" ToolTip="Filter, z. B. &quot;fran&quot; oder &quot;en-&quot;"
+                         AutomationProperties.Name="Sprachen filtern"/>
+                <TextBlock Grid.Column="1" Text="{Binding SelectedSummary}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="14,0,0,0"/>
+            </Grid>
+        </StackPanel>
+
+        <Border Grid.Row="2" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="4" Background="{DynamicResource BrushSurface}">
+            <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                <ItemsControl ItemsSource="{Binding LanguagesView}" Margin="10,6" IsTabStop="False">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding Text}" IsChecked="{Binding IsSelected, Mode=TwoWay}" Margin="0,2"/>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,16,0,0">
+            <Button Content="Übernehmen" IsDefault="True" Style="{StaticResource AccentButton}" MinWidth="110" Click="Ok_Click"/>
+            <Button Content="Abbrechen" IsCancel="True" MinWidth="110" Margin="10,0,0,0"/>
+        </StackPanel>
+    </Grid>
+</v:DialogWindow>

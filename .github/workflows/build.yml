@@ -1,0 +1,113 @@
+name: Build und Test
+
+on:
+  push:
+    branches: [main, "claude/**"]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: cs
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+
+      - name: Wiederherstellen
+        run: dotnet restore WinImagerBuilder.sln
+
+      - name: Bauen (Release)
+        run: dotnet build WinImagerBuilder.sln -c Release --no-restore
+
+      - name: Tests (Windows)
+        run: dotnet test tests/WinImager.Tests -c Release --no-build --logger "trx;LogFileName=tests.trx" --results-directory ../TestResults
+
+      - name: Testergebnis hochladen
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: testergebnis
+          path: TestResults/*.trx
+
+      - name: Veröffentlichen (GUI, eigenständig, win-x64)
+        run: dotnet publish src/WinImager.Gui -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:SourceRevisionId=${{ github.sha }} -o ../dist/WinImager
+
+      - name: Veröffentlichen (Kommandozeile, eigenständig, win-x64)
+        run: dotnet publish src/WinImager.Cli -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:SourceRevisionId=${{ github.sha }} -o ../dist/WinImager
+
+      - name: Paket packen
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: |
+          Get-ChildItem dist/WinImager | Select-Object Name, Length | Format-Table
+          Compress-Archive -Path dist/WinImager/* -DestinationPath WinImager-win-x64.zip
+
+      - name: Installer bauen (Inno Setup)
+        shell: pwsh
+        working-directory: ${{ github.workspace }}
+        run: |
+          $version = ([xml](Get-Content cs/Directory.Build.props)).Project.PropertyGroup.Version
+          $iscc = "${env:ProgramFiles(x86)}\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { choco install innosetup -y --no-progress | Out-Null }
+          & $iscc "/DAppVersion=$version" "/DSourceDir=$pwd\dist\WinImager" "/DOutputDir=$pwd" installer\WinImager.iss
+          if ($LASTEXITCODE -ne 0) { throw "ISCC fehlgeschlagen ($LASTEXITCODE)" }
+          Move-Item "WinImager-Setup-$version.exe" WinImager-Setup.exe
+
+      - name: Paket hochladen
+        uses: actions/upload-artifact@v4
+        with:
+          name: WinImager-win-x64
+          path: |
+            WinImager-win-x64.zip
+            WinImager-Setup.exe
+
+  vorabversion:
+    # Bei jedem Push: feste Download-Seite "Vorabversion" unter Releases aktualisieren (nur Push, nicht bei Pull Requests).
+    if: github.event_name == 'push' && !startsWith(github.ref, 'refs/tags/')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WinImager-win-x64
+      - name: Release "vorabversion" neu anlegen
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          short="${GITHUB_SHA::7}"
+          gh release delete vorabversion --cleanup-tag --yes || true
+          gh release create vorabversion WinImager-Setup.exe WinImager-win-x64.zip \
+            --prerelease \
+            --target "$GITHUB_SHA" \
+            --title "Vorabversion (Commit $short)" \
+            --notes "Automatisch gebaute Vorabversion aus Commit $short (Branch ${GITHUB_REF_NAME}). Unter Windows noch nicht vollstaendig getestet. Die Version steht im Fenstertitel."
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: WinImager-win-x64
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            WinImager-Setup.exe
+            WinImager-win-x64.zip
+          generate_release_notes: true

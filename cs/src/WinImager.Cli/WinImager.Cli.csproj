@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <ItemGroup>
+    <ProjectReference Include="..\WinImager.Core\WinImager.Core.csproj" />
+  </ItemGroup>
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable><LangVersion>latest</LangVersion>
+    <AssemblyName>WinImagerBuilder.Cli</AssemblyName>
+    <RootNamespace>WinImager.Cli</RootNamespace>
+    <ApplicationIcon>..\WinImager.Gui\Assets\app.ico</ApplicationIcon>
+  </PropertyGroup>
+
+  <!-- Skripte und Vorlagen bleiben PowerShell/XML (laufen in WinPE bzw. auf dem Zielsystem) und werden unveraendert mitgeliefert;
+       der Builder findet sie relativ zur Projektwurzel (neben der Programmdatei). -->
+  <PropertyGroup>
+    <ProjectRootDir>$(MSBuildThisFileDirectory)..\..\..\</ProjectRootDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <Content Include="$(ProjectRootDir)src\winpe\**\*" Link="src\winpe\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ProjectRootDir)src\payload\**\*" Link="src\payload\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ProjectRootDir)src\templates\**\*" Link="src\templates\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ProjectRootDir)src\lib\Unattend.ps1;$(ProjectRootDir)src\lib\WinPE.ps1" Link="src\lib\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ProjectRootDir)config\**\*" Link="config\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <Content Include="$(ProjectRootDir)tests\Test-HyperV.ps1" Link="tests\Test-HyperV.ps1" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

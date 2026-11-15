@@ -1,0 +1,21 @@
+<v:DialogWindow x:Class="WinImager.Gui.Views.TaskProgressDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:v="clr-namespace:WinImager.Gui.Views"
+                Width="780" Height="470" MinWidth="560" MinHeight="320" ResizeMode="CanResizeWithGrip">
+    <Grid Margin="22,20,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <TextBlock Text="{Binding Heading}" Style="{StaticResource SectionText}"/>
+        <ProgressBar Grid.Row="1" IsIndeterminate="{Binding IsRunning}" Value="100" Margin="0,12,0,12" AutomationProperties.Name="Aufgabe läuft"/>
+        <TextBox Grid.Row="2" Style="{StaticResource LogBox}" Text="{Binding LogText, Mode=OneWay}" v:Behaviors.AutoScroll="True"
+                 TextWrapping="Wrap" AutomationProperties.Name="Protokoll der Aufgabe"/>
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="{Binding CancelText}" IsCancel="True" MinWidth="110" Click="Cancel_Click"/>
+        </StackPanel>
+    </Grid>
+</v:DialogWindow>

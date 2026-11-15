@@ -1,0 +1,62 @@
+<v:DialogWindow x:Class="WinImager.Gui.Views.InventoryDialog"
+                xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                xmlns:v="clr-namespace:WinImager.Gui.Views"
+                Width="820" Height="640" MinWidth="600" MinHeight="420" ResizeMode="CanResizeWithGrip">
+    <Window.Resources>
+        <Style x:Key="InvItem" TargetType="ListBoxItem" BasedOn="{StaticResource {x:Type ListBoxItem}}">
+            <Setter Property="IsEnabled" Value="{Binding CanSelect}"/>
+        </Style>
+        <DataTemplate x:Key="InvRow">
+            <TextBlock Text="{Binding Text}" FontFamily="{StaticResource FontMono}" FontSize="13"/>
+        </DataTemplate>
+    </Window.Resources>
+    <Grid Margin="22,18,22,16">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+        <StackPanel Margin="0,0,0,10">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource SectionText}"/>
+            <TextBox Text="{Binding Filter, UpdateSourceTrigger=PropertyChanged}" Margin="0,10,0,0" ToolTip="Filter über alle Listen" AutomationProperties.Name="Inventar filtern"/>
+        </StackPanel>
+        <TabControl Grid.Row="1">
+            <TabItem Header="{Binding AppsHeader}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ListBox x:Name="AppsList" ItemsSource="{Binding AppsView}" SelectionMode="Extended" ItemContainerStyle="{StaticResource InvItem}"
+                             ItemTemplate="{StaticResource InvRow}" AutomationProperties.Name="Apps im Image"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Zum Entfernen vormerken" Command="{Binding MarkAppsCommand}" CommandParameter="{Binding SelectedItems, ElementName=AppsList}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{Binding FeaturesHeader}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ListBox x:Name="FeaturesList" ItemsSource="{Binding FeaturesView}" SelectionMode="Extended" ItemContainerStyle="{StaticResource InvItem}"
+                             ItemTemplate="{StaticResource InvRow}" AutomationProperties.Name="Windows-Features im Image"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Aktivieren" Margin="0,0,10,0" Command="{Binding EnableFeaturesCommand}" CommandParameter="{Binding SelectedItems, ElementName=FeaturesList}"/>
+                        <Button Content="Deaktivieren" Command="{Binding DisableFeaturesCommand}" CommandParameter="{Binding SelectedItems, ElementName=FeaturesList}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="{Binding CapabilitiesHeader}">
+                <Grid>
+                    <Grid.RowDefinitions><RowDefinition Height="*"/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+                    <ListBox x:Name="CapsList" ItemsSource="{Binding CapabilitiesView}" SelectionMode="Extended" ItemContainerStyle="{StaticResource InvItem}"
+                             ItemTemplate="{StaticResource InvRow}" AutomationProperties.Name="Funktionen (Capabilities) im Image"/>
+                    <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,10,0,0">
+                        <Button Content="Entfernen" Margin="0,0,10,0" Command="{Binding RemoveCapabilitiesCommand}" CommandParameter="{Binding SelectedItems, ElementName=CapsList}"/>
+                        <Button Content="Installieren" Command="{Binding AddCapabilitiesCommand}" CommandParameter="{Binding SelectedItems, ElementName=CapsList}"/>
+                    </StackPanel>
+                </Grid>
+            </TabItem>
+        </TabControl>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0">
+            <Button Content="Schliessen" IsDefault="True" IsCancel="True" Style="{StaticResource AccentButton}" MinWidth="110"/>
+        </StackPanel>
+    </Grid>
+</v:DialogWindow>

@@ -1,0 +1,32 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Hochkontrast: folgt den Windows-Systemfarben -->
+    <SolidColorBrush x:Key="BrushWindow" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushSidebar" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushSurface" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushSurfaceAlt" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushBorder" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushBorderStrong" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushText" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushTextMuted" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushAccent" Color="{x:Static SystemColors.HighlightColor}"/>
+    <SolidColorBrush x:Key="BrushAccentHover" Color="{x:Static SystemColors.HighlightColor}"/>
+    <SolidColorBrush x:Key="BrushAccentPressed" Color="{x:Static SystemColors.HighlightColor}"/>
+    <SolidColorBrush x:Key="BrushAccentText" Color="{x:Static SystemColors.HighlightTextColor}"/>
+    <SolidColorBrush x:Key="BrushControl" Color="{x:Static SystemColors.ControlColor}"/>
+    <SolidColorBrush x:Key="BrushControlHover" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushControlPressed" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushControlBorder" Color="{x:Static SystemColors.ControlTextColor}"/>
+    <SolidColorBrush x:Key="BrushHover" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushSelected" Color="{x:Static SystemColors.HighlightColor}"/>
+    <SolidColorBrush x:Key="BrushInput" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushDanger" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushDangerBg" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushSuccess" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushSuccessBg" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushWarning" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushWarningBg" Color="{x:Static SystemColors.WindowColor}"/>
+    <SolidColorBrush x:Key="BrushScroll" Color="{x:Static SystemColors.WindowTextColor}"/>
+    <SolidColorBrush x:Key="BrushScrollHover" Color="{x:Static SystemColors.HighlightColor}"/>
+    <SolidColorBrush x:Key="BrushInfoBg" Color="{x:Static SystemColors.WindowColor}"/>
+</ResourceDictionary>

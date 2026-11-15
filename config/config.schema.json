@@ -1,0 +1,931 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "WinImager ISO Builder - Konfiguration",
+  "description": "Enthaelt bewusst keine Zugangsdaten und keine Installer-/Programminhalte (nur Pfade/Optionen). Massgeblich ist die Validierung in src/lib/Config.ps1 bzw. cs/src/WinImager.Core/Config/ConfigValidator.cs; dieses Schema dient der Editor-Unterstuetzung.",
+  "type": "object",
+  "additionalProperties": false,
+  "properties": {
+    "schemaVersion": {
+      "const": 2
+    },
+    "paths": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "workDir": {
+          "type": "string"
+        },
+        "outputDir": {
+          "type": "string"
+        },
+        "logDir": {
+          "type": "string"
+        },
+        "adkRoot": {
+          "type": "string",
+          "description": "'auto' = Registry/Standardpfad"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "isoPath": {
+          "type": "string"
+        },
+        "edition": {
+          "type": "string",
+          "description": "Exakter Image-Name, z. B. 'Windows 11 Pro'"
+        },
+        "minFreeGb": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "autoDetect": {
+          "type": "boolean",
+          "description": "true: Windows- und Sprach-/FoD-ISO beim Build und in der GUI automatisch erkennen und isoPath/lpFodIsoPath ersetzen (Standard: false)"
+        },
+        "autoDetectFolders": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Suchordner; leer = input/iso und input/langpack. Die Ordner der konfigurierten ISOs zaehlen immer mit."
+        }
+      }
+    },
+    "languages": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "base": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}-[A-Z]{2}$"
+        },
+        "additional": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}-[A-Z]{2}$"
+          }
+        },
+        "inputLocale": {
+          "type": "string",
+          "pattern": "^[0-9A-Fa-f]{4}:[0-9A-Fa-f]{8}$"
+        },
+        "timeZone": {
+          "type": "string"
+        },
+        "lpFodIsoPath": {
+          "type": "string"
+        },
+        "fodEnabled": {
+          "type": "boolean"
+        },
+        "fods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "updates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "folder": {
+          "type": "string"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "file",
+              "kind"
+            ],
+            "properties": {
+              "file": {
+                "type": "string"
+              },
+              "kind": {
+                "enum": [
+                  "SSU",
+                  "LCU",
+                  "NET",
+                  "SafeOS",
+                  "Other"
+                ]
+              }
+            }
+          }
+        },
+        "resetBase": {
+          "type": "boolean"
+        },
+        "applyToBootWim": {
+          "type": "boolean"
+        },
+        "updateWinRe": {
+          "type": "boolean"
+        },
+        "catalog": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "osVersion": {
+              "type": "string",
+              "pattern": "^[0-9]{2}H[12]$"
+            },
+            "architecture": {
+              "enum": [
+                "x64",
+                "arm64"
+              ]
+            },
+            "includeLcu": {
+              "type": "boolean"
+            },
+            "includeNet": {
+              "type": "boolean"
+            },
+            "includeSafeOs": {
+              "type": "boolean"
+            },
+            "allowPreview": {
+              "type": "boolean"
+            },
+            "extraQueries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "required": [
+                  "query",
+                  "kind"
+                ],
+                "properties": {
+                  "query": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "enum": [
+                      "SSU",
+                      "LCU",
+                      "NET",
+                      "SafeOS",
+                      "Other"
+                    ]
+                  },
+                  "titleRegex": {
+                    "type": "string"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requireLcu": {
+          "type": "boolean"
+        }
+      }
+    },
+    "drivers": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "root": {
+          "type": "string"
+        },
+        "models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "match",
+              "path"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9._-]+$"
+              },
+              "match": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "path": {
+                "type": "string"
+              },
+              "scope": {
+                "enum": [
+                  "",
+                  "all",
+                  "essential"
+                ],
+                "description": "Umfang der Treiber dieses Modells (leer = Standard aus drivers.essentialOnly)"
+              },
+              "dellSystemId": {
+                "type": "string",
+                "pattern": "^([0-9A-Fa-f]{4})?$",
+                "description": "Dell-System-ID (4 Hex-Zeichen, z. B. 0CB5)"
+              },
+              "vendor": {
+                "enum": [
+                  "",
+                  "Dell",
+                  "HP",
+                  "Lenovo",
+                  "Microsoft",
+                  "Catalog",
+                  "Manual"
+                ],
+                "description": "Hersteller-Provider fuer dieses Modell; leer = automatisch ueber den WMI-Hersteller"
+              }
+            }
+          }
+        },
+        "winpeStoragePack": {
+          "type": "string"
+        },
+        "onNoMatch": {
+          "enum": [
+            "prompt",
+            "continue",
+            "abort"
+          ]
+        },
+        "vendors": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "Dell",
+              "HP",
+              "Lenovo",
+              "Microsoft",
+              "Catalog"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "Aktivierte Hersteller-Provider (Treiberquellen); Standard: alle"
+        },
+        "vendorCatalogUrls": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Optionale Ueberschreibung der Katalogquellen; leer = eingebaute Standardwerte. URLs muessen HTTPS sein.",
+          "properties": {
+            "dell": { "type": "string", "pattern": "^(https://\\S+)?$", "description": "Dell DriverPackCatalog.cab" },
+            "hp": { "type": "string", "pattern": "^(https://\\S+)?$", "description": "HP HPClientDriverPackCatalog.cab" },
+            "lenovo": { "type": "string", "pattern": "^(https://\\S+)?$", "description": "Lenovo catalogv2.xml" },
+            "updateCatalog": { "type": "string", "pattern": "^(https://\\S+)?$", "description": "Basisadresse des Microsoft Update Catalog" },
+            "surfacePacks": { "type": "string", "description": "Pfad zur Surface-Tabelle (surface-packs.json); leer = Datei neben dem Programm" }
+          }
+        },
+        "autoUpdate": {
+          "type": "boolean",
+          "description": "Treiberpakete beim Build automatisch laden/aktualisieren (alle Hersteller)"
+        },
+        "essentialOnly": {
+          "type": "boolean",
+          "description": "Nur die wichtigsten Treiber (Speicher, Netzwerk, Chipsatz) ins Image"
+        },
+        "essentialClasses": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{2,40}$"
+          },
+          "description": "INF-Klassen fuer essentialOnly"
+        },
+        "dell": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "autoUpdate": {
+              "type": "boolean"
+            },
+            "winpeAuto": {
+              "type": "boolean"
+            },
+            "osCode": {
+              "enum": [
+                "Windows11",
+                "Windows10"
+              ]
+            },
+            "cacheHours": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 720
+            }
+          }
+        }
+      }
+    },
+    "oobe": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "hideEula": {
+          "type": "boolean"
+        },
+        "hideNetwork": {
+          "type": "boolean"
+        },
+        "hideAccount": {
+          "type": "boolean"
+        },
+        "hidePrivacy": {
+          "type": "boolean"
+        }
+      }
+    },
+    "account": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,20}$"
+        },
+        "passwordSource": {
+          "enum": [
+            "random-at-install",
+            "prompt-at-install"
+          ]
+        },
+        "autoLogonCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 99
+        },
+        "cleanup": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "mode": {
+              "enum": [
+                "task-on-join",
+                "manual-script",
+                "none"
+              ]
+            },
+            "action": {
+              "enum": [
+                "remove",
+                "disable"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "productKey": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "enum": [
+            "none",
+            "generic-pro"
+          ]
+        }
+      }
+    },
+    "disk": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "target": {
+          "enum": [
+            "auto-internal"
+          ]
+        },
+        "layout": {
+          "enum": [
+            "gpt-uefi"
+          ]
+        },
+        "efiMb": {
+          "type": "integer",
+          "minimum": 100,
+          "maximum": 1024
+        },
+        "recoveryMb": {
+          "type": "integer",
+          "minimum": 500,
+          "maximum": 4096
+        },
+        "minDiskGb": {
+          "type": "integer",
+          "minimum": 32
+        }
+      }
+    },
+    "safety": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "confirmationMode": {
+          "enum": [
+            "type-serial-suffix",
+            "type-word"
+          ]
+        }
+      }
+    },
+    "iso": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_]{1,32}$"
+        },
+        "splitWim": {
+          "enum": [
+            "auto",
+            "always",
+            "never"
+          ]
+        },
+        "splitSizeMb": {
+          "type": "integer",
+          "minimum": 1000,
+          "maximum": 4000
+        },
+        "fileSystem": {
+          "enum": [
+            "UDF"
+          ]
+        },
+        "recompressWim": {
+          "type": "boolean"
+        }
+      }
+    },
+    "phase2": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean",
+          "description": "Domaenen-Join in der Installation (Standard: false). Zugangsdaten werden nie konfiguriert, sondern in der WinPE abgefragt."
+        },
+        "mode": {
+          "enum": [
+            "none",
+            "domain",
+            "entra"
+          ],
+          "description": "domain = Active Directory; entra ist per Unattend nicht moeglich und nicht umgesetzt."
+        },
+        "domain": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "name": {
+              "type": "string",
+              "description": "DNS-Name der Domaene, z. B. corp.example.com (Pflicht bei enabled)"
+            },
+            "ou": {
+              "type": "string",
+              "description": "Optional: Ziel-OU als Distinguished Name"
+            },
+            "computerNameMode": {
+              "enum": [
+                "windows",
+                "serial"
+              ]
+            },
+            "computerNamePrefix": {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9-]{0,10}$"
+            }
+          }
+        }
+      }
+    },
+    "logging": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": {
+          "enum": [
+            "Debug",
+            "Info",
+            "Warn",
+            "Error"
+          ]
+        },
+        "keepBuilds": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "prerequisites": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "allowBuildMismatch": {
+          "type": "boolean",
+          "description": "ADK-/Sprach-ISO-Build-Abweichung nur warnen statt abbrechen"
+        }
+      }
+    },
+    "software": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": [
+              "name",
+              "installer",
+              "type"
+            ],
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[A-Za-z0-9][A-Za-z0-9 ._-]{0,40}$"
+              },
+              "enabled": {
+                "type": "boolean"
+              },
+              "installer": {
+                "type": "string"
+              },
+              "files": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Zusatzdateien (z. B. Konfigdatei), werden nur kopiert"
+              },
+              "args": {
+                "type": "string",
+                "description": "Keine Zugangs-/Serverdaten - diese gehoeren in eine Konfigdatei"
+              },
+              "type": {
+                "enum": [
+                  "exe",
+                  "msi",
+                  "ps1",
+                  "cmd"
+                ]
+              },
+              "successCodes": {
+                "type": "array",
+                "items": {
+                  "type": "integer"
+                }
+              },
+              "detectService": {
+                "type": "string"
+              },
+              "timeoutMin": {
+                "type": "integer",
+                "minimum": 1,
+                "maximum": 240
+              },
+              "deleteStagingAfterInstall": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      }
+    },
+    "apps": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Anzeigenamen provisionierter Apps; exakt oder mit * ?. Geschuetzte System-Apps werden nie entfernt."
+        }
+      }
+    },
+    "features": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "disable": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "removePayload": {
+          "type": "boolean"
+        },
+        "failOnUnknown": {
+          "type": "boolean"
+        }
+      }
+    },
+    "capabilities": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "remove": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "add": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "settings": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "privacy": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "disableAdvertisingId": {
+              "type": "boolean"
+            },
+            "disableTailoredExperiences": {
+              "type": "boolean"
+            },
+            "disableActivityHistory": {
+              "type": "boolean"
+            },
+            "disableLocation": {
+              "type": "boolean"
+            },
+            "disableWebSearch": {
+              "type": "boolean"
+            },
+            "disableConsumerContent": {
+              "type": "boolean"
+            },
+            "disableCopilot": {
+              "type": "boolean"
+            },
+            "disableRecall": {
+              "type": "boolean"
+            },
+            "disableWidgets": {
+              "type": "boolean"
+            },
+            "disableOneDriveSync": {
+              "type": "boolean"
+            }
+          }
+        },
+        "telemetry": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "level": {
+              "enum": [
+                "unchanged",
+                "security",
+                "basic",
+                "enhanced",
+                "full"
+              ]
+            },
+            "disableFeedbackNotifications": {
+              "type": "boolean"
+            }
+          }
+        },
+        "edge": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "homepage": {
+              "type": "string",
+              "pattern": "^(https?://[^\\s\"<>?@#]+)?$"
+            },
+            "newTabPage": {
+              "type": "string",
+              "pattern": "^(https?://[^\\s\"<>?@#]+)?$"
+            },
+            "startupMode": {
+              "enum": [
+                "unchanged",
+                "homepage",
+                "newtab",
+                "restore"
+              ]
+            },
+            "showHomeButton": {
+              "type": "boolean"
+            },
+            "hideFirstRun": {
+              "type": "boolean"
+            }
+          }
+        },
+        "defaultApps": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "associationsFile": {
+              "type": "string"
+            },
+            "associations": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              },
+              "description": "Zeilen 'Endung|ProgId|Anzeigename'; nicht zusammen mit associationsFile"
+            }
+          }
+        },
+        "startMenu": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "layoutFile": {
+              "type": "string"
+            },
+            "taskbarLayoutFile": {
+              "type": "string"
+            }
+          }
+        },
+        "bitlocker": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "prepare": {
+              "type": "boolean"
+            },
+            "encryptionMethod": {
+              "enum": [
+                "XtsAes128",
+                "XtsAes256"
+              ]
+            },
+            "preventAutoDeviceEncryption": {
+              "type": "boolean"
+            }
+          }
+        },
+        "power": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean"
+            },
+            "scheme": {
+              "enum": [
+                "unchanged",
+                "balanced",
+                "highPerformance",
+                "powerSaver"
+              ]
+            },
+            "monitorTimeoutMin": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 1440
+            },
+            "sleepTimeoutMin": {
+              "type": "integer",
+              "minimum": -1,
+              "maximum": 1440
+            },
+            "hibernate": {
+              "enum": [
+                "unchanged",
+                "off"
+              ]
+            },
+            "fastStartup": {
+              "enum": [
+                "unchanged",
+                "off"
+              ]
+            },
+            "lidCloseAction": {
+              "enum": [
+                "unchanged",
+                "nothing",
+                "sleep",
+                "hibernate",
+                "shutdown"
+              ]
+            }
+          }
+        },
+        "registry": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "hive",
+              "path",
+              "name",
+              "type",
+              "value"
+            ],
+            "properties": {
+              "hive": {
+                "enum": [
+                  "HKLM",
+                  "HKCU",
+                  "hklm",
+                  "hkcu"
+                ]
+              },
+              "path": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "type": {
+                "enum": [
+                  "DWord",
+                  "QWord",
+                  "String",
+                  "ExpandString"
+                ]
+              },
+              "value": {}
+            }
+          }
+        }
+      },
+      "description": "Weitere Image-Einstellungen. Alles standardmaessig 'unveraendert'. Keine Zugangsdaten eintragen."
+    },
+    "smokeTest": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "type": "boolean"
+        },
+        "required": {
+          "type": "boolean"
+        },
+        "memoryGB": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 256
+        },
+        "diskGB": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 4096
+        },
+        "cpuCount": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 64
+        },
+        "switchName": {
+          "type": "string",
+          "pattern": "^[\\w .-]{0,64}$"
+        },
+        "installTimeoutMin": {
+          "type": "integer",
+          "minimum": 20,
+          "maximum": 600
+        },
+        "keepVm": {
+          "type": "boolean"
+        }
+      },
+      "description": "Automatischer Hyper-V-Test nach dem Build (Bestanden/Durchgefallen/Nicht ausgefuehrt)."
+    }
+  }
+}

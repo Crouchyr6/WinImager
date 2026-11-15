@@ -1,0 +1,254 @@
+<?xml version='1.0' encoding='utf-8'?>
+<DriverPackManifest xmlns="openmanage/cm/dm" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" baseLocation="downloads.dell.com" dateTime="2026-10-22T14:24:04" releaseID="N06M2" version="2026.10.04" application="OnDemandCabBuilder" schemaVersion="2.3" xsi:noNamespaceSchemaLocation="https://downloads.dell.com/catalog/clientschema/4.0/DriverPackManifest.xsd" baseLocationAccessProtocols="HTTP FTP" deltaBase="http://en.community.dell.com">
+  <DriverPackage format="cab" hashMD5="16707FAAB65DFE1627A7FC8E1D06DC52" size="916758348" dateTime="2022-05-06T09:41:28" vendorVersion="1.0" dellVersion="A00" path="FOLDER08164879M/1/7070 ULTRA-win11-A00-MD46G.CAB" releaseID="MD46G" delta="" type="win">
+    <Name>
+      <Display lang="en">7070 ULTRA-win11-A00-MD46G.CAB</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 11 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="1" prefix="OP">
+        <Display lang="en"> Optiplex </Display>
+        <Model systemID="091B" name="OptiPlex 7070 ULTRA" rtsDate="1900-01-01T00:00:00" generation="X13">
+          <Display lang="en">  7070 ULTRA  </Display>
+        </Model>
+      </Brand>
+      <Brand key="1" prefix="OP">
+        <Display lang="en"> Optiplex </Display>
+        <Model systemID="091C" name="OptiPlex 7070 ULTRA" rtsDate="1900-01-01T00:00:00" generation="X13">
+          <Display lang="en">  7070 ULTRA  </Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=MD46G">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">16707FAAB65DFE1627A7FC8E1D06DC52</Hash>
+      <Hash algorithm="SHA1">7B985E81675701B67A75405BBE625060059FD241</Hash>
+      <Hash algorithm="SHA256">6F69873EE53EB0941C9CFD0056E745D2CBBEE5F67E3C656B9C2014242BE6504F</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>482677</Size>
+      <path>FOLDER08161870M/1/7070 ULTRA-win11-A00-MD46G.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">1DE8DC205CFAB1AA69882F377263A76B</Hash>
+        <Hash algorithm="SHA1">E4F7228C14139E36F6E8E269991D6D1B14921214</Hash>
+        <Hash algorithm="SHA256">0C1A885E0E79921C953539A6D107149BC05C321D054EA3214ACAE21CBF4C5ECA</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="B1AF551291748ED3EA47D4E648D6822E" size="1327477208" dateTime="2026-06-08T00:22:12" vendorVersion="1.0" dellVersion="A12" path="FOLDER14615910M/1/Latitude-5350-YCJ3W_Win11_1.0_A12.exe" releaseID="YCJ3W" delta="" type="win">
+    <Name>
+      <Display lang="en">Latitude-5350-YCJ3W_Win11_1.0_A12.exe</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 11 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"> Latitude </Display>
+        <Model systemID="0CB5" name="Latitude 5350" rtsDate="2024-03-04T16:00:00" generation="">
+          <Display lang="en"> Latitude 5350 </Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"> Latitude </Display>
+        <Model systemID="0CB7" name="Latitude 5350" rtsDate="2024-03-04T16:00:00" generation="">
+          <Display lang="en"> Latitude 5350 </Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"> Latitude </Display>
+        <Model systemID="0CB6" name="Latitude 5350" rtsDate="2024-03-04T16:00:00" generation="">
+          <Display lang="en"> Latitude 5350 </Display>
+        </Model>
+      </Brand>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"> Latitude </Display>
+        <Model systemID="0CB8" name="Latitude 5350" rtsDate="2024-03-04T16:00:00" generation="">
+          <Display lang="en"> Latitude 5350 </Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=YCJ3W">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">B1AF551291748ED3EA47D4E648D6822E</Hash>
+      <Hash algorithm="SHA1">07C8D24049523A534892BB744ACEF488644EA135</Hash>
+      <Hash algorithm="SHA256">634AE62457B308D3EA80E12EA6ED20B335EA5E54B29A72E67D073619F7742F5A</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>1550738</Size>
+      <path>FOLDER14615899M/1/Latitude-5350-YCJ3W_Win11_1.0_A12.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">ADEA3A5E25413B3642C378BC1AE86A98</Hash>
+        <Hash algorithm="SHA1">A81F980D5B92203DF89970EBA44B860FAE197F11</Hash>
+        <Hash algorithm="SHA256">E380561A6722D563603DE891E725B60CC77E01C14CF6D4EE680C6FD52463C878</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="14CCA0577909EA4658B730E069976FB0" size="2661916784" dateTime="2023-02-10T11:44:27" vendorVersion="1.0" dellVersion="A00" path="FOLDER09527652M/1/7740-N6N1R_Win11_1.0_A00.exe" releaseID="N6N1R" delta="" type="win">
+    <Name>
+      <Display lang="en">7740-N6N1R_Win11_1.0_A00.exe</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 11 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="11" prefix="PRE">
+        <Display lang="en"> Precision </Display>
+        <Model systemID="0927" name="Precision 7740" rtsDate="2019-06-30T16:00:00" generation="X10">
+          <Display lang="en"> 7740 </Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=N6N1R">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">14CCA0577909EA4658B730E069976FB0</Hash>
+      <Hash algorithm="SHA1">50D753A13B5FADC4E4BDCA81D5119EF04CED12BE</Hash>
+      <Hash algorithm="SHA256">E2884E69843156293F78466BF82EF7FD39BCDF2C72349AE49B51CF2D6CA8D2F4</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>322921</Size>
+      <path>FOLDER09527624M/1/7740-N6N1R_Win11_1.0_A00.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">E796FA2F4B1FB1691A4C3BC75C208D8E</Hash>
+        <Hash algorithm="SHA1">53857EFC075D0A7809CB7D75B41B124798BD88AE</Hash>
+        <Hash algorithm="SHA256">7EC390D7D4D25A99AE9646231AF91A120AD987857A99684A2157AEDF8A78BCF1</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="exe" hashMD5="14CCA0577909EA4658B730E069976FB0" size="2661916784" dateTime="2023-02-10T00:14:27" vendorVersion="1.0" dellVersion="A00" path="FOLDER09527652M/1/7740-N6N1R_Win11_1.0_A00.exe" releaseID="N6N1R" delta="" type="win">
+    <Name>
+      <Display lang="en">7740-N6N1R_Win11_1.0_A00.exe</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows11" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 11 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="11" prefix="PRE">
+        <Display lang="en"> Precision </Display>
+        <Model systemID="0927" name="Precision 7740" rtsDate="2019-06-30T16:00:00" generation="X10">
+          <Display lang="en"> 7740 </Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=N6N1R">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">14CCA0577909EA4658B730E069976FB0</Hash>
+      <Hash algorithm="SHA1">50D753A13B5FADC4E4BDCA81D5119EF04CED12BE</Hash>
+      <Hash algorithm="SHA256">E2884E69843156293F78466BF82EF7FD39BCDF2C72349AE49B51CF2D6CA8D2F4</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>322921</Size>
+      <path>FOLDER09527624M/1/7740-N6N1R_Win11_1.0_A00.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">E796FA2F4B1FB1691A4C3BC75C208D8E</Hash>
+        <Hash algorithm="SHA1">53857EFC075D0A7809CB7D75B41B124798BD88AE</Hash>
+        <Hash algorithm="SHA256">7EC390D7D4D25A99AE9646231AF91A120AD987857A99684A2157AEDF8A78BCF1</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  <DriverPackage format="cab" hashMD5="2AC78623E50D468EDEDD77F6960FF1A1" size="35871956" dateTime="2026-10-14T04:47:43" vendorVersion="1.0" dellVersion="A11" path="FOLDER15124725M/1/WinPE11.0-Drivers-A11-KHF4P.cab" releaseID="KHF4P" delta="" type="winpe">
+    <Name>
+      <Display lang="en">WinPE11.0-Drivers-A11-KHF4P.cab</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="winpe11x" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows PE 11.0 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems />
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=KHF4P">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">2AC78623E50D468EDEDD77F6960FF1A1</Hash>
+      <Hash algorithm="SHA1">922A29A8D3ABDE647CEC568220C5AED39E197FF2</Hash>
+      <Hash algorithm="SHA256">39665D324E4B090F4BCFC7DB434B0D9B3924C554694E1BCD7C55675984576830</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>62805</Size>
+      <path>FOLDER15124565M/1/WinPE11.0-Drivers-A11-KHF4P.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">71A632F433BB92268FA642B67C41BD20</Hash>
+        <Hash algorithm="SHA1">F23AAE1CF38254499620979ED42707E192D464BD</Hash>
+        <Hash algorithm="SHA256">B8BD83778E05B08F0E1AC43660098EE0AC50826628220F7F9AEF8AFEA9FF5219</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+<DriverPackage format="cab" hashMD5="058A77F2D432D73DA2B1738C88C69FEC" size="60777657" dateTime="2015-07-28T00:00:00" vendorVersion="1.0" dellVersion="A00" path="FOLDER03201484M/1/XT3-win10-A00-KY4CH.CAB" releaseID="KY4CH" delta="/techcenter/enterprise-client/w/wiki/11517.latitude-xt3-windows-10-driver-pack" type="win">
+    <Name>
+      <Display lang="en">XT3-win10-A00-KY4CH.CAB</Display>
+    </Name>
+    <SupportedOperatingSystems>
+      <OperatingSystem osCode="Windows10" osVendor="Microsoft" osArch="x86" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 10 x86 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+      <OperatingSystem osCode="Windows10" osVendor="Microsoft" osArch="x64" osType="client" majorVersion="10" minorVersion="0" spMajorVersion="0" spMinorVersion="0">
+        <Display lang="en"> Windows 10 x64 </Display>
+        <SupportedLanguages>
+          <Language lang="en">English</Language>
+        </SupportedLanguages>
+      </OperatingSystem>
+    </SupportedOperatingSystems>
+    <SupportedSystems>
+      <Brand key="4" prefix="LAT">
+        <Display lang="en"> Latitude </Display>
+        <Model systemID="04B4" name="Latitude XT3" rtsDate="2011-07-29T00:00:00" generation="X3">
+          <Display lang="en">  XT3  </Display>
+        </Model>
+      </Brand>
+    </SupportedSystems>
+    <ImportantInfo URL="http://www.dell.com/support/home/us/en/04/Drivers/DriversDetails?driverId=KY4CH">
+      <Display lang="en">Please visit http://Dell.com/Command for additional help on using CABs for OS Deployment.</Display>
+    </ImportantInfo>
+    <Cryptography>
+      <Hash algorithm="MD5">058A77F2D432D73DA2B1738C88C69FEC</Hash>
+      <Hash algorithm="SHA1">8D77F6843D40C54FDF527AB7DAA189469BF8E7EB</Hash>
+      <Hash algorithm="SHA256">DFE4AD57EAEDEED0D5F9D1549F5F72136A245C6B6EA8D99B16670746602C7BED</Hash>
+    </Cryptography>
+    <DriverPackMetadataInfo>
+      <Size>86488</Size>
+      <path>FOLDER03201485M/1/XT3-win10-A00-KY4CH.xml</path>
+      <Cryptography>
+        <Hash algorithm="MD5">81301080F3199E09091CC53A33153217</Hash>
+        <Hash algorithm="SHA1">04F5B85B8E8CCD87100E5EFDA59405E31E956FC6</Hash>
+        <Hash algorithm="SHA256">DD7AC2475A8E069B940812521EECD68CEFFB55AF494855362B5AFDEF9194C1A1</Hash>
+      </Cryptography>
+    </DriverPackMetadataInfo>
+  </DriverPackage>
+  </DriverPackManifest>

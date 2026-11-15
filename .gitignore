@@ -1,0 +1,42 @@
+# Interne Daten: niemals ins Repo (ISO, Agent, Treiber, Logs)
+/input/*
+!/input/*/
+/input/*/*
+!/input/*/.gitkeep
+/work/*
+!/work/.gitkeep
+/output/*
+!/output/.gitkeep
+/logs/*
+!/logs/.gitkeep
+
+# Lokale Konfiguration (Presets) - nur das Beispiel gehoert ins Repo
+/config/*.json
+!/config/build.config.example.json
+!/config/config.schema.json
+
+# Sicherheitsnetz fuer Geheimnisse und Medien
+*.iso
+*.wim
+*.swm
+*.esd
+*.msu
+*.cab
+*.dat
+*.pfx
+*.pw
+*.dpapi
+*.key
+*.vhdx
+
+# Release-Pakete
+/dist/
+
+# Temporaere Testkopie der GUI (Smoke-Test)
+/src/gui/.smoke.Gui.ps1
+
+# Ausnahme: echte Dell-Katalog-CAB als Testdaten
+!tests/fixtures/*.cab
+
+cs/**/bin/
+cs/**/obj/
