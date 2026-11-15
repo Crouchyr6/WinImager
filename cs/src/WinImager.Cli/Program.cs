@@ -2,7 +2,7 @@ using WinImager.Core;
 
 namespace WinImager.Cli;
 
-/// <summary>Kommandozeile des WinImager ISO Builders (Port von Build-WinImagerIso.ps1).
+/// <summary>Kommandozeile des WinImager ISO Builders.
 /// Exitcodes: 0 = ok, 1 = Build fehlgeschlagen, 2 = Konfiguration/Aufruf ungueltig, 3 = ISO erstellt, aber Smoke-Test durchgefallen.</summary>
 public static class Program
 {

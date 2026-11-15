@@ -71,6 +71,7 @@ Stick rein, booten, einmal bestätigen. Sprache, Konto, OOBE, Programme und opti
 | ⚙️ | **Einstellungen** | Standard-Apps, Startmenü- und Taskleisten-Layout, Energieoptionen, BitLocker-Richtlinien, eigene Registry-Werte. |
 | 💿 | **Programme** | Beliebige Installer (EXE, MSI, PS1, CMD) mit Argumenten und Reihenfolge, installiert beim ersten Start. |
 | 🏢 | **Setup** | OOBE überspringen, temporäres lokales Konto mit automatischem Aufräumen, optionaler Active-Directory-Beitritt. Zugangsdaten werden erst bei der Installation abgefragt und nie gespeichert. |
+| 🔏 | **Secure Boot 2023** | Optional: Startdateien mit dem neuen Zertifikat „Windows UEFI CA 2023“ ins Medium übernehmen (wie Microsofts `Make2023BootableMedia.ps1`, KB5053484). ⚠️ Geräte ohne dieses Zertifikat in der Firmware starten das Medium mit aktivem Secure Boot nicht – [siehe FAQ](#-faq). |
 | 🧪 | **Prüfung** | Optionaler Smoke-Test: die fertige ISO wird automatisch in einer Hyper-V-VM installiert und geprüft. |
 | 🖥️ | **Bedienung** | Moderne Oberfläche (Hell, Dunkel, Hochkontrast) mit Presets, Suche und Restzeit-Anzeige – oder komplett per Kommandozeile und JSON. |
 
@@ -96,11 +97,14 @@ Stick rein, booten, einmal bestätigen. Sprache, Konto, OOBE, Programme und opti
 ### In fünf Schritten zur ISO
 
 1. **Installieren** – [`WinImager-Setup.exe`](https://github.com/Crouchyr6/WinImager/releases/latest) herunterladen und ausführen.<br>
-   <sub>Lieber portabel? Die ZIP in einen leeren Ordner entpacken und `WinImagerBuilder.exe` starten.</sub>
+   <sub>Lieber portabel? Die ZIP in einen leeren Ordner entpacken und `WinImagerBuilder.exe` starten. Die Exe fordert selbst Administratorrechte an.</sub>
 2. **Quelle wählen** – Windows-ISO auswählen. Edition und Version erkennt WinImager selbst.
 3. **Anpassen** – die Seiten links durchgehen: Updates, Treiber (Modell suchen), Apps, Datenschutz … und *Speichern*.
 4. **Bauen** – *Voraussetzungen prüfen*, dann *ISO erstellen*. Die Restzeit wird live angezeigt.
 5. **Installieren** – ISO mit [Rufus](https://rufus.ie) auf einen USB-Stick schreiben und das Zielgerät davon booten.
+
+> [!NOTE]
+> Installer und Exe sind derzeit **nicht signiert**. Windows SmartScreen zeigt deshalb „Unbekannter Herausgeber“. Zum Starten auf *Weitere Informationen* → *Trotzdem ausführen* klicken. Eine Code-Signatur ist geplant.
 
 > [!IMPORTANT]
 > Teste jede neue ISO zuerst in einer VM (Hyper-V, Generation 2) und auf einem Testgerät, bevor du sie breit einsetzt.
@@ -212,7 +216,7 @@ Es liegt bewusst **keine** `autounattend.xml` im Stamm der ISO: eine feste Disk-
 
 ## ⌨️ Kommandozeile & Konfiguration
 
-Alles, was die Oberfläche kann, geht auch per Skript – ideal für wiederkehrende Builds:
+Alles, was die Oberfläche kann, geht auch per Skript – ideal für wiederkehrende Builds. `WinImagerBuilder.Cli.exe` liegt neben der `WinImagerBuilder.exe` und läuft in einer Konsole mit Administratorrechten:
 
 ```powershell
 # Nur Voraussetzungen prüfen
@@ -248,15 +252,17 @@ Ein Build wird durch eine JSON-Datei beschrieben ([Vorlage](config/build.config.
 - 🛑 **Sicherheitsabfrage vor dem Löschen** – nur interne Platten (nie USB), Bestätigung mit den letzten Zeichen der Seriennummer. Nicht abschaltbar.
 - 🔑 **Keine Zugangsdaten in ISO, Konfiguration oder Log.** Das Kennwort des temporären Kontos wird bei der Installation zufällig erzeugt; das Domänen-Konto wird erst auf dem Gerät abgefragt.
 - 🧹 **Temporäres Konto** wird erst entfernt, wenn das Gerät in der Domäne ist und ein anderer Administrator existiert.
-- ✅ **Prüfsummen** für Treiber und Programm-Updates; Downloads nur per HTTPS von bekannten Hosts.
+- ✅ **Prüfsummen** für Treiber und Programm-Updates; Downloads nur per HTTPS von bekannten Hosts. Abgebrochene Downloads (Treiber und Updates) werden mit bis zu fünf Versuchen an der Abbruchstelle fortgesetzt.
 - 🔒 **BitLocker:** WinImager setzt nur Richtlinien und verschlüsselt selbst nichts.
 - 🔄 **Programm-Updates** werden angeboten, nie still installiert – der Installer wird vorher gegen die SHA-256 von GitHub geprüft.
 
-Details und bekannte Grenzen: [docs/RISIKEN.md](docs/RISIKEN.md)
+Details und bekannte Grenzen: [docs/RISIKEN.md](docs/RISIKEN.md) · Sicherheitslücke gefunden? Bitte nicht als Issue, sondern wie in [SECURITY.md](SECURITY.md) beschrieben melden.
 
 ---
 
 ## 🆚 Einordnung
+
+Microsoft hat das Microsoft Deployment Toolkit (MDT) im Januar 2026 eingestellt. WinImager richtet sich an kleine IT-Abteilungen, die ohne MDT oder SCCM schnell ein aktuelles Installationsmedium brauchen.
 
 | | WinImager | Manuell mit DISM | Kommerzielle Tools |
 |---|:---:|:---:|:---:|
@@ -274,13 +280,30 @@ Details und bekannte Grenzen: [docs/RISIKEN.md](docs/RISIKEN.md)
 - [x] Oberfläche, Kommandozeile, kompletter Build-Ablauf
 - [x] Updates aus dem Update Catalog inkl. Checkpoint-Updates
 - [x] Dell-Treiber inkl. WinPE-Speichertreiber
-- [x] Installer, Update-Prüfung, Restzeit-Anzeige
-- [ ] Installation auf echter Hardware bestätigen (läuft)
+- [x] Installer, Update-Prüfung, Restzeit-Anzeige (unter Windows noch nicht erprobt)
+- [x] Option Secure-Boot-Zertifikat 2023 (unter Windows noch nicht erprobt)
+- [x] Updates mit Wiederholung und Fortsetzen laden
+
+**Noch zu prüfen**
+
+- [ ] Installation auf echter Hardware bestätigen
 - [ ] HP, Lenovo und Surface gegen die Live-Kataloge prüfen
 - [ ] Hyper-V-Smoke-Test unter Windows erproben
-- [ ] Vorbereitetes Image zwischen Builds wiederverwenden (spart ~9 min)
-- [ ] Screenshots und kurze Video-Anleitung
-- [ ] Englische Oberfläche
+
+**Geplant**
+
+- [ ] Programme per `winget` installieren
+- [ ] Code-Signatur für Installer und Exe
+- [ ] Englische Oberfläche und englische README
+- [ ] Signaturprüfung heruntergeladener Hersteller-EXE
+- [ ] Mehrere Editionen (z. B. Enterprise, Education)
+- [ ] ISO direkt auf einen USB-Stick schreiben
+- [ ] Treiber des aktuellen Rechners mit einem Klick als Modell übernehmen (heute: Export + Import)
+- [ ] ARM64
+- [ ] Presets importieren und exportieren
+- [ ] Vorbereitetes Image zwischen Builds wiederverwenden (schnellere Builds)
+
+Was sich von Version zu Version ändert, steht im [CHANGELOG](CHANGELOG.md).
 
 ---
 
@@ -323,6 +346,14 @@ Apps meistens über den Microsoft Store. Entfernte Windows-Features und Capabili
 </details>
 
 <details>
+<summary><b>Was bringt die Option „Secure-Boot-Zertifikat 2023“?</b></summary>
+<br>
+Die Microsoft-Zertifikate von 2011, mit denen Windows-Startdateien für Secure Boot signiert sind, laufen ab Juni 2026 aus. Der Nachfolger heißt „Windows UEFI CA 2023“. Mit der Option <code>iso.secureBoot2023</code> (Seite <i>ISO</i>, erweiterte Einstellungen, Standard aus) übernimmt WinImager die Startdateien mit dem 2023er-Zertifikat aus der <code>boot.wim</code> ins Medium und baut die ISO damit – so wie Microsofts <code>Make2023BootableMedia.ps1</code> (KB5053484).
+<br><br>
+⚠️ <b>Achtung:</b> Geräte, deren Firmware das 2023er-Zertifikat noch nicht kennt, starten so ein Medium mit aktivem Secure Boot <b>nicht</b>. Die Quell-ISO muss Stand 2024-04 oder neuer haben, sonst bricht der Build mit einer klaren Meldung ab. Die Option ist unter Windows noch nicht erprobt – erst an einem Testgerät ausprobieren.
+</details>
+
+<details>
 <summary><b>Wie bekomme ich neue Versionen von WinImager?</b></summary>
 <br>
 Beim Start prüft WinImager, ob es eine neuere Version gibt, und bietet sie an. Manuell: <i>Quelle → Nach Programm-Updates suchen</i>.
@@ -335,31 +366,36 @@ Beim Start prüft WinImager, ob es eine neuere Version gibt, und bietet sie an. 
 ```bash
 git clone https://github.com/Crouchyr6/WinImager.git
 cd WinImager/cs
-dotnet test tests/WinImager.Tests      # läuft auch unter Linux und macOS
 dotnet build WinImagerBuilder.sln      # die WPF-Oberfläche baut unter Windows
+dotnet test tests/WinImager.Tests      # läuft auch unter Linux und macOS
 ```
+
+Voraussetzung ist das .NET 8 SDK.
 
 | Ordner | Inhalt |
 |---|---|
 | `cs/src/WinImager.Core` | Build-Ablauf, DISM, Updates, Treiber-Anbieter, Unattend, Konfiguration |
 | `cs/src/WinImager.Gui` | WPF-Oberfläche (MVVM) |
 | `cs/src/WinImager.Cli` | Kommandozeile |
-| `cs/tests/WinImager.Tests` | rund 300 xunit-Tests |
-| `src/winpe`, `src/payload` | PowerShell-Skripte, die im WinPE bzw. auf dem neuen Windows laufen |
+| `cs/tests/WinImager.Tests` | über 300 xunit-Tests |
+| `src/winpe`, `src/lib` | PowerShell-Skripte, die im WinPE laufen (Wrapper, Unattend, Plattenwahl) |
+| `src/payload` | Skripte, die auf dem neuen Windows laufen (SetupComplete, Programme, Aufräumen) |
+| `tests/Test-HyperV.ps1` | eigenständiger Hyper-V-Smoke-Test, wird auch vom Build mit `--smoke-test` aufgerufen |
 | `installer/` | Inno-Setup-Skript für den Installer |
 
 Jeder Push baut über GitHub Actions die Exe, den Installer und eine **Vorabversion** auf der Release-Seite. Ein Tag `v*` erzeugt ein normales Release.
 
-Mehr: [Architektur](docs/ARCHITEKTUR.md) · [Testen](docs/TESTEN.md) · [Windows-Testplan](docs/FUNKTIONSPRUEFUNG.md) · [Risiken](docs/RISIKEN.md)
+Mehr: [Architektur](docs/ARCHITEKTUR.md) · [Testen](docs/TESTEN.md) · [Windows-Testplan](docs/FUNKTIONSPRUEFUNG.md) · [Risiken](docs/RISIKEN.md) · [Mitmachen](CONTRIBUTING.md) · [Änderungen](CHANGELOG.md)
 
 ---
 
 ## 🤝 Mitmachen
 
-Fehlerberichte, Ideen und Pull Requests sind willkommen – besonders Erfahrungen mit **HP-, Lenovo- und Surface-Geräten**.
+Fehlerberichte, Ideen und Pull Requests sind willkommen – besonders Erfahrungen mit **HP-, Lenovo- und Surface-Geräten**. Wie das geht, steht in [CONTRIBUTING.md](CONTRIBUTING.md).
 
-- 🐛 [Fehler melden](https://github.com/Crouchyr6/WinImager/issues/new) – am besten mit dem `build.log` aus `logs\`
-- 🔏 Bitte keine Seriennummern, Kennwörter oder internen Dateien in Issues posten.
+- 🐛 [Fehler melden oder Funktion wünschen](https://github.com/Crouchyr6/WinImager/issues/new/choose) – am besten mit dem `build.log` aus `logs\<Zeitstempel>\`
+- 🔏 Logs können Domänen- und Netzwerkangaben enthalten: vor dem Hochladen durchsehen. Keine Seriennummern, Kennwörter oder internen Dateien posten.
+- 🛡️ Sicherheitslücken bitte vertraulich melden: [SECURITY.md](SECURITY.md)
 
 ## 📄 Lizenz
 

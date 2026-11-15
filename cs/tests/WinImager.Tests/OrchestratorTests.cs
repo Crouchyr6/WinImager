@@ -252,7 +252,7 @@ public sealed class OrchestratorTests : IDisposable
         Assert.Equal(new[] { "prereq" }, h.F.Events.Where(e => e != "iso.dismountAll").ToArray());
         Assert.Contains("Prüfung erfolgreich.", h.LogText);
         for (int i = 2; i <= 17; i++) Assert.Contains($"Schritt {i}/17 übersprungen", h.LogText);
-        Assert.Empty(h.F.DismCalls.Where(x => x.Contains("/Mount-Image")));
+        Assert.DoesNotContain(h.F.DismCalls, x => x.Contains("/Mount-Image"));
     }
 
     [Fact]

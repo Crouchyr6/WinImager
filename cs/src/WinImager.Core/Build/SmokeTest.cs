@@ -8,7 +8,7 @@ using System.Text.Json.Nodes;
 
 namespace WinImager.Core;
 
-// Automatischer Smoke-Test nach dem Build (Port von SmokeTest.ps1): Test-ISO in Hyper-V (Gen 2) booten, Installation abwarten,
+// Automatischer Smoke-Test nach dem Build: Test-ISO in Hyper-V (Gen 2) booten, Installation abwarten,
 // postsetup.status.json und die Image-Einstellungen auswerten. Ergebnis: Bestanden / Durchgefallen / Nicht ausgefuehrt.
 // Die Produktiv-ISO erzeugt das Passwort zufaellig; fuer die automatische Anmeldung per PowerShell Direct braucht der Test ein bekanntes
 // Passwort. Deshalb wird (falls noetig) eine TEST-ISO abgeleitet, die sich NUR in Wrapper-Einstellungen unterscheidet
@@ -292,7 +292,7 @@ public sealed class SmokeTester
             commit = true;
         }
         finally { _dism.DismountWim(mount, commit); }
-        _iso.NewIso(tools, media, isoPath, label);
+        _iso.NewIso(BootWim.ToolsForMedia(tools, media), media, isoPath, label);   // gleiches Startabbild wie die Produktiv-ISO
         try { Directory.Delete(media, true); } catch { }
         return isoPath;
     }

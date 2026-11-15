@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace WinImager.Core;
 
-/// <summary>Gefundene ADK-Werkzeuge (Port von Find-WinImagerAdk).</summary>
+/// <summary>Gefundene ADK-Werkzeuge.</summary>
 public sealed record AdkTools(string Root, string Dism, string Oscdimg, string Etfsboot, string EfisysNP, string WinPEOCs);
 
 /// <summary>Eintrag aus "dism /Get-WimInfo".</summary>
@@ -62,7 +62,7 @@ internal static class ServicingUtil
     public static bool Exists(string path) => File.Exists(path) || Directory.Exists(path);
 }
 
-/// <summary>ADK-Werkzeuge finden, DISM aufrufen, DISM-Ausgaben parsen, Mounts verfolgen (Port von Dism.ps1).</summary>
+/// <summary>ADK-Werkzeuge finden, DISM aufrufen, DISM-Ausgaben parsen, Mounts verfolgen.</summary>
 public sealed class DismTool
 {
     readonly BuildLog _log;

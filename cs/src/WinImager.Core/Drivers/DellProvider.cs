@@ -12,7 +12,7 @@ public sealed record DellMatch(DellCatalogEntry Pack, string OsUsed, bool Fallba
 
 public sealed record DellModelRow(string Name, string SystemId, DellCatalogEntry Pack, string OsUsed);
 
-/// <summary>Dell: DriverPackCatalog.cab (Dell Command | Deploy Driver Pack Catalog). Port von Dell.ps1.</summary>
+/// <summary>Dell: DriverPackCatalog.cab (Dell Command | Deploy Driver Pack Catalog).</summary>
 public sealed class DellProvider : IDriverProvider
 {
     public const string AllowedHosts = @"^(downloads|dl)\.dell\.com$";

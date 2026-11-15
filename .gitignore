@@ -32,8 +32,6 @@
 # Release-Pakete
 /dist/
 
-# Temporaere Testkopie der GUI (Smoke-Test)
-/src/gui/.smoke.Gui.ps1
 
 # Ausnahme: echte Dell-Katalog-CAB als Testdaten
 !tests/fixtures/*.cab

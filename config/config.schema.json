@@ -1,7 +1,7 @@
 {
   "$schema": "http://json-schema.org/draft-07/schema#",
   "title": "WinImager ISO Builder - Konfiguration",
-  "description": "Enthaelt bewusst keine Zugangsdaten und keine Installer-/Programminhalte (nur Pfade/Optionen). Massgeblich ist die Validierung in src/lib/Config.ps1 bzw. cs/src/WinImager.Core/Config/ConfigValidator.cs; dieses Schema dient der Editor-Unterstuetzung.",
+  "description": "Enthaelt bewusst keine Zugangsdaten und keine Installer-/Programminhalte (nur Pfade/Optionen). Massgeblich ist die Validierung in cs/src/WinImager.Core/Config/ConfigValidator.cs; dieses Schema dient der Editor-Unterstuetzung.",
   "type": "object",
   "additionalProperties": false,
   "properties": {
@@ -469,6 +469,10 @@
         },
         "recompressWim": {
           "type": "boolean"
+        },
+        "secureBoot2023": {
+          "type": "boolean",
+          "description": "Startdateien mit Zertifikat 'Windows UEFI CA 2023' verwenden (für Geräte, deren Firmware das 2011er-Zertifikat nicht mehr vertraut). Ältere Geräte ohne das 2023er-Zertifikat starten das Medium dann mit aktivem Secure Boot nicht."
         }
       }
     },

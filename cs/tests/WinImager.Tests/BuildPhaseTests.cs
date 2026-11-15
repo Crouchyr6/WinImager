@@ -4,7 +4,7 @@ using WinImager.Core.Drivers;
 
 namespace WinImager.Tests;
 
-// Nachbildung der Pester-Faelle zu Prereq.ps1, IsoDetect.ps1, IsoBuild.ps1 und SmokeTest.ps1.
+// Tests zu Voraussetzungen, ISO-Erkennung, ISO-Bau und Smoke-Test.
 
 internal static class BuildFixtures
 {

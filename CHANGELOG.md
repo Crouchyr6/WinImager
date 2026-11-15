@@ -1,0 +1,36 @@
+# Changelog
+
+Alle wichtigen Änderungen an WinImager stehen in dieser Datei.
+Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die Versionsnummern folgen [Semantic Versioning](https://semver.org/lang/de/).
+
+## [Unreleased]
+
+### Hinzugefügt
+- Option `iso.secureBoot2023` (Standard aus, GUI: Seite *ISO*, erweiterte Einstellung): übernimmt aus der `boot.wim` die Startdateien mit Zertifikat „Windows UEFI CA 2023“ ins Medium (`bootmgfw_EX.efi` → `efi\boot\bootx64.efi`, `bootmgr_EX.efi` → `bootmgr.efi`, Fonts, `boot.stl`) und baut die ISO mit `efisys_(noprompt_)EX.bin`, wie Microsofts `Make2023BootableMedia.ps1` (KB5053484). Hintergrund: Die Microsoft-Zertifikate von 2011 laufen ab Juni 2026 aus. **Achtung:** Geräte ohne das 2023er-Zertifikat in der Firmware starten so ein Medium mit aktivem Secure Boot nicht. Die Quell-ISO braucht Stand 2024-04 oder neuer, sonst bricht der Build mit klarer Meldung ab. Noch nicht unter Windows getestet.
+- Projektdateien: `CONTRIBUTING.md`, `SECURITY.md`, dieser Changelog, Issue- und PR-Vorlagen, Dependabot.
+
+### Geändert
+- Updates aus dem Microsoft Update Catalog werden wie die Treiberpakete mit bis zu 5 Versuchen und Fortsetzen (HTTP Range) geladen.
+- Registry-Zweige beim Offline-Bearbeiten des Images heißen jetzt `WIM_SOFTWARE`, `WIM_SYSTEM` usw.
+- Test-Pakete aktualisiert (xunit 2.9, aktuelles Microsoft.NET.Test.Sdk 17.x).
+
+### Entfernt
+- Der alte PowerShell-Teil: PowerShell-Oberfläche (`src/gui`), Modul `src/WinImager.psm1` mit den Bibliotheken unter `src/lib` (außer `Unattend.ps1` und `WinPE.ps1`, die in WinPE laufen), `Build-WinImagerIso.ps1`, die `Start-Gui`-Startskripte, Hilfsskripte und die Pester-Tests samt GUI-Testumgebung. Gestartet wird nur noch über `WinImagerBuilder.exe` (fordert selbst Administratorrechte an) bzw. `WinImagerBuilder.Cli.exe`. `tests/Test-HyperV.ps1` bleibt und läuft jetzt eigenständig.
+
+## [1.0.3] – 2026-11-15
+
+Erste öffentliche Version.
+
+### Hinzugefügt
+- WPF-Oberfläche (Hell, Dunkel, Hochkontrast) mit Presets, Suche und Restzeit-Anzeige; Kommandozeile `WinImagerBuilder.Cli.exe` mit JSON-Konfiguration und Schema.
+- Updates aus dem Microsoft Update Catalog (kumulatives Update inkl. Checkpoint-Updates, .NET, Safe OS) oder aus einem lokalen Ordner; WinRE und `boot.wim` werden mit aktualisiert.
+- Treiber: Dell, HP, Lenovo und Surface per Herstellerkatalog, eigene Pakete, Treiber per Hardware-ID aus dem Update Catalog; Auswahl der Treiber je Gerät bei der Installation.
+- Apps, Windows-Features und Capabilities entfernen oder aktivieren; Inventar aus der Quell-ISO.
+- Sprachen, Datenschutz- und Image-Einstellungen, Standard-Apps, Startmenü-Layout, Energieoptionen, BitLocker-Richtlinien, eigene Registry-Werte.
+- Programme (EXE, MSI, PS1, CMD), installiert beim ersten Start.
+- Unbeaufsichtigte Installation mit WinPE-Wrapper: Plattenwahl nur intern, Sicherheitsabfrage, Kennwörter nur zur Laufzeit, optionaler Active-Directory-Beitritt.
+- Optionaler Hyper-V-Smoke-Test der fertigen ISO.
+- Installer (Inno Setup) und portable ZIP, Update-Prüfung mit SHA-256-Prüfung des Installers, Logo.
+
+[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.3...HEAD
+[1.0.3]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.3

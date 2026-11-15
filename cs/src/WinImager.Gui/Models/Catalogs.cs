@@ -8,7 +8,7 @@ public sealed record LanguageInfo(string Tag, string Name, string Keyboard)
 public sealed record AppChoice(string Pattern, string Label);
 public sealed record TimeZoneChoice(string Id, string Text);
 
-/// <summary>Auswahllisten der Oberflaeche (Port aus Language.ps1 und Customize.ps1).</summary>
+/// <summary>Auswahllisten der Oberflaeche.</summary>
 public static class Catalogs
 {
     public static IReadOnlyList<LanguageInfo> Languages { get; } = new LanguageInfo[]

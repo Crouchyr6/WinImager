@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Sicherheitslücke melden
+    url: https://github.com/Crouchyr6/WinImager/security/advisories/new
+    about: Sicherheitslücken bitte vertraulich melden, nicht als öffentliches Issue (siehe SECURITY.md).
+  - name: Sicherheitsrichtlinie
+    url: https://github.com/Crouchyr6/WinImager/blob/main/SECURITY.md
+    about: Unterstützte Versionen und was WinImager sicherheitsrelevant tut.

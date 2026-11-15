@@ -10,7 +10,7 @@ public interface IFallbackDriverProvider : IDriverProvider { }
 
 /// <summary>
 /// OPTIONAL (nur aktiv, wenn "Catalog" in drivers.vendors steht): Fallback für unbekannte Hersteller. Sucht Treiber per Hardware-ID im
-/// Microsoft Update Catalog (Search.aspx / DownloadDialog.aspx, gleiche Technik wie Catalog.ps1). Ergebnis ist nur "best effort":
+/// Microsoft Update Catalog (Search.aspx / DownloadDialog.aspx). Ergebnis ist nur "best effort":
 /// je Hardware-ID wird der neueste passende Treiber gewählt, kein gepflegtes Modellpaket. Der Katalog hat keine offizielle API (Scraping, UNGEPRÜFT gegen live).
 /// </summary>
 public sealed class CatalogHardwareIdProvider : IFallbackDriverProvider

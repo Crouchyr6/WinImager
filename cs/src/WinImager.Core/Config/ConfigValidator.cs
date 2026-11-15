@@ -71,7 +71,7 @@ internal static class Jx
     public static bool InList(IEnumerable<string> list, string val) => list.Contains(val, StringComparer.OrdinalIgnoreCase);
 }
 
-/// <summary>Validierung der Konfiguration (Port von Test-WinImagerConfig, Test-DomainName, Test-DistinguishedName und Test-ImageSettings).
+/// <summary>Validierung der Konfiguration.
 /// Liefert deutsche Fehlermeldungen (leer = gueltig), identisch zum PowerShell-Original.</summary>
 public static class ConfigValidator
 {

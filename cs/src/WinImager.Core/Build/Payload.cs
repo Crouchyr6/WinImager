@@ -3,7 +3,7 @@ using System.Text.Json.Nodes;
 namespace WinImager.Core;
 
 /// <summary>Payload ins Windows-Image: SetupComplete.cmd, Programme (nur kopiert, nie gelesen), Aufraeumskript, WinRE-Update
-/// (Port von src/lib/Payload.ps1).</summary>
+///.</summary>
 public sealed class Payload
 {
     public static readonly string[] ScriptFiles = { "SetupComplete.cmd", "Invoke-WinImagerPostSetup.ps1", "Cleanup-TempAccount.ps1" };

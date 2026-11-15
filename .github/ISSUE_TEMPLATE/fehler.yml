@@ -1,0 +1,85 @@
+name: Fehler melden
+description: Etwas funktioniert nicht wie erwartet.
+title: "[Fehler] "
+labels: ["fehler"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Meldung! Bitte vorher prüfen, ob es schon ein Issue dazu gibt.
+        **Sicherheitslücken bitte nicht hier melden**, sondern vertraulich (siehe SECURITY.md).
+
+  - type: input
+    id: version
+    attributes:
+      label: WinImager-Version
+      description: Steht im Fenstertitel.
+      placeholder: "1.0.3"
+    validations:
+      required: true
+
+  - type: input
+    id: windows
+    attributes:
+      label: Windows-Version des Build-PCs
+      description: z. B. aus `winver`.
+      placeholder: "Windows 11 Pro 24H2, Build 26100.xxxx"
+    validations:
+      required: true
+
+  - type: input
+    id: quelle
+    attributes:
+      label: Quell-ISO (Version und Build)
+      description: Version, Edition und Build der verwendeten Windows-ISO.
+      placeholder: "Windows 11 26H2, Pro, Build 26200.xxxx"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: bereich
+    attributes:
+      label: Wo tritt der Fehler auf?
+      options:
+        - Beim Bauen der ISO
+        - Beim Installieren vom Medium (WinPE, Setup, erster Start)
+        - In der Oberfläche
+        - Kommandozeile
+        - Installer oder Update-Prüfung
+        - Hyper-V-Smoke-Test
+        - Sonstiges
+    validations:
+      required: true
+
+  - type: input
+    id: schritt
+    attributes:
+      label: Schritt
+      description: Nummer und Name des Schritts aus der Fortschrittsanzeige bzw. dem Log, falls bekannt.
+      placeholder: "8 – Updates integrieren"
+
+  - type: textarea
+    id: beschreibung
+    attributes:
+      label: Was ist passiert, was hast du erwartet?
+      description: Kurz beschreiben, wie sich der Fehler nachstellen lässt. Bei Treiberproblemen bitte Hersteller und Modell angeben.
+    validations:
+      required: true
+
+  - type: textarea
+    id: log
+    attributes:
+      label: Logauszug
+      description: |
+        Die Logs liegen im Arbeitsordner unter `logs\<Zeitstempel>\build.log` (installiert: `Dokumente\WinImager`, portabel: neben der Exe).
+        Bei Installationsfehlern zusätzlich `X:\WinImager\wrapper.log` bzw. `C:\ProgramData\WinImager\Logs`.
+        **Datenschutz:** Logs können Domänenname, OU, Computernamen, Netzwerk- und Gerätedaten enthalten. Bitte vor dem Einfügen durchsehen und schwärzen.
+      render: text
+
+  - type: checkboxes
+    id: datenschutz
+    attributes:
+      label: Bestätigung
+      options:
+        - label: Ich habe den Logauszug durchgesehen und keine Kennwörter, Seriennummern oder internen Daten veröffentlicht.
+          required: true

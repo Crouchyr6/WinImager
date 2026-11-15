@@ -5,7 +5,7 @@ public static class AppPaths
 {
     static string? _root;
 
-    /// <summary>Projektstamm: der naechste uebergeordnete Ordner mit "config" oder Build-WinImagerIso.ps1, sonst der Programmordner.</summary>
+    /// <summary>Projektstamm: der naechste uebergeordnete Ordner mit "config", sonst der Programmordner.</summary>
     public static string Root
     {
         get
@@ -20,7 +20,7 @@ public static class AppPaths
             var dir = new DirectoryInfo(AppContext.BaseDirectory);
             while (dir != null)
             {
-                if (Directory.Exists(Path.Combine(dir.FullName, "config")) || File.Exists(Path.Combine(dir.FullName, "Build-WinImagerIso.ps1")))
+                if (Directory.Exists(Path.Combine(dir.FullName, "config")))
                 { _root = dir.FullName; return _root; }
                 dir = dir.Parent;
             }

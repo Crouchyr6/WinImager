@@ -439,7 +439,7 @@ public class LanguageTests
         Assert.Equal("Deutsch (Deutschland)   [de-DE]", l[0].Text);
         Assert.Equal("xx-YY", l[1].Name);
         Assert.True(l[0].InSource);
-        Assert.Single(LanguageTools.GetLanguageChoices(include: new[] { "qq-QQ" }).Where(c => c.Tag == "qq-QQ"));
+        Assert.Single(LanguageTools.GetLanguageChoices(include: new[] { "qq-QQ" }), c => c.Tag == "qq-QQ");
     }
 
     [Fact]

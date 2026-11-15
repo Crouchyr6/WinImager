@@ -22,7 +22,7 @@ public sealed record DriverUpdateResult(List<string> Updated, List<string> Curre
 public sealed record DriverModelStatus(string Id, string Path, bool Exists, int InfCount, long SizeMb);
 public sealed record EssentialSelection(IReadOnlyList<string> Dirs, IReadOnlyDictionary<string, int> Counts, int TotalInf, int SelectedInf);
 
-/// <summary>Treiberverwaltung für alle Hersteller (Port von Drivers.ps1 + Teilen von Dell.ps1/Invoke-DriverTask.ps1).</summary>
+/// <summary>Treiberverwaltung für alle Hersteller.</summary>
 public sealed class DriverManager
 {
     readonly IReadOnlyList<IDriverProvider> _providers;

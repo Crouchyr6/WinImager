@@ -15,7 +15,7 @@ public sealed record SoftwarePayloadEntry(int Order, string Name, string Folder,
     };
 }
 
-/// <summary>Vorinstallierte Programme (Port von src/lib/Software.ps1). Rein/testbar; es werden nur Pfade/Namen gehandhabt,
+/// <summary>Vorinstallierte Programme. Rein/testbar; es werden nur Pfade/Namen gehandhabt,
 /// nie der Inhalt von Installern oder Konfigurationsdateien.</summary>
 public static class SoftwareList
 {

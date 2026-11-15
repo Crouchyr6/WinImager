@@ -5,7 +5,7 @@ using System.Text.Json.Nodes;
 
 namespace WinImager.Core;
 
-/// <summary>Medium fertigstellen (Port von IsoBuild.ps1): ei.cfg, Marker, WIM splitten, ISO mit oscdimg, Manifest.</summary>
+/// <summary>Medium fertigstellen: ei.cfg, Marker, WIM splitten, ISO mit oscdimg, Manifest.</summary>
 public sealed class IsoBuilder
 {
     /// <summary>FAT32-Dateigrenze: 4 GiB - 1 Byte.</summary>
@@ -71,9 +71,9 @@ public sealed class IsoBuilder
     {
         Directory.CreateDirectory(Path.Combine(mediaDir, "sources"));
         File.WriteAllText(Path.Combine(mediaDir, "sources", "ei.cfg"), NewEiCfgContent(config.Str("productKey.mode", "generic-pro")), Encoding.ASCII);
-        var tel = Path.Combine(mediaDir, "WinImager");
-        Directory.CreateDirectory(tel);
-        File.WriteAllText(Path.Combine(tel, "media.marker"), "WinImager Windows 11 Pro media " + DateTime.Now.ToString("s"), Encoding.ASCII);
+        var wi = Path.Combine(mediaDir, "WinImager");
+        Directory.CreateDirectory(wi);
+        File.WriteAllText(Path.Combine(wi, "media.marker"), "WinImager Windows 11 Pro media " + DateTime.Now.ToString("s"), Encoding.ASCII);
         foreach (var n in new[] { "autounattend.xml", "Autounattend.xml" })
         {
             var p = Path.Combine(mediaDir, n);

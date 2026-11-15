@@ -8,7 +8,7 @@ namespace WinImager.Core;
 
 public enum PrereqStatus { OK, Warn, Fail }
 
-/// <summary>Ein Ergebnis der Voraussetzungspruefung (Port von New-PrereqResult).</summary>
+/// <summary>Ein Ergebnis der Voraussetzungspruefung.</summary>
 public sealed record PrereqResult(string Id, string Name, PrereqStatus Status, string Detail = "");
 
 /// <summary>Host-Abfragen (Rechte, freier Platz, PowerShell), hinter einem Interface, damit die Pruefung unter Linux testbar ist.</summary>
@@ -58,7 +58,7 @@ public sealed class HostEnvironment : IHostEnvironment
     }
 }
 
-/// <summary>Voraussetzungspruefung (Port von Prereq.ps1): Admin, ADK, DISM-Version, Platz, Quell-ISO, Sprach-ISO, Updates, Treiber, Programme.</summary>
+/// <summary>Voraussetzungspruefung: Admin, ADK, DISM-Version, Platz, Quell-ISO, Sprach-ISO, Updates, Treiber, Programme.</summary>
 public sealed class Prerequisites
 {
     readonly BuildLog _log;

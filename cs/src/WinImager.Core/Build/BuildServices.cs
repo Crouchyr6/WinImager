@@ -12,7 +12,7 @@ public sealed record BuildCheckResult(string Status, string Name, string Detail 
 /// <summary>Ergebnis der Voraussetzungspruefung inkl. gefundener ADK-Werkzeuge (null, wenn nicht gefunden).</summary>
 public sealed record PrerequisiteOutcome(IReadOnlyList<BuildCheckResult> Results, AdkTools? Tools);
 
-/// <summary>Port von Test-WinImagerPrerequisites / Test-IsAdministrator.</summary>
+/// <summary>Voraussetzungen und Administratorrechte prüfen.</summary>
 public interface IPrerequisites
 {
     bool IsAdministrator();
@@ -22,13 +22,13 @@ public interface IPrerequisites
 /// <summary>Meldungen (Info) und Warnungen der ISO-Erkennung.</summary>
 public sealed record IsoDetectOutcome(IReadOnlyList<string> Messages, IReadOnlyList<string> Warnings);
 
-/// <summary>Port von Invoke-IsoAutoDetect + Set-DetectedIsoPaths: erkennt ISOs und traegt sie in die Konfiguration ein.</summary>
+/// <summary>Erkennt ISOs und traegt sie in die Konfiguration ein.</summary>
 public interface IIsoDetector
 {
     IsoDetectOutcome DetectAndApply(WinImagerConfig config, string root);
 }
 
-/// <summary>Port von IsoBuild.ps1 (Medium fertigstellen, ISO, Manifest).</summary>
+/// <summary>Medium fertigstellen, ISO und Manifest erzeugen.</summary>
 public interface IIsoBuilder
 {
     void WriteMediaFiles(string mediaDir, WinImagerConfig config);
@@ -49,13 +49,13 @@ public sealed record SmokeOutcome(string Verdict, string Reason, JsonObject Json
     public const string NotRun = "Nicht ausgeführt";
 }
 
-/// <summary>Port von Invoke-SmokeTest (wirft nie; Probleme werden zum Urteil).</summary>
+/// <summary>Smoke-Test ausführen (wirft nie; Probleme werden zum Urteil).</summary>
 public interface ISmokeTest
 {
     SmokeOutcome Run(WinImagerConfig config, string isoPath, string mediaDir, AdkTools? tools, string root, string workDir, int expectedBuild);
 }
 
-/// <summary>Quelle fuer Katalog-Updates (Port von Get-WinImagerCatalogUpdates).</summary>
+/// <summary>Quelle fuer Katalog-Updates.</summary>
 public interface IUpdateSource
 {
     List<UpdateItem> GetCatalogUpdates(WinImagerConfig config, string folder);
@@ -69,7 +69,7 @@ public interface IDriverOps
     void CopyToMedia(IReadOnlyList<DriverModelConfig> models, string mediaDir);
 }
 
-/// <summary>Quellmedium: ISO einhaengen, Medienbaum kopieren, Edition exportieren (Port von Image.ps1).</summary>
+/// <summary>Quellmedium: ISO einhaengen, Medienbaum kopieren, Edition exportieren.</summary>
 public interface IMediaOps
 {
     string MountIso(string isoPath);

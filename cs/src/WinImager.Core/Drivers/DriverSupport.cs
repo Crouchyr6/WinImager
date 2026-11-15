@@ -169,34 +169,10 @@ public static class DriverIo
         if (File.Exists(dest) && HashMatches(dest, expectedHash)) { s.Log.Info($"Treiberpaket bereits geladen (Prüfsumme ok): {name}"); return dest; }
         s.Log.Info($"Lade Treiberpaket {name} ...");
         var tmp = dest + ".part";
-        const int maxAttempts = 5;
-        for (var attempt = 1; ; attempt++)
-        {
-            try { await DownloadOnceAsync(s, url, tmp, ct).ConfigureAwait(false); break; }
-            catch (Exception ex) when (attempt < maxAttempts && !ct.IsCancellationRequested && (ex is HttpRequestException || ex is IOException || ex is TaskCanceledException))
-            {
-                s.Log.Warn($"Download unterbrochen ({ex.GetBaseException().Message}) - Versuch {attempt}/{maxAttempts}, setze fort ...");
-                await Task.Delay(TimeSpan.FromSeconds(2 * attempt), ct).ConfigureAwait(false);
-            }
-        }
+        await ResumableDownload.DownloadAsync(s.Http, url, tmp, s.Log.Warn, ct, attemptTimeout: TimeSpan.FromMinutes(60)).ConfigureAwait(false);
         if (!HashMatches(tmp, expectedHash)) { TryDelete(tmp); throw new InvalidDataException($"Prüfsumme von {name} stimmt nicht mit dem Katalog überein - Datei verworfen."); }
         File.Move(tmp, dest, true);
         return dest;
-    }
-
-    /// <summary>Ein Download-Versuch; setzt eine vorhandene .part-Datei per Range-Anfrage fort (sonst von vorn).</summary>
-    static async Task DownloadOnceAsync(DriverServices s, string url, string tmp, CancellationToken ct)
-    {
-        long have = File.Exists(tmp) ? new FileInfo(tmp).Length : 0;
-        using var req = new HttpRequestMessage(HttpMethod.Get, url);
-        if (have > 0) req.Headers.Range = new System.Net.Http.Headers.RangeHeaderValue(have, null);
-        using var resp = await s.Http.SendAsync(req, HttpCompletionOption.ResponseHeadersRead, ct).ConfigureAwait(false);
-        var resume = have > 0 && resp.StatusCode == System.Net.HttpStatusCode.PartialContent;
-        if (have > 0 && resp.StatusCode == System.Net.HttpStatusCode.RequestedRangeNotSatisfiable) { TryDelete(tmp); throw new IOException("Fortsetzen nicht möglich, starte neu."); }
-        resp.EnsureSuccessStatusCode();
-        await using var src = await resp.Content.ReadAsStreamAsync(ct).ConfigureAwait(false);
-        await using var dst = new FileStream(tmp, resume ? FileMode.Append : FileMode.Create, FileAccess.Write);
-        await src.CopyToAsync(dst, ct).ConfigureAwait(false);
     }
 
     public static void TryDelete(string path) { try { File.Delete(path); } catch { } }
@@ -290,7 +266,7 @@ public static class CatalogFetcher
 /// <summary>Wie ein selbstentpackendes Installationsprogramm (EXE) aufgerufen wird, um nur zu entpacken.</summary>
 public sealed record ExeExtractStyle(Func<string, string[]> Args, int[] AllowedExitCodes)
 {
-    /// <summary>Dell-Konvention: /s /e="Ziel" (aus Dell.ps1; im ersten Windows-Lauf bestätigen).</summary>
+    /// <summary>Dell-Konvention: /s /e="Ziel".</summary>
     public static readonly ExeExtractStyle Dell = new(d => new[] { "/s", $"/e=\"{d}\"" }, new[] { 0, 2 });
     /// <summary>HP SoftPaq: -pdf -f "Ziel" -s -e (UNGEPRÜFT).</summary>
     public static readonly ExeExtractStyle HpSoftPaq = new(d => new[] { "-pdf", "-f", $"\"{d}\"", "-s", "-e" }, new[] { 0 });

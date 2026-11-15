@@ -15,7 +15,7 @@ public sealed class BuildAbortedException : OperationCanceledException
 }
 
 /// <summary>Schrittausfuehrung mit Logging, Zeitmessung, Fortschrittsdatei und Abbruchpruefung
-/// (Port von Start-WinImagerSteps, Invoke-WinImagerStep, Set-WinImagerProgress, Set-WinImagerAbortFile, Test-WinImagerAbortRequested aus Common.ps1).</summary>
+///.</summary>
 public sealed class StepRunner
 {
     readonly BuildLog _log;

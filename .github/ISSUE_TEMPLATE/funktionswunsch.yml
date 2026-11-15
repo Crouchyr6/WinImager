@@ -1,0 +1,40 @@
+name: Funktionswunsch
+description: Idee für eine neue Funktion oder Verbesserung.
+title: "[Wunsch] "
+labels: ["wunsch"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Danke für die Idee! Was schon geplant ist, steht in der Roadmap im README.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Welches Problem soll gelöst werden?
+      description: Beschreibe die Situation aus deinem Alltag, z. B. „Bei jedem Build muss ich …“.
+    validations:
+      required: true
+
+  - type: textarea
+    id: vorschlag
+    attributes:
+      label: Wie stellst du dir die Lösung vor?
+      description: Oberfläche, Kommandozeile, Konfiguration – was immer dir vorschwebt.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternativen
+    attributes:
+      label: Wie löst du das bisher?
+      description: Workarounds oder andere Werkzeuge, falls vorhanden.
+
+  - type: dropdown
+    id: mithilfe
+    attributes:
+      label: Kannst du helfen?
+      options:
+        - Nein
+        - Ich kann testen (z. B. auf bestimmter Hardware)
+        - Ich kann einen Pull Request beisteuern

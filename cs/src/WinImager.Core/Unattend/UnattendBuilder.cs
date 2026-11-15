@@ -13,7 +13,7 @@ public sealed record PartitionPlan(int EfiMb, int MsrMb, long WindowsMb, int Rec
 /// <summary>Zerlegte Join-Konto-Eingabe.</summary>
 public sealed record JoinAccount(string Domain, string Username);
 
-/// <summary>Unattend-Rendering (Port von src/lib/Unattend.ps1). Eigenstaendig, ohne Abhaengigkeit zu Logging/Dism/Konfigurationspfaden.
+/// <summary>Unattend-Rendering. Eigenstaendig, ohne Abhaengigkeit zu Logging/Dism/Konfigurationspfaden.
 /// Die Join-Zugangsdaten stehen nur in der kurzlebigen Laufzeit-Unattend im RAM der WinPE und werden nie protokolliert oder gespeichert.</summary>
 public static class UnattendBuilder
 {

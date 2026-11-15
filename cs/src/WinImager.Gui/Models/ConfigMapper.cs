@@ -5,7 +5,7 @@ using WinImager.Core;
 namespace WinImager.Gui.Models;
 
 /// <summary>Uebersetzt zwischen Konfigurations-JSON (WinImagerConfig) und Eingabewerten der Oberflaeche
-/// (Port von ConvertTo-GuiText / ConvertFrom-GuiText / ConvertTo-GridRows / ConvertFrom-GridRows).</summary>
+///.</summary>
 public static class ConfigMapper
 {
     public static JsonNode? GetNode(JsonObject root, string path)

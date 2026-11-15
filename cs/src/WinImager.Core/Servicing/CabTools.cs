@@ -6,7 +6,7 @@ namespace WinImager.Core;
 public sealed class CabEntry { public string Name = ""; public int Size; public int Offset; public int Folder; }
 
 /// <summary>
-/// Eigener CAB-Leser (MSZIP und unkomprimiert), unabhängig von expand.exe (Port von Cab.ps1, läuft auch unter Linux).
+/// Eigener CAB-Leser (MSZIP und unkomprimiert), unabhängig von expand.exe.
 /// Hintergrund: Der Dell-Katalog ist eine signierte CAB (Reservebereich im Kopf, Signatur am Dateiende). Der Leser ignoriert
 /// angehängte Daten und liest nur, was im Kopf steht. Nicht unterstützt: mehrteilige CABs, andere Kompression (LZX/Quantum).
 /// </summary>

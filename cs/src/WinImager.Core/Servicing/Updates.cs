@@ -5,7 +5,7 @@ namespace WinImager.Core;
 /// <summary>Ein zu integrierendes Update (MSU/CAB). Kind: SSU | LCU | NET | SafeOS | Other.</summary>
 public sealed record UpdateItem(string Path, string Kind, int Order = 0, string? Kb = null, string? Title = null, string? ExpectedVersion = null);
 
-/// <summary>Updates (MSU/CAB) in der richtigen Reihenfolge ins Image integrieren (Port von Updates.ps1).</summary>
+/// <summary>Updates (MSU/CAB) in der richtigen Reihenfolge ins Image integrieren.</summary>
 public sealed class UpdateInstaller
 {
     readonly BuildLog _log;

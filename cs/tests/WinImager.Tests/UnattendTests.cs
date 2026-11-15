@@ -9,7 +9,7 @@ public class UnattendTests
 {
     static string TplPath => Path.Combine(TestSupport.RepoRoot, "src", "templates", "unattend.template.xml");
 
-    /// <summary>Wie New-RuntimeConfig (BootWim.ps1): Laufzeitkonfiguration ohne Geheimnisse.</summary>
+    /// <summary>Laufzeitkonfiguration für den WinPE-Wrapper (BootWim.NewRuntimeConfig) ohne Geheimnisse.</summary>
     static WinImagerConfig Runtime(WinImagerConfig c)
     {
         var r = new JsonObject

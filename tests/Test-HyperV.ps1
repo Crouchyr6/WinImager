@@ -24,7 +24,7 @@ param(
     [int]$ExpectedBuild = 0,
     [int]$BootWaitSec = 150,
     [int]$InstallTimeoutMin = 120,
-    [string]$ResultPath = '',   # JSON-Ergebnis fuer die Build-Kopplung (Build-WinImagerIso.ps1: Smoke-Test)
+    [string]$ResultPath = '',   # JSON-Ergebnis fuer die Build-Kopplung (Smoke-Test im Build)
     [switch]$SkipSoftwareChecks,
     [switch]$Manual,
     [switch]$KeepVm
@@ -32,7 +32,55 @@ param(
 $ErrorActionPreference = 'Stop'
 if (-not (Get-Command New-VM -ErrorAction SilentlyContinue)) { throw 'Hyper-V-PowerShell-Modul nicht verfuegbar (Hyper-V-Rolle installieren).' }
 $IsoPath = (Resolve-Path -LiteralPath $IsoPath).Path
-Import-Module (Join-Path (Split-Path -Parent $PSScriptRoot) 'src\WinImager.psm1') -Force   # Auswertefunktionen (Get-SettingsChecks, Get-PostSetupStatusChecks)
+# Auswertefunktionen (aus der frueheren PowerShell-Bibliothek uebernommen, damit das Skript eigenstaendig laeuft)
+function Get-SmokeTestVerdict {
+    # Pruefungsergebnisse (Objekte mit Result = PASS/FAIL) -> Gesamturteil (rein)
+    param([AllowEmptyCollection()][object[]]$Checks = @())
+    $c = @($Checks | Where-Object { $null -ne $_ })
+    if ($c.Count -eq 0) { return 'Nicht ausgefuehrt' }
+    if (@($c | Where-Object { $_.Result -ne 'PASS' }).Count -gt 0) { return 'Durchgefallen' }
+    'Bestanden'
+}
+
+function Get-SettingsChecks {
+    # Vergleicht Soll (Manifest settings) mit Ist (aus der VM) und liefert Pruefungsobjekte (rein).
+    # -Actual: Registry = Liste (key, name, exists, value), ActiveSchemeGuid, StartMenuFiles, WinReEnabled
+    param([Parameter(Mandatory)]$Expected, [Parameter(Mandatory)]$Actual)
+    $out = New-Object System.Collections.Generic.List[object]
+    $add = { param($n, $ok, $d) $out.Add([pscustomobject]@{ Check = $n; Result = $(if ($ok) { 'PASS' } else { 'FAIL' }); Detail = $d }) }
+    foreach ($e in @($Expected.registry)) {
+        $a = @($Actual.Registry | Where-Object { $_.key -eq $e.key -and $_.name -eq $e.name } | Select-Object -First 1)
+        $label = ('Einstellung {0}: {1}\{2}' -f $e.source, ($e.key -replace '^HKLM:\\SOFTWARE\\', ''), $e.name)
+        if ($a.Count -eq 0 -or -not $a[0].exists) { & $add $label $false 'Wert fehlt'; continue }
+        $same = ([string]$a[0].value -eq [string]$e.value)
+        & $add $label $same $(if ($same) { '' } else { "erwartet '$($e.value)', ist '$($a[0].value)'" })
+    }
+    if ($Expected.powerSchemeGuid) {
+        $g = [string]$Actual.ActiveSchemeGuid
+        & $add 'Energieschema aktiv' ($g -ieq [string]$Expected.powerSchemeGuid) $g
+    }
+    foreach ($f in @($Expected.startMenuFiles)) { & $add "Startmenue-Layout $f im Default-Profil" (@($Actual.StartMenuFiles) -contains $f) '' }
+    if ($Expected.bitlockerPrepare) { & $add 'WinRE aktiv (Voraussetzung fuer BitLocker)' ([bool]$Actual.WinReEnabled) '' }
+    $out.ToArray()
+}
+
+function Get-PostSetupStatusChecks {
+    # Wertet postsetup.status.json aus (rein): Programme, Energie-Befehle, Konto-Aufgabe
+    param($Status, [object[]]$ManifestSoftware = @(), $ExpectedSettings = $null)
+    $out = New-Object System.Collections.Generic.List[object]
+    $add = { param($n, $ok, $d) $out.Add([pscustomobject]@{ Check = $n; Result = $(if ($ok) { 'PASS' } else { 'FAIL' }); Detail = $d }) }
+    if (-not $Status) { & $add 'postsetup.status.json vorhanden' $false 'Datei fehlt oder nicht lesbar'; return $out.ToArray() }
+    & $add 'postsetup.status.json vorhanden (SetupComplete lief)' $true ([string]$Status.finished)
+    foreach ($sw in @($ManifestSoftware | Where-Object { $null -ne $_ })) {   # $(@()) liefert $null: kein Scheincheck mit leerem Namen
+        $st = @($Status.software | Where-Object { $_.name -eq $sw.name } | Select-Object -First 1)
+        & $add "Programm '$($sw.name)' installiert" ($st.Count -gt 0 -and $st[0].status -eq 'installed') $(if ($st.Count) { "$($st[0].status), Exit $($st[0].exitCode)" } else { 'kein Statuseintrag' })
+    }
+    if ($ExpectedSettings -and [int]$ExpectedSettings.powerCommands -gt 0) {
+        $p = $Status.power
+        & $add "Energieeinstellungen angewendet ($($ExpectedSettings.powerCommands) Befehl(e))" ($p -and [int]$p.planned -eq [int]$ExpectedSettings.powerCommands -and [int]$p.failed -eq 0) $(if ($p) { "ok=$($p.ok), fehlgeschlagen=$($p.failed)" } else { 'kein Eintrag im Status' })
+    }
+    $out.ToArray()
+}
 $manifestPath = [System.IO.Path]::ChangeExtension($IsoPath, '.manifest.json')
 $mf = if (Test-Path -LiteralPath $manifestPath) { Get-Content -LiteralPath $manifestPath -Raw | ConvertFrom-Json } else { $null }
 if (-not $mf) { Write-Warning 'Kein Manifest neben der ISO - Erwartungswerte kommen aus den Parametern/Standardwerten.' }

@@ -14,7 +14,7 @@ public sealed record AppSelectionSplit(IReadOnlyList<string> Checked, IReadOnlyL
 
 /// <summary>
 /// Image-Anpassung: Windows-Apps (provisionierte Appx) entfernen, Windows-Features und Capabilities schalten, Inventar eines Images lesen
-/// (Port von Customize.ps1). Parser/Auswahl sind rein und testbar; die DISM-Aufrufe stehen in den Instanzmethoden.
+///. Parser/Auswahl sind rein und testbar; die DISM-Aufrufe stehen in den Instanzmethoden.
 /// </summary>
 public sealed class ImageCustomizer
 {

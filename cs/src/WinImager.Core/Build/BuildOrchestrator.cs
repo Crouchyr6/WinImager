@@ -4,10 +4,10 @@ using WinImager.Core.Drivers;
 
 namespace WinImager.Core;
 
-/// <summary>Optionen des Builds (entsprechen den Parametern von Build-WinImagerIso.ps1).</summary>
+/// <summary>Optionen des Builds.</summary>
 public sealed record BuildOptions(string ConfigPath, bool CheckOnly = false, bool SkipCatalog = false, bool KeepWork = false, bool SmokeTest = false, bool NoSmokeTest = false);
 
-/// <summary>Baut die angepasste Windows-11-Pro-ISO (Port von Build-WinImagerIso.ps1; 17 Schritte in unveraenderter Reihenfolge).
+/// <summary>Baut die angepasste Windows-11-Pro-ISO.
 /// Exitcodes: 0 = ok, 1 = Build fehlgeschlagen, 2 = Konfiguration ungueltig, 3 = ISO erstellt, aber Smoke-Test durchgefallen
 /// (bzw. bei smokeTest.required nicht ausgefuehrt) - ISO dann nicht einsetzen.
 /// ISO und Logs können Netzwerk-/Domänenangaben enthalten und gehören nicht in öffentliche Ablagen. Zugangsdaten werden nie gespeichert oder protokolliert.</summary>
@@ -326,6 +326,7 @@ public sealed class BuildOrchestrator
             Steps.Run(StepNames[13], () =>
             {
                 var tools = ctx.Tools ?? dism.Tools ?? throw new InvalidOperationException("ADK-Werkzeuge nicht initialisiert.");
+                tools = BootWim.ToolsForMedia(tools, mediaDir);   // UEFI-Start mit Zertifikat 2023, falls im Medium vorhanden
                 ctx.IsoFile = services.IsoBuilderOrThrow.CreateIso(tools, mediaDir, isoPath, cfg.Str("iso.label"));
                 _log.Info($"ISO: {ctx.IsoFile.FullName} ({ctx.IsoFile.Length / 1073741824.0:N2} GB)");
             }, runBuild);
@@ -344,6 +345,8 @@ public sealed class BuildOrchestrator
                 var build = 0;
                 var vm = Regex.Match(ctx.Image?.Version ?? "", @"^\d+\.\d+\.(\d+)");
                 if (vm.Success) build = int.Parse(vm.Groups[1].Value);
+                if (File.Exists(BootWim.Efisys2023Path(mediaDir)))
+                    _log.Info("Smoke-Test mit Startdateien Zertifikat 2023: Startet die VM nicht, fehlt dem Hyper-V-Host vermutlich das Zertifikat in der Secure-Boot-Vorlage (Windows-Updates des Hosts einspielen).");
                 var smoke = services.SmokeOrThrow.Run(cfg, isoFile.FullName, mediaDir, ctx.Tools ?? dism.Tools, _root, workDir, build);
                 ctx.Smoke = smoke; Smoke = smoke;
                 var lvl = smoke.Verdict == SmokeOutcome.Passed ? LogLevel.Info : LogLevel.Warn;

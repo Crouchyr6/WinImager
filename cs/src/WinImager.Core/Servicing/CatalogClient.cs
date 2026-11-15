@@ -11,7 +11,7 @@ public sealed record CatalogUpdate(string UpdateId, string Title, string Product
 public sealed record CatalogQueryStep(string Kind, string Query, string TitleRegex);
 
 /// <summary>
-/// Download von Updates aus dem Microsoft Update Catalog (nativ, ohne Community-Modul; Port von Catalog.ps1).
+/// Download von Updates aus dem Microsoft Update Catalog.
 /// Der Katalog hat keine offizielle API; die Seitenstruktur kann sich ändern.
 /// </summary>
 public sealed class CatalogClient : IDisposable
@@ -150,6 +150,15 @@ public sealed class CatalogClient : IDisposable
         return urls;
     }
 
+    /// <summary>Katalogdateien tragen ihre SHA-1-Prüfsumme im Namen (…_&lt;40 Hex-Zeichen&gt;.msu). Ohne solchen Namen: true (nichts zu prüfen).</summary>
+    public static bool Sha1FromFileNameMatches(string file, string? fileName = null)
+    {
+        var m = Regex.Match(fileName ?? Path.GetFileName(file), @"_([0-9a-fA-F]{40})\.(msu|cab|exe|psf|wim)$", RegexOptions.IgnoreCase);
+        if (!m.Success) return true;
+        using var fs = File.OpenRead(file);
+        return string.Equals(Convert.ToHexString(System.Security.Cryptography.SHA1.HashData(fs)), m.Groups[1].Value, StringComparison.OrdinalIgnoreCase);
+    }
+
     /// <summary>Lädt alle Dateien eines Katalogeintrags nach folder (vorhandene Dateien werden wiederverwendet).</summary>
     public async Task<List<string>> SaveUpdateAsync(string updateId, string folder, CancellationToken ct = default)
     {
@@ -160,17 +169,17 @@ public sealed class CatalogClient : IDisposable
             var name = Path.GetFileName(new Uri(u).AbsolutePath);
             if (string.IsNullOrEmpty(name) || name == "." || name == "..") throw new InvalidOperationException($"Ungültiger Dateiname in Download-URL: {u}");
             var dest = Path.Combine(folder, name);
-            if (File.Exists(dest)) _log.Info($"Bereits vorhanden, wiederverwendet: {name}");
+            if (File.Exists(dest) && Sha1FromFileNameMatches(dest)) _log.Info($"Bereits vorhanden, wiederverwendet: {name}");
             else
             {
+                if (File.Exists(dest)) { _log.Warn($"Vorhandene Datei {name} ist beschädigt (Prüfsumme) - lade neu."); File.Delete(dest); }
                 _log.Info($"Lade herunter: {name}");
                 var tmp = dest + ".part";
-                using (var cts = Timed(ct, TimeSpan.FromSeconds(3600)))
-                using (var resp = await _http.GetAsync(u, HttpCompletionOption.ResponseHeadersRead, cts.Token).ConfigureAwait(false))
+                await ResumableDownload.DownloadAsync(_http, u, tmp, _log.Warn, ct, attemptTimeout: TimeSpan.FromSeconds(3600)).ConfigureAwait(false);
+                if (!Sha1FromFileNameMatches(tmp, name))
                 {
-                    resp.EnsureSuccessStatusCode();
-                    await using var fs = File.Create(tmp);
-                    await resp.Content.CopyToAsync(fs, cts.Token).ConfigureAwait(false);
+                    File.Delete(tmp);
+                    throw new InvalidDataException($"Prüfsumme von {name} stimmt nicht - Datei verworfen. Build bitte erneut starten.");
                 }
                 File.Move(tmp, dest, true);
             }

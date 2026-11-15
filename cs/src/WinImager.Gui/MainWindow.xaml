@@ -163,7 +163,7 @@
                     </StackPanel>
                     <TextBlock Style="{StaticResource IconText}" Text="&#xEA18;" FontSize="13" Margin="0,0,6,0" Foreground="{DynamicResource BrushTextMuted}"/>
                     <TextBlock Text="{Binding AdminText}" FontSize="12" Foreground="{DynamicResource BrushTextMuted}" VerticalAlignment="Center"
-                               ToolTip="Der Build benötigt Administratorrechte (Start über Start-Gui.cmd)"/>
+                               ToolTip="Der Build benötigt Administratorrechte (Programm als Administrator starten)"/>
                 </StackPanel>
             </Grid>
         </Border>

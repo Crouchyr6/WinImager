@@ -147,7 +147,8 @@
     "splitWim": "auto",
     "splitSizeMb": 3800,
     "fileSystem": "UDF",
-    "recompressWim": true
+    "recompressWim": true,
+    "secureBoot2023": false
   },
   "phase2": {
     "enabled": false,

@@ -11,7 +11,7 @@ namespace WinImager.Core;
 public sealed record Phase2Contribution(bool Enabled, IReadOnlyList<string> UnattendSettings, IReadOnlyList<string> SetupCompleteLines,
     IReadOnlyList<string> RuntimePrompts, JsonObject Runtime);
 
-/// <summary>Phase 2: Domaenen-Join waehrend des Setups (Port von src/lib/Phase2.ps1; Unattend-Komponente Microsoft-Windows-UnattendedJoin im specialize-Pass).
+/// <summary>Phase 2: Domaenen-Join waehrend des Setups.
 /// Manuell ein-/ausschaltbar: phase2.enabled (Standard: aus) + phase2.mode = domain.
 /// Der Build legt NUR Domaene, OU und Namensschema in die runtime.json (keine Geheimnisse). Join-Konto und Kennwort werden erst in der WinPE
 /// beim Techniker abgefragt, nur in die kurzlebige unattend.runtime.xml (RAM) gerendert und nach dem Setup geloescht; sie gehoeren niemals in

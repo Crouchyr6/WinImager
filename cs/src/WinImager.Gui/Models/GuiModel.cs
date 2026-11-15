@@ -1,6 +1,6 @@
 namespace WinImager.Gui.Models;
 
-// Datenmodell der Oberflaeche (Port von src/lib/GuiModel.ps1): Seiten, Felder und Tabellen.
+// Datenmodell der Oberflaeche: Seiten, Felder und Tabellen.
 // Die Seiten werden daraus erzeugt; die Anzeige liegt in Views/ und ViewModels/.
 
 public enum FieldType { Text, Int, Bool, Enum, Path, Lines }
@@ -42,7 +42,7 @@ public static class GuiModel
         "drivers.essentialClasses", "drivers.dell.osCode", "drivers.dell.winpeAuto", "drivers.winpeStoragePack", "drivers.onNoMatch",
         "settings.privacy.disableTailoredExperiences", "settings.privacy.disableOneDriveSync", "settings.privacy.disableWidgets",
         "settings.bitlocker.encryptionMethod", "settings.power.lidCloseAction", "settings.power.fastStartup",
-        "iso.splitSizeMb", "iso.splitWim", "iso.recompressWim",
+        "iso.splitSizeMb", "iso.splitWim", "iso.recompressWim", "iso.secureBoot2023",
         "disk.efiMb", "disk.recoveryMb", "disk.minDiskGb",
         "phase2.domain.computerNamePrefix", "phase2.domain.ou",
         "smokeTest.memoryGB", "smokeTest.diskGB", "smokeTest.cpuCount", "smokeTest.switchName", "smokeTest.installTimeoutMin", "smokeTest.keepVm",
@@ -245,6 +245,7 @@ public static class GuiModel
                 E("iso.splitWim", "install.wim splitten", "auto", "always", "never"),
                 I("iso.splitSizeMb", "SWM-Teilgröße (MB)"),
                 B("iso.recompressWim", "install.wim nach dem Servicing neu komprimieren"),
+                B("iso.secureBoot2023", "Startdateien mit Secure-Boot-Zertifikat 2023 (neue Geräte; ältere Geräte ohne dieses Zertifikat starten dann nicht)"),
             }),
         new("phase2", "Domänen-Join", "SETUP", "\uE839",
             "Automatischer Beitritt zu einer Active-Directory-Domäne während der Installation (manuell ein-/ausschaltbar, Standard: aus). Hier steht nur das Ziel: Domäne, OU und Namensschema. Join-Konto und Kennwort werden NIE gespeichert, sondern bei der Installation in der WinPE abgefragt (leer lassen = ohne Join fortfahren). Empfehlung: ein eigenes Konto mit dem Recht, Computerobjekte in der Ziel-OU anzulegen. Der Beitritt braucht beim ersten Start Verbindung zu einem Domänencontroller (LAN/DHCP/DNS). Entra-Join ist per Unattend nicht möglich und nicht umgesetzt.",
@@ -275,7 +276,7 @@ public static class GuiModel
             Array.Empty<GuiField>(), Kind: PageKind.Apply),
     };
 
-    /// <summary>Tabellen (Port von Get-GuiGridDefinitions). Breite 0 = Stern (fuellt), sonst Pixel.</summary>
+    /// <summary>Tabellen. Breite 0 = Stern (fuellt), sonst Pixel.</summary>
     public static IReadOnlyDictionary<string, GuiGrid> Grids { get; } = new Dictionary<string, GuiGrid>
     {
         ["updates"] = new("updates", "updates.items", "Manuelle Update-Dateien (zusätzlich zum Katalog)",

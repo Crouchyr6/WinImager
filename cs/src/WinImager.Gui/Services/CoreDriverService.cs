@@ -176,7 +176,7 @@ public sealed class CoreDriverService : IDriverService
     public Task<DriverTaskResult> ExportThisDeviceAsync(DriverContext ctx, IProgress<string> log, CancellationToken ct) => Guard("Treiber exportieren", ct, async () =>
     {
         if (!OperatingSystem.IsWindows()) return DriverTaskResult.Fail("Der Export der Treiber des laufenden Geräts funktioniert nur unter Windows.");
-        if (!AppPaths.IsAdministrator()) return DriverTaskResult.Fail("Der Treiberexport braucht Administratorrechte. Bitte das Programm als Administrator starten (Start-Gui.cmd).");
+        if (!AppPaths.IsAdministrator()) return DriverTaskResult.Fail("Der Treiberexport braucht Administratorrechte. Bitte das Programm als Administrator starten.");
         var (_, blog, root) = Create(ctx, log);
         var dev = new WmiDeviceInfoSource().Read();
         if (dev.Model.Length == 0) return DriverTaskResult.Fail("Das Gerätemodell konnte nicht gelesen werden (WMI).");

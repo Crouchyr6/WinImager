@@ -5,7 +5,7 @@ namespace WinImager.Core;
 
 public enum LogLevel { Debug = 0, Info = 1, Warn = 2, Error = 3 }
 
-/// <summary>Logging mit Schwärzung von Geheimnissen (Port von Common.ps1). Schreibt build.log und meldet Zeilen an Zuhörer (GUI).</summary>
+/// <summary>Logging mit Schwärzung von Geheimnissen. Schreibt build.log und meldet Zeilen an Zuhörer (GUI).</summary>
 public sealed class BuildLog
 {
     readonly List<string> _secrets = new();

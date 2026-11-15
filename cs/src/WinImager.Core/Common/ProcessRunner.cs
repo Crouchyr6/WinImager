@@ -5,7 +5,7 @@ namespace WinImager.Core;
 
 public sealed record ProcResult(int ExitCode, string[] Output);
 
-/// <summary>Aufruf externer Programme (DISM, oscdimg, expand ...) mit Streaming ins Log (Port von Native.ps1).</summary>
+/// <summary>Aufruf externer Programme (DISM, oscdimg, expand ...) mit Streaming ins Log.</summary>
 public sealed class ProcessRunner
 {
     readonly BuildLog _log;

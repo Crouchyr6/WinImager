@@ -17,7 +17,7 @@ public sealed record LanguageSettings(string Base, IReadOnlyList<string> Additio
         => new(c.Str(prefix + ".base"), c.Strings(prefix + ".additional"), LanguageTools.EffectiveFods(c, prefix), c.Str(prefix + ".inputLocale"), c.Str(prefix + ".timeZone"));
 }
 
-/// <summary>Sprachpakete und Features on Demand (FoD) aus der "Languages and Optional Features"-ISO (Port von Language.ps1).</summary>
+/// <summary>Sprachpakete und Features on Demand (FoD) aus der "Languages and Optional Features"-ISO.</summary>
 public sealed class LanguageTools
 {
     readonly BuildLog _log;

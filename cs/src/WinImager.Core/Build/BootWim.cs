@@ -6,7 +6,7 @@ namespace WinImager.Core;
 public sealed record WinPEOcItem(string Path, string Label);
 public sealed record WinPEOcPlan(IReadOnlyList<WinPEOcItem> Plan, IReadOnlyList<string> Missing);
 
-/// <summary>boot.wim (Index 2 = Windows Setup): WinPE-Komponenten, Speichertreiber, Wrapper, winpeshl.ini (Port von src/lib/BootWim.ps1).</summary>
+/// <summary>boot.wim (Index 2 = Windows Setup): WinPE-Komponenten, Speichertreiber, Wrapper, winpeshl.ini.</summary>
 public sealed class BootWim
 {
     public static readonly string[] OcOrder = { "WinPE-WMI", "WinPE-NetFx", "WinPE-Scripting", "WinPE-PowerShell", "WinPE-StorageWMI" };
@@ -59,6 +59,41 @@ public sealed class BootWim
         return new WinPEOcPlan(plan, missing);
     }
 
+    /// <summary>Datei im Medium, die oscdimg bei der Option iso.secureBoot2023 als UEFI-Startabbild nutzt.</summary>
+    public static string Efisys2023Path(string mediaDir) => Path.Combine(mediaDir, "efi", "microsoft", "boot", "efisys_ex.bin");
+
+    /// <summary>Werkzeuge für oscdimg passend zum Medium: Liegt efisys_ex.bin im Medium (Option iso.secureBoot2023 oder bereits
+    /// umgestellte Quell-ISO), wird dieses Startabbild genutzt, sonst das 2011er aus dem ADK. Gilt für Produktiv- und Test-ISO.</summary>
+    public static AdkTools ToolsForMedia(AdkTools tools, string mediaDir)
+        => File.Exists(Efisys2023Path(mediaDir)) ? tools with { EfisysNP = Efisys2023Path(mediaDir) } : tools;
+
+    /// <summary>Kopierplan (Quelle in der eingehängten boot.wim, Ziel im Medium) für Startdateien mit Zertifikat "Windows UEFI CA 2023".
+    /// Entspricht Microsofts Make2023BootableMedia.ps1 (KB5053484); nimmt efisys_noprompt_EX.bin, falls vorhanden (kein "Press any key").
+    /// Wirft, wenn die boot.wim die Dateien nicht enthält (Quell-ISO zu alt, Update 2024-04 oder neuer nötig).</summary>
+    public static IReadOnlyList<(string Source, string Target)> Plan2023BootFiles(string bootMountDir, string mediaDir)
+    {
+        var boot = Path.Combine(bootMountDir, "Windows", "Boot");
+        var efiEx = Path.Combine(boot, "EFI_EX");
+        var fontsEx = Path.Combine(boot, "FONTS_EX");
+        var dvdEx = Path.Combine(boot, "DVD_EX", "EFI", "en-US");
+        var bootmgfw = Path.Combine(efiEx, "bootmgfw_EX.efi");
+        var efisys = new[] { "efisys_noprompt_EX.bin", "efisys_EX.bin" }.Select(n => Path.Combine(dvdEx, n)).FirstOrDefault(File.Exists);
+        if (!File.Exists(bootmgfw) || efisys == null || !Directory.Exists(fontsEx))
+            throw new InvalidOperationException("Die boot.wim enthält keine Startdateien mit Zertifikat 2023 (EFI_EX, FONTS_EX, DVD_EX). " +
+                "Neuere Quell-ISO verwenden (Update 2024-04 oder neuer) oder die Option iso.secureBoot2023 ausschalten.");
+
+        var arch = File.Exists(Path.Combine(mediaDir, "efi", "boot", "bootaa64.efi")) ? "bootaa64.efi" : "bootx64.efi";
+        var plan = new List<(string, string)> { (bootmgfw, Path.Combine(mediaDir, "efi", "boot", arch)) };
+        var bootmgr = Path.Combine(efiEx, "bootmgr_EX.efi");
+        if (File.Exists(bootmgr)) plan.Add((bootmgr, Path.Combine(mediaDir, "bootmgr.efi")));
+        plan.Add((efisys, Efisys2023Path(mediaDir)));
+        foreach (var f in Directory.GetFiles(fontsEx).OrderBy(x => x, StringComparer.OrdinalIgnoreCase))
+            plan.Add((f, Path.Combine(mediaDir, "efi", "microsoft", "boot", "fonts", Path.GetFileName(f).Replace("_EX", "", StringComparison.OrdinalIgnoreCase))));
+        var stl = Path.Combine(boot, "EFI", "boot.stl");
+        if (File.Exists(stl)) plan.Add((stl, Path.Combine(mediaDir, "efi", "microsoft", "boot", "boot.stl")));
+        return plan;
+    }
+
     /// <param name="winpePackPath">automatisch beschafftes Dell-WinPE-Paket (hat Vorrang vor drivers.winpeStoragePack)</param>
     public void Update(string bootWim, string mountDir, WinImagerConfig config, AdkTools tools, string root, IReadOnlyList<UpdateItem>? lcuItems = null, string winpePackPath = "")
     {
@@ -89,23 +124,36 @@ public sealed class BootWim
             else _log.Warn("Kein WinPE-Speichertreiberpaket konfiguriert: Geräte im RAID/VMD-Modus zeigen die Platte ggf. nicht an.");
 
             // d) Wrapper-Dateien
-            var tel = Path.Combine(mountDir, "WinImager");
-            Directory.CreateDirectory(Path.Combine(tel, "lib"));
-            foreach (var f in new[] { "Start-WinImagerSetup.ps1", "Start-WinImager.cmd" }) File.Copy(Path.Combine(root, "src", "winpe", f), Path.Combine(tel, f), true);
-            foreach (var f in new[] { "Unattend.ps1", "WinPE.ps1" }) File.Copy(Path.Combine(root, "src", "lib", f), Path.Combine(tel, "lib", f), true);
-            File.Copy(Path.Combine(root, "src", "templates", "unattend.template.xml"), Path.Combine(tel, "unattend.template.xml"), true);
-            BuildUtil.WriteJson(Path.Combine(tel, "runtime.json"), NewRuntimeConfig(config));
+            var wi = Path.Combine(mountDir, "WinImager");
+            Directory.CreateDirectory(Path.Combine(wi, "lib"));
+            foreach (var f in new[] { "Start-WinImagerSetup.ps1", "Start-WinImager.cmd" }) File.Copy(Path.Combine(root, "src", "winpe", f), Path.Combine(wi, f), true);
+            foreach (var f in new[] { "Unattend.ps1", "WinPE.ps1" }) File.Copy(Path.Combine(root, "src", "lib", f), Path.Combine(wi, "lib", f), true);
+            File.Copy(Path.Combine(root, "src", "templates", "unattend.template.xml"), Path.Combine(wi, "unattend.template.xml"), true);
+            BuildUtil.WriteJson(Path.Combine(wi, "runtime.json"), NewRuntimeConfig(config));
 
             // e) winpeshl.ini: Original sichern (Diagnose), dann Wrapper statt setup.exe starten
             var ini = Path.Combine(mountDir, "Windows", "System32", "winpeshl.ini");
             if (File.Exists(ini))
             {
-                File.Copy(ini, Path.Combine(tel, "winpeshl.ini.orig"), true);
+                File.Copy(ini, Path.Combine(wi, "winpeshl.ini.orig"), true);
                 _log.Info("Original-winpeshl.ini: " + string.Join(" | ", File.ReadAllLines(ini)));
             }
             else _log.Warn("Keine winpeshl.ini in boot.wim Index 2 gefunden - lege neue an. [prüfen] Startverhalten im Hyper-V-Test bestätigen.");
             Directory.CreateDirectory(Path.GetDirectoryName(ini)!);
             File.WriteAllText(ini, WinpeshlContent, System.Text.Encoding.ASCII);
+
+            // f) Optional: Startdateien mit Zertifikat "Windows UEFI CA 2023" ins Medium (wie Microsofts Make2023BootableMedia.ps1)
+            if (config.Bool("iso.secureBoot2023"))
+            {
+                var mediaDir = Path.GetDirectoryName(Path.GetDirectoryName(Path.GetFullPath(bootWim)))!;
+                var plan = Plan2023BootFiles(mountDir, mediaDir);
+                foreach (var (src, dst) in plan)
+                {
+                    Directory.CreateDirectory(Path.GetDirectoryName(dst)!);
+                    File.Copy(src, dst, true);
+                }
+                _log.Info($"Startdateien mit Zertifikat Windows UEFI CA 2023 ins Medium übernommen ({plan.Count} Dateien). Geräte ohne dieses Zertifikat in der Firmware starten das Medium mit aktivem Secure Boot nicht.");
+            }
             commit = true;
         }
         finally { _dism.DismountWim(mountDir, commit); }

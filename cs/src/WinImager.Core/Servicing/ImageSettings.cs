@@ -53,7 +53,7 @@ public sealed class WindowsHiveOps : IHiveOps
     public void SetValue(string hiveName, string path, string name, string kind, object? value)
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Registry schreiben ist nur unter Windows möglich.");
-        var key = $"HKEY_LOCAL_MACHINE\\TLR_{hiveName}\\{path}";
+        var key = $"HKEY_LOCAL_MACHINE\\WIM_{hiveName}\\{path}";
         var c = ImageSettings.ConvertToRegistryValue(kind, value);
         Microsoft.Win32.Registry.SetValue(key, name, c.Value, Enum.Parse<Microsoft.Win32.RegistryValueKind>(c.Kind));
     }
@@ -62,7 +62,7 @@ public sealed class WindowsHiveOps : IHiveOps
 /// <summary>
 /// Weitere Einstellungen im Image: Registry/Richtlinien (Datenschutz, Telemetrie, Edge), Standard-Apps, Startmenü-Layout,
 /// BitLocker-Vorbereitung (nur Richtlinien, es wird NICHT verschlüsselt) und Energieeinstellungen (laufen beim ersten Start).
-/// Port von ImageSettings.ps1. Der Plan (GetRegistryPlan, GetPowerCommandPlan) ist rein und testbar. Alle Standardwerte sind
+/// Der Plan (GetRegistryPlan, GetPowerCommandPlan) ist rein und testbar. Alle Standardwerte sind
 /// "unverändert": ohne Konfiguration ändert dieses Modul nichts. Die Einstellungen stehen unter <c>settings.*</c> der WinImagerConfig.
 /// Hinweis: Welche Richtlinie in welcher Windows-Edition wirkt, hängt von Edition/Build ab [pruefen: Microsoft Learn Policy-CSP].
 /// Datenschutz-/Telemetrie-Einstellungen sollten vor dem Einsatz mit Datenschutz/Betriebsrat abgestimmt werden (keine Rechtsberatung).
@@ -497,12 +497,12 @@ public sealed class ImageSettingsApplier
 
     public ImageSettingsApplier(BuildLog log, DismTool dism, IHiveOps hives) { _log = log; _dism = dism; _hives = hives; }
 
-    /// <summary>Räumt verwaiste TLR_*-Hives auf (z. B. nach hartem Abbruch/Absturz); ein geladener Hive blockiert DISM Mount/Commit.</summary>
+    /// <summary>Räumt verwaiste WIM_*-Hives auf (z. B. nach hartem Abbruch/Absturz); ein geladener Hive blockiert DISM Mount/Commit.
+    /// TLR_* = Präfix früherer Vorabversionen, wird übergangsweise mit aufgeräumt.</summary>
     public void ClearOfflineHives()
     {
-        foreach (var h in ImageSettings.HiveFiles.Keys)
+        foreach (var name in ImageSettings.HiveFiles.Keys.SelectMany(h => new[] { "WIM_" + h, "TLR_" + h }))
         {
-            var name = "TLR_" + h;
             try
             {
                 if (_hives.IsHiveLoaded(name)) { _log.Warn($"Verwaister Registry-Hive {name} gefunden - wird entladen."); _hives.UnloadHive(name); }
@@ -521,8 +521,8 @@ public sealed class ImageSettingsApplier
         {
             foreach (var h in plan.Select(x => x.Hive).Distinct(StringComparer.Ordinal))
             {
-                _hives.LoadHive(Path.Combine(mountDir, ImageSettings.HiveFiles[h].Replace('\\', Path.DirectorySeparatorChar)), "TLR_" + h);
-                loaded.Add("TLR_" + h);
+                _hives.LoadHive(Path.Combine(mountDir, ImageSettings.HiveFiles[h].Replace('\\', Path.DirectorySeparatorChar)), "WIM_" + h);
+                loaded.Add("WIM_" + h);
             }
             foreach (var e in plan)
             {

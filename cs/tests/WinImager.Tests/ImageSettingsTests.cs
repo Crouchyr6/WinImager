@@ -281,8 +281,8 @@ public class ImageSettingsApplyTests : IDisposable
         var n = new ImageSettingsApplier(h.Log, h.Dism, hv).InvokeRegistryPlan(_mnt, new[] { E("SOFTWARE", "n1"), E("DEFAULT", "n2"), E("SOFTWARE", "n3") });
         Assert.Equal(3, n);
         Assert.Equal(2, hv.Log.Count(x => x.StartsWith("load")));
-        Assert.Equal("load TLR_SOFTWARE", hv.Log[0]); Assert.Equal("load TLR_DEFAULT", hv.Log[1]);
-        Assert.Equal("unload TLR_DEFAULT", hv.Log[^2]); Assert.Equal("unload TLR_SOFTWARE", hv.Log[^1]);
+        Assert.Equal("load WIM_SOFTWARE", hv.Log[0]); Assert.Equal("load WIM_DEFAULT", hv.Log[1]);
+        Assert.Equal("unload WIM_DEFAULT", hv.Log[^2]); Assert.Equal("unload WIM_SOFTWARE", hv.Log[^1]);
     }
 
     [Fact]
@@ -291,15 +291,15 @@ public class ImageSettingsApplyTests : IDisposable
         var h = new ServicingFixtures.Harness(); var hv = new FakeHives { FailSet = true };
         var ex = Assert.Throws<InvalidOperationException>(() => new ImageSettingsApplier(h.Log, h.Dism, hv).InvokeRegistryPlan(_mnt, new[] { E("SYSTEM", "n") }));
         Assert.Contains("Schreibfehler", ex.Message);
-        Assert.Equal(new[] { "load TLR_SYSTEM", "unload TLR_SYSTEM" }, hv.Log);
+        Assert.Equal(new[] { "load WIM_SYSTEM", "unload WIM_SYSTEM" }, hv.Log);
     }
 
     [Fact]
     public void VerwaisteHivesWerdenVorDemSchreibenEntladen()
     {
-        var h = new ServicingFixtures.Harness(); var hv = new FakeHives(); hv.Loaded.Add("TLR_SYSTEM");
+        var h = new ServicingFixtures.Harness(); var hv = new FakeHives(); hv.Loaded.Add("WIM_SYSTEM");
         new ImageSettingsApplier(h.Log, h.Dism, hv).InvokeRegistryPlan(_mnt, new[] { E("SOFTWARE", "n") });
-        Assert.Equal("unload TLR_SYSTEM", hv.Log[0]);
+        Assert.Equal("unload WIM_SYSTEM", hv.Log[0]);
     }
 
     [Fact]
@@ -323,7 +323,7 @@ public class ImageSettingsApplyTests : IDisposable
         Assert.True(File.Exists(Path.Combine(_rt, "defaultapps.xml")));
         var line = Assert.Single(h.Calls);
         Assert.Contains("/Import-DefaultAppAssociations:", line); Assert.Contains("/Image:", line);
-        Assert.Equal(new[] { "load TLR_SOFTWARE", "set SOFTWARE AllowTelemetry", "unload TLR_SOFTWARE" }, hv.Log);
+        Assert.Equal(new[] { "load WIM_SOFTWARE", "set SOFTWARE AllowTelemetry", "unload WIM_SOFTWARE" }, hv.Log);
     }
 
     [Fact]

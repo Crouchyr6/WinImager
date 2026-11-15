@@ -2,7 +2,7 @@ using System.Text.Json.Nodes;
 
 namespace WinImager.Core;
 
-/// <summary>Standardkonfiguration (Port von Get-WinImagerDefaultConfig, src/lib/Config.ps1 inkl. settings aus ImageSettings.ps1).
+/// <summary>Standardkonfiguration.
 /// Die Konfiguration enthaelt bewusst KEINE Zugangsdaten, nur Dateipfade und Optionen.</summary>
 public static class ConfigDefaults
 {
@@ -133,7 +133,7 @@ public static class ConfigDefaults
         "installTimeoutMin": 120,
         "keepVm": false
       },
-      "iso": { "label": "WINIMAGER_W11", "splitWim": "auto", "splitSizeMb": 3800, "fileSystem": "UDF", "recompressWim": true },
+      "iso": { "label": "WINIMAGER_W11", "splitWim": "auto", "splitSizeMb": 3800, "fileSystem": "UDF", "recompressWim": true, "secureBoot2023": false },
       "phase2": {
         "enabled": false,             // true: Domaenen-Join waehrend des Setups (mode = domain); Zugangsdaten werden nie konfiguriert, sondern in der WinPE abgefragt
         "mode": "none",               // none | domain | entra (entra ist per Unattend nicht moeglich und nicht umgesetzt)

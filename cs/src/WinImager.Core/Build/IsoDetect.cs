@@ -4,7 +4,7 @@ namespace WinImager.Core;
 
 public enum IsoKind { Unknown, Windows, LanguagePack }
 
-/// <summary>Was eine ISO enthaelt (Port von Get-IsoInfo). Fehler beim Lesen landen in Error; die ISO wird dann nicht gewaehlt.</summary>
+/// <summary>Was eine ISO enthaelt. Fehler beim Lesen landen in Error; die ISO wird dann nicht gewaehlt.</summary>
 public sealed record IsoInfo(string Path, string Name, long Size, DateTime LastWriteUtc, IsoKind Kind = IsoKind.Unknown, int Build = 0, string Version = "",
     bool HasEdition = false, IReadOnlyList<string>? Languages = null, string Error = "")
 {
@@ -14,7 +14,7 @@ public sealed record IsoInfo(string Path, string Name, long Size, DateTime LastW
 public sealed record IsoSelection(IsoInfo? Windows, IsoInfo? LanguagePack, IReadOnlyList<string> Warnings);
 public sealed record IsoDetectResult(IsoInfo? Windows, IsoInfo? LanguagePack, IReadOnlyList<IsoInfo> Candidates, IReadOnlyList<string> Folders, IReadOnlyList<string> Warnings);
 
-/// <summary>Automatische ISO-Erkennung (Port von IsoDetect.ps1): findet die Windows-11-ISO und die Languages-and-Optional-Features-ISO in den
+/// <summary>Automatische ISO-Erkennung: findet die Windows-11-ISO und die Languages-and-Optional-Features-ISO in den
 /// Suchordnern, erkennt die Art am INHALT (nicht am Dateinamen) und waehlt je Art die passende ISO. Die ISOs werden nur kurz schreibgeschuetzt eingehaengt.
 /// Schalter: source.autoDetect (Standard: aus), source.autoDetectFolders (leer = input/iso und input/langpack).</summary>
 public sealed class IsoDetector

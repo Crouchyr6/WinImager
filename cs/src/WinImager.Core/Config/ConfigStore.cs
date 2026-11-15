@@ -4,7 +4,7 @@ using System.Text.Json.Nodes;
 namespace WinImager.Core;
 
 /// <summary>Laden (Merge ueber Defaults), Speichern und Pfad-Aufloesung der Konfiguration
-/// (Port von Read-WinImagerConfig, Save-WinImagerConfig, Merge-WinImagerConfig, Resolve-WinImagerPath).</summary>
+///.</summary>
 public static class ConfigStore
 {
     /// <summary>Projektwurzel fuer relative Pfade; null = automatisch ermitteln (von der Programmdatei nach oben, sonst Arbeitsverzeichnis).</summary>
@@ -57,7 +57,7 @@ public static class ConfigStore
         foreach (var start in new[] { AppContext.BaseDirectory, Directory.GetCurrentDirectory() })
         {
             for (var d = new DirectoryInfo(start); d != null; d = d.Parent)
-                if (File.Exists(Path.Combine(d.FullName, "config", "build.config.example.json")) || File.Exists(Path.Combine(d.FullName, "src", "lib", "Config.ps1"))) return d.FullName;
+                if (File.Exists(Path.Combine(d.FullName, "config", "build.config.example.json"))) return d.FullName;
         }
         return Directory.GetCurrentDirectory();
     }

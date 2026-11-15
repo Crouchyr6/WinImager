@@ -26,7 +26,7 @@ public sealed class ImageToolsService : IImageToolsService
     {
         if (!AppPaths.IsAdministrator())
             return new IsoDetection(null, null, Array.Empty<string>(),
-                new[] { "ISO-Erkennung braucht Administratorrechte (die ISOs werden kurz eingehängt). Bitte Start-Gui.cmd verwenden." });
+                new[] { "ISO-Erkennung braucht Administratorrechte (die ISOs werden kurz eingehängt). Bitte das Programm als Administrator starten." });
         ConfigStore.ProjectRoot = AppPaths.Root;
         var work = ConfigMapper.Clone(config);
         var log = new BuildLog();
@@ -40,13 +40,13 @@ public sealed class ImageToolsService : IImageToolsService
         return new IsoDetection(res.Windows != null ? work.Str("source.isoPath") : null, res.LanguagePack != null ? work.Str("languages.lpFodIsoPath") : null, msgs, res.Warnings);
     }, ct);
 
-    /// <summary>Liest Apps, Features und Capabilities der Quell-ISO (wie die alte Export-ImageInventory.ps1): ISO schreibgeschuetzt einhaengen,
+    /// <summary>Liest Apps, Features und Capabilities der Quell-ISO : ISO schreibgeschuetzt einhaengen,
     /// install.wim mit /ReadOnly mounten, Inventar lesen (ImageCustomizer.GetImageInventory), danach Mount verwerfen und ISO aushaengen.
     /// Braucht Windows, Administratorrechte und das Windows ADK.</summary>
     public Task<ImageInventory> ReadInventoryAsync(WinImagerConfig config, CancellationToken ct) => Task.Run(() =>
     {
         if (!OperatingSystem.IsWindows()) throw new PlatformNotSupportedException("Das Inventar kann nur unter Windows gelesen werden (ISO einhängen, DISM).");
-        if (!AppPaths.IsAdministrator()) throw new InvalidOperationException("Das Inventar braucht Administratorrechte (ISO einhängen, Image mounten). Bitte Start-Gui.cmd verwenden.");
+        if (!AppPaths.IsAdministrator()) throw new InvalidOperationException("Das Inventar braucht Administratorrechte (ISO einhängen, Image mounten). Bitte das Programm als Administrator starten.");
         var iso = AppPaths.Resolve(config.Str("source.isoPath"));
         if (iso.Length == 0) throw new InvalidOperationException("Keine Windows-ISO eingetragen. Bitte unter \"Quelle\" die ISO wählen oder erkennen lassen.");
         if (!File.Exists(iso)) throw new FileNotFoundException($"Die Windows-ISO wurde nicht gefunden: {iso}");

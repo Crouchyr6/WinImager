@@ -3,7 +3,7 @@ using System.Text.RegularExpressions;
 
 namespace WinImager.Core;
 
-/// <summary>Quell-ISO einhängen, Medienbaum kopieren, Pro-Edition exportieren (Port von Image.ps1).</summary>
+/// <summary>Quell-ISO einhängen, Medienbaum kopieren, Pro-Edition exportieren.</summary>
 public sealed class ImageTools
 {
     readonly BuildLog _log;
