@@ -21,7 +21,7 @@ public sealed class ImageTools
     /// <summary>PowerShell-Skript (Storage-Modul) zum schreibgeschützten Einhängen; der Pfad steckt als Literal im Skript (kein Argument-Quoting nötig).</summary>
     public static string BuildMountScript(string isoPath)
     {
-        var lit = "'" + isoPath.Replace("'", "''") + "'";
+        var lit = PsText.Literal(isoPath);
         return "$ErrorActionPreference = 'Stop'\n" +
                $"$p = {lit}\n" +
                "$img = Mount-DiskImage -ImagePath $p -StorageType ISO -Access ReadOnly -PassThru\n" +
@@ -35,7 +35,7 @@ public sealed class ImageTools
     }
 
     public static string BuildDismountScript(string isoPath)
-        => "$ErrorActionPreference = 'Stop'\nDismount-DiskImage -ImagePath '" + isoPath.Replace("'", "''") + "' | Out-Null\n";
+        => "$ErrorActionPreference = 'Stop'\nDismount-DiskImage -ImagePath " + PsText.Literal(isoPath) + " | Out-Null\n";
 
     static string[] PsArgs(string script)
         => new[] { "-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script)) };

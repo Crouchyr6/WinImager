@@ -58,7 +58,7 @@ public class UsbWriterTests
         var clear = s.IndexOf("'clean'", StringComparison.Ordinal);
         Assert.True(check > 0 && check < clear);   // erst prüfen, dann löschen
         Assert.Contains("$n = 3", s);
-        Assert.Contains("'USBSTOR\\it''s'", s);   // Hochkomma maskiert
+        Assert.Contains(PsText.Literal("USBSTOR\\it's"), s);   // Wert Base64-kodiert, kein Quoting-Problem
         Assert.Contains("-IsBoot", s.Replace("$d.IsBoot", "-IsBoot"));
         Assert.Contains("\"select disk $n\"", s);
         Assert.Contains("'format fs=fat32 quick label=WINIMAGER'", s);
@@ -67,7 +67,7 @@ public class UsbWriterTests
         Assert.Contains("diskpart.exe", s);
         Assert.Contains("[int64]$d.Size -ne 64000000000", s);
         Assert.Contains("$d.IsOffline", s);
-        Assert.Contains(@"$iso = 'C:\Out\a''b.iso'", s);
+        Assert.Contains("$iso = " + PsText.Literal(@"C:\Out\a'b.iso"), s);
         Assert.True(s.IndexOf("exit 7", StringComparison.Ordinal) < clear);   // ISO-auf-dem-Stick-Prüfung vor dem Löschen
         Assert.Throws<ArgumentException>(() => UsbWriter.BuildPrepareScript(Stick(), "x.iso", "zu lang und klein"));
     }

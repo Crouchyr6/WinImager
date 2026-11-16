@@ -67,7 +67,7 @@ public sealed class UsbWriter
         if (!string.Equals(d.BusType, "USB", StringComparison.OrdinalIgnoreCase)) reason = $"kein USB-Laufwerk (Anschluss {d.BusType})";
         else if (d.IsBoot || d.IsSystem) reason = "Start- oder Systemplatte dieses PCs";
         else if (d.IsOffline) reason = "Datenträger ist offline";
-        else if (d.SizeBytes < MinBytes) reason = $"zu klein ({FormatSize(d.SizeBytes)}, mindestens 8 GB)";
+        else if (d.SizeBytes < MinBytes) reason = $"zu klein ({FormatSize(d.SizeBytes)}, mindestens ein 8-GB-Stick)";
         else if (d.SizeBytes > MaxBytes) reason = $"zu groß für einen USB-Stick ({FormatSize(d.SizeBytes)}) - vermutlich externe Festplatte";
         else if (string.IsNullOrWhiteSpace(d.UniqueId)) reason = "keine eindeutige Kennung (UniqueId)";
         return reason.Length == 0;
@@ -92,17 +92,22 @@ public sealed class UsbWriter
         "    [pscustomobject]@{ Letter = [string]$_.DriveLetter; Label = [string]$_.FileSystemLabel; Size = [int64]$_.Size; Free = [int64]$_.SizeRemaining } })\n" +
         "  [pscustomobject]@{ Number = [int]$_.Number; FriendlyName = [string]$_.FriendlyName; Size = [int64]$_.Size; " +
         "BusType = [string]$_.BusType; IsBoot = [bool]$_.IsBoot; IsSystem = [bool]$_.IsSystem; IsOffline = [bool]$_.IsOffline; UniqueId = [string]$_.UniqueId; Volumes = $v } })\n" +
-        "Write-Output ('WINIMAGER_DISKS=' + (ConvertTo-Json -InputObject $d -Compress -Depth 4))\n";
+        PsText.WriteBase64("WINIMAGER_DISKS_B64=", "ConvertTo-Json -InputObject $d -Compress -Depth 4") + "\n";
 
     public static List<UsbDisk> ParseDiskList(IEnumerable<string> output)
     {
-        var line = output.Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("WINIMAGER_DISKS=", StringComparison.Ordinal))
+        // WINIMAGER_DISKS_B64= (Base64, UTF-8: unabhängig von der Konsolen-Codepage) oder WINIMAGER_DISKS= (JSON direkt)
+        var line = output.Select(l => l.Trim()).LastOrDefault(l => l.StartsWith("WINIMAGER_DISKS", StringComparison.Ordinal) && l.Contains('='))
             ?? throw new InvalidOperationException("Datenträgerliste konnte nicht gelesen werden (Get-Disk).");
-        var json = line["WINIMAGER_DISKS=".Length..];
+        var json = line.StartsWith("WINIMAGER_DISKS_B64=", StringComparison.Ordinal)
+            ? Encoding.UTF8.GetString(Convert.FromBase64String(line["WINIMAGER_DISKS_B64=".Length..]))
+            : line[(line.IndexOf('=') + 1)..];
         using var doc = JsonDocument.Parse(json);
         static List<JsonElement> Items(JsonElement e) => e.ValueKind switch
         {
             JsonValueKind.Array => e.EnumerateArray().ToList(),
+            // Windows PowerShell 5.1 serialisiert Arrays mit Zusatzeigenschaften als {"value":[...],"Count":n}
+            JsonValueKind.Object when e.TryGetProperty("value", out var inner) && inner.ValueKind == JsonValueKind.Array && e.TryGetProperty("Count", out _) => inner.EnumerateArray().ToList(),
             JsonValueKind.Object => new List<JsonElement> { e },
             _ => new List<JsonElement>()
         };
@@ -116,8 +121,6 @@ public sealed class UsbWriter
             B(e, "IsBoot"), B(e, "IsSystem"), B(e, "IsOffline"), S(e, "UniqueId"), Vols(e))).ToList();
     }
 
-    static string Lit(string s) => "'" + s.Replace("'", "''") + "'";
-
     /// <summary>Löscht den Stick per diskpart (von Microsoft für startfähige USB-Sticks dokumentiert) und legt eine aktive FAT32-Partition an.
     /// Prüft direkt davor im selben Skript: Nummer + UniqueId + Größe + USB + online + nicht Boot/System (Exit 5) und ob die ISO
     /// auf diesem Datenträger liegt (Exit 7) – in beiden Fällen wird nichts gelöscht.
@@ -129,8 +132,8 @@ public sealed class UsbWriter
         return "$ErrorActionPreference = 'Stop'\n" +
                $"$n = {d.Number}\n" +
                "$d = Get-Disk -Number $n\n" +
-               $"if ($d.UniqueId -ne {Lit(d.UniqueId)} -or [int64]$d.Size -ne {d.SizeBytes} -or [string]$d.BusType -ne 'USB' -or $d.IsBoot -or $d.IsSystem -or $d.IsOffline) {{ exit 5 }}\n" +
-               $"$iso = {Lit(isoPath)}\n" +
+               $"if ([string]$d.UniqueId -cne {PsText.Literal(d.UniqueId)} -or [int64]$d.Size -ne {d.SizeBytes} -or [string]$d.BusType -ne 'USB' -or $d.IsBoot -or $d.IsSystem -or $d.IsOffline) {{ exit 5 }}\n" +
+               $"$iso = {PsText.Literal(isoPath)}\n" +
                "if ($iso -match '^([A-Za-z]):') {\n" +
                "  $pp = Get-Partition -DriveLetter $Matches[1] -ErrorAction SilentlyContinue\n" +
                "  if ($pp -and [int]$pp.DiskNumber -eq $n) { exit 7 }\n" +
