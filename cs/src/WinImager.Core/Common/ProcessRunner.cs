@@ -5,8 +5,14 @@ namespace WinImager.Core;
 
 public sealed record ProcResult(int ExitCode, string[] Output);
 
+/// <summary>Ausführen externer Programme (Schnittstelle für Tests, umgesetzt von <see cref="ProcessRunner"/>).</summary>
+public interface IProcessExec
+{
+    ProcResult Run(string file, IEnumerable<string> args, int[]? allowed = null, string? activity = null, bool noLogOutput = false, CancellationToken ct = default);
+}
+
 /// <summary>Aufruf externer Programme (DISM, oscdimg, expand ...) mit Streaming ins Log.</summary>
-public sealed class ProcessRunner
+public sealed class ProcessRunner : IProcessExec
 {
     readonly BuildLog _log;
     public ProcessRunner(BuildLog log) { _log = log; }
@@ -44,6 +50,7 @@ public sealed class ProcessRunner
         var stderr = errTask.Result;
         if (!string.IsNullOrWhiteSpace(stderr) && !noLogOutput)
             foreach (var l in stderr.Split('\n')) if (l.Trim().Length > 0) _log.Warn("  ! " + l.TrimEnd());
+        ct.ThrowIfCancellationRequested();   // abgebrochen (Prozess beendet): als Abbruch melden, nicht als "fehlgeschlagen (Exit -1)"
         if (!allowed.Contains(p.ExitCode))
         {
             var tail = string.Join(" / ", output.Where(o => o.Trim().Length > 0).TakeLast(8));

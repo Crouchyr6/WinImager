@@ -603,14 +603,20 @@ public sealed class MainViewModel : ObservableObject
         if (ok.Count == 1) disk = ok[0];
         else
         {
-            var input = _dlg.Input(title, "Mehrere USB-Sticks gefunden. Nummer des Datenträgers eingeben:\n\n" + string.Join("\n", ok.Select(d => d.Display)), ok[0].Number.ToString());
+            var input = _dlg.Input(title, "Mehrere USB-Sticks gefunden. Nummer des Datenträgers eingeben:\n\n" + string.Join("\n", ok.Select(d => $"{d.Display} – enthält: {d.ContentText}")), "");
             if (input == null) return;
             var pick = ok.FirstOrDefault(d => d.Number.ToString() == input.Trim());
             if (pick == null) { _dlg.Show($"Datenträger \"{input}\" ist keiner der angezeigten USB-Sticks. Abgebrochen, nichts geändert.", title, MessageKind.Warning); return; }
             disk = pick;
         }
 
-        if (_dlg.Ask($"ACHTUNG: Alle Daten auf diesem Datenträger werden gelöscht:\n\n{disk.Display}\n\nDanach wird darauf geschrieben:\n{Path.GetFileName(iso)}\n\nFortfahren?", title, MessageButtons.YesNo, MessageKind.Warning) != MessageResult.Yes) return;
+        if (UsbWriter.IsoOnDisk(disk, iso))
+        {
+            _dlg.Show($"Die ISO liegt auf genau diesem USB-Stick ({disk.Display}) und würde beim Löschen zerstört.\n\nDie ISO zuerst auf die Festplatte kopieren.", title, MessageKind.Warning);
+            return;
+        }
+        if (_dlg.Ask($"ACHTUNG: Alle Daten auf diesem Datenträger werden gelöscht:\n\n{disk.Display}\nEnthält: {disk.ContentText}\n\nDanach wird darauf geschrieben:\n{Path.GetFileName(iso)}\n\nFortfahren?", title, MessageButtons.YesNo, MessageKind.Warning) != MessageResult.Yes) return;
+        if (disk.NeedsExtraConfirm && _dlg.Ask($"Dieser Datenträger ist größer als ein typischer USB-Stick oder enthält Daten:\n\n{disk.Display}\nEnthält: {disk.ContentText}\n\nIst das wirklich der richtige Stick? Eine externe Festplatte würde vollständig gelöscht.", title, MessageButtons.YesNo, MessageKind.Warning) != MessageResult.Yes) return;
 
         try
         {
@@ -623,7 +629,10 @@ public sealed class MainViewModel : ObservableObject
             Status = $"USB-Stick fertig: {disk.FriendlyName}";
             _dlg.Show($"Fertig. {disk.Display} ist startfähig.\n\nStick über \"Auswerfen\" entfernen. Zum Installieren am Zielgerät vom USB-Stick starten (Boot-Menü, bei Dell meist F12).", title);
         }
-        catch (OperationCanceledException) { _dlg.Show("Abgebrochen. Der Stick ist unvollständig und muss neu beschrieben werden.", title, MessageKind.Warning); }
+        catch (OperationCanceledException)
+        {
+            _dlg.Show(writer.DiskErased ? "Abgebrochen. Der Stick ist unvollständig und muss neu beschrieben werden." : "Abgebrochen, der Stick wurde nicht verändert.", title, MessageKind.Warning);
+        }
         catch (Exception ex) { _dlg.Show("Der USB-Stick konnte nicht beschrieben werden:\n\n" + ex.Message, title, MessageKind.Error); }
     }
 

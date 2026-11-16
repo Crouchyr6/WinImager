@@ -18,6 +18,7 @@ public class UsbWriterTests
         Assert.False(UsbWriter.IsEligible(Stick(sys: true), out _));
         Assert.False(UsbWriter.IsEligible(Stick(off: true), out _));
         Assert.False(UsbWriter.IsEligible(Stick(size: 4 * GB), out var r3)); Assert.Contains("zu klein", r3);
+        Assert.True(UsbWriter.IsEligible(Stick(size: 7_750_000_000), out _));   // typischer "8-GB"-Stick
         Assert.False(UsbWriter.IsEligible(Stick(size: 1000 * GB), out var r4)); Assert.Contains("Festplatte", r4);
         Assert.False(UsbWriter.IsEligible(Stick(id: " "), out _));
     }
@@ -52,7 +53,7 @@ public class UsbWriterTests
     [Fact]
     public void VorbereitungsskriptPrueftIdentitaetVorDemLoeschen()
     {
-        var s = UsbWriter.BuildPrepareScript(Stick(nr: 3, size: 64 * GB, id: "USBSTOR\\it's"));
+        var s = UsbWriter.BuildPrepareScript(Stick(nr: 3, size: 64 * GB, id: "USBSTOR\\it's"), @"C:\Out\a'b.iso");
         var check = s.IndexOf("exit 5", StringComparison.Ordinal);
         var clear = s.IndexOf("'clean'", StringComparison.Ordinal);
         Assert.True(check > 0 && check < clear);   // erst prüfen, dann löschen
@@ -64,7 +65,11 @@ public class UsbWriterTests
         Assert.Contains("'active'", s);
         Assert.Contains("'create partition primary size=32000'", s);
         Assert.Contains("diskpart.exe", s);
-        Assert.Throws<ArgumentException>(() => UsbWriter.BuildPrepareScript(Stick(), "zu lang und klein"));
+        Assert.Contains("[int64]$d.Size -ne 64000000000", s);
+        Assert.Contains("$d.IsOffline", s);
+        Assert.Contains(@"$iso = 'C:\Out\a''b.iso'", s);
+        Assert.True(s.IndexOf("exit 7", StringComparison.Ordinal) < clear);   // ISO-auf-dem-Stick-Prüfung vor dem Löschen
+        Assert.Throws<ArgumentException>(() => UsbWriter.BuildPrepareScript(Stick(), "x.iso", "zu lang und klein"));
     }
 
     [Fact]

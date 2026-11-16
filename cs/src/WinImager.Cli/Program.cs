@@ -25,6 +25,7 @@ public static class Program
 
         Exitcodes: 0 = ok, 1 = Build fehlgeschlagen, 2 = Konfiguration ungueltig, 3 = ISO erstellt, aber Smoke-Test durchgefallen
         (bzw. bei smokeTest.required nicht ausgefuehrt) - ISO dann nicht einsetzen.
+        USB: 0 = Stick fertig, 1 = fehlgeschlagen oder abgebrochen, 2 = Aufruf ungueltig / keine Adminrechte.
         """;
 
     public static int Main(string[] args)
@@ -60,6 +61,7 @@ public static class Program
             }
         }
         if (listUsb || usbDisk.HasValue) return RunUsb(listUsb, usbDisk, usbIso, yes);
+        if (usbIso != null || yes) return Fail("--iso und --yes gelten nur zusammen mit --write-usb.");
         config = Path.GetFullPath(config ?? Path.Combine(root, "config", "build.config.json"));
 
         using var cts = new CancellationTokenSource();
@@ -79,15 +81,17 @@ public static class Program
         Console.CancelKeyPress += (_, e) => { e.Cancel = true; cts.Cancel(); };
         var log = new BuildLog();
         log.LineWritten += Print;
+        if (!IsAdministrator()) { Print(LogLevel.Error, "Fuer USB-Sticks braucht es Administratorrechte: Konsole als Administrator starten."); return 2; }
+        UsbWriter? writer = null;
         try
         {
-            var writer = new UsbWriter(log, new ProcessRunner(log));
+            writer = new UsbWriter(log, new ProcessRunner(log));
             var disks = writer.ListDisks();
             if (list)
             {
                 var ok = UsbWriter.Eligible(disks);
                 if (ok.Count == 0) Console.WriteLine("Kein passender USB-Stick gefunden (mindestens 8 GB, Anschluss USB).");
-                foreach (var d in ok) Console.WriteLine(d.Display);
+                foreach (var d in ok) Console.WriteLine($"{d.Display} - enthaelt: {d.ContentText}");
                 foreach (var d in disks.Where(d => d.BusType.Equals("USB", StringComparison.OrdinalIgnoreCase) && !UsbWriter.IsEligible(d, out _)))
                 {
                     UsbWriter.IsEligible(d, out var why);
@@ -99,20 +103,37 @@ public static class Program
             iso = Path.GetFullPath(iso);
             var disk = disks.FirstOrDefault(d => d.Number == diskNumber) ?? throw new InvalidOperationException($"Datentraeger {diskNumber} nicht gefunden (siehe --list-usb).");
             if (!UsbWriter.IsEligible(disk, out var reason)) return Fail($"{disk.Display} wird nicht beschrieben: {reason}.");
+            if (UsbWriter.IsoOnDisk(disk, iso)) return Fail("Die ISO liegt auf genau diesem USB-Stick und wuerde beim Loeschen zerstoert. Die ISO zuerst auf die Festplatte kopieren.");
+            if (yes && disk.NeedsExtraConfirm) return Fail($"{disk.Display} ist groesser als ein typischer Stick oder enthaelt Daten ({disk.ContentText}). --yes ist dafuer gesperrt; bitte ohne --yes interaktiv bestaetigen.");
             if (!yes)
             {
                 Console.WriteLine($"ACHTUNG: Alle Daten auf {disk.Display} werden geloescht.");
+                Console.WriteLine($"Enthaelt: {disk.ContentText}");
                 Console.Write($"Zum Bestaetigen die Datentraeger-Nummer ({disk.Number}) eingeben: ");
-                if ((Console.ReadLine() ?? "").Trim() != disk.Number.ToString()) { Print(LogLevel.Warn, "Abgebrochen, nichts geaendert."); return 2; }
+                if ((Console.ReadLine() ?? "").Trim() != disk.Number.ToString()) { Print(LogLevel.Warn, "Abgebrochen, nichts geaendert."); return 1; }
             }
             writer.Write(disk, iso, cts.Token);
             return 0;
         }
         catch (Exception ex)
         {
-            Print(LogLevel.Error, ex is OperationCanceledException ? "Abgebrochen. Der Stick ist ggf. unvollstaendig und muss neu beschrieben werden." : ex.Message);
+            var erased = writer?.DiskErased == true;
+            Print(LogLevel.Error, ex is OperationCanceledException
+                ? (erased ? "Abgebrochen. Der Stick ist unvollstaendig und muss neu beschrieben werden." : "Abgebrochen, der Stick wurde nicht veraendert.")
+                : ex.Message);
             return 1;
         }
+    }
+
+    static bool IsAdministrator()
+    {
+        if (!OperatingSystem.IsWindows()) return false;
+        try
+        {
+            using var id = System.Security.Principal.WindowsIdentity.GetCurrent();
+            return new System.Security.Principal.WindowsPrincipal(id).IsInRole(System.Security.Principal.WindowsBuiltInRole.Administrator);
+        }
+        catch { return false; }
     }
 
     static int Fail(string message)
