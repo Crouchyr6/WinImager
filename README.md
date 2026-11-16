@@ -72,6 +72,7 @@ Stick rein, booten, einmal bestätigen. Sprache, Konto, OOBE, Programme und opti
 | 💿 | **Programme** | Beliebige Installer (EXE, MSI, PS1, CMD) mit Argumenten und Reihenfolge, installiert beim ersten Start. |
 | 🏢 | **Setup** | OOBE überspringen, temporäres lokales Konto mit automatischem Aufräumen, optionaler Active-Directory-Beitritt. Zugangsdaten werden erst bei der Installation abgefragt und nie gespeichert. |
 | 🔏 | **Secure Boot 2023** | Optional: Startdateien mit dem neuen Zertifikat „Windows UEFI CA 2023“ ins Medium übernehmen (wie Microsofts `Make2023BootableMedia.ps1`, KB5053484). ⚠️ Geräte ohne dieses Zertifikat in der Firmware starten das Medium mit aktivem Secure Boot nicht – [siehe FAQ](#-faq). |
+| 🔌 | **USB-Stick** | Fertige ISO mit einem Klick bootfähig auf einen USB-Stick schreiben (UEFI und BIOS, FAT32, große `install.wim` wird automatisch geteilt). Nur USB-Laufwerke, nie die Systemplatte; Sicherheitsabfrage vor dem Löschen. Rufus wird nicht mehr gebraucht. |
 | 🧪 | **Prüfung** | Optionaler Smoke-Test: die fertige ISO wird automatisch in einer Hyper-V-VM installiert und geprüft. |
 | 🖥️ | **Bedienung** | Moderne Oberfläche (Hell, Dunkel, Hochkontrast) mit Presets, Suche und Restzeit-Anzeige – oder komplett per Kommandozeile und JSON. |
 
@@ -101,7 +102,7 @@ Stick rein, booten, einmal bestätigen. Sprache, Konto, OOBE, Programme und opti
 2. **Quelle wählen** – Windows-ISO auswählen. Edition und Version erkennt WinImager selbst.
 3. **Anpassen** – die Seiten links durchgehen: Updates, Treiber (Modell suchen), Apps, Datenschutz … und *Speichern*.
 4. **Bauen** – *Voraussetzungen prüfen*, dann *ISO erstellen*. Die Restzeit wird live angezeigt.
-5. **Installieren** – ISO mit [Rufus](https://rufus.ie) auf einen USB-Stick schreiben und das Zielgerät davon booten.
+5. **Installieren** – auf der Seite *ISO* oder *Anwenden* **„ISO auf USB-Stick schreiben…“** wählen, Stick bestätigen und das Zielgerät davon booten. (Rufus geht weiterhin, ist aber nicht mehr nötig.)
 
 > [!NOTE]
 > Installer und Exe sind derzeit **nicht signiert**. Windows SmartScreen zeigt deshalb „Unbekannter Herausgeber“. Zum Starten auf *Weitere Informationen* → *Trotzdem ausführen* klicken. Eine Code-Signatur ist geplant.
@@ -224,6 +225,10 @@ WinImagerBuilder.Cli.exe --config config\meine-firma.json --check-only
 
 # ISO bauen und danach in Hyper-V testen
 WinImagerBuilder.Cli.exe --config config\meine-firma.json --smoke-test
+
+# USB-Sticks anzeigen und eine ISO bootfähig auf Datenträger 3 schreiben (löscht den Stick!)
+WinImagerBuilder.Cli.exe --list-usb
+WinImagerBuilder.Cli.exe --write-usb 3 --iso output\WinImager_Win11Pro.iso
 ```
 
 Ein Build wird durch eine JSON-Datei beschrieben ([Vorlage](config/build.config.example.json) · [Schema](config/config.schema.json)):
@@ -283,6 +288,7 @@ Microsoft hat das Microsoft Deployment Toolkit (MDT) im Januar 2026 eingestellt.
 - [x] Installer, Update-Prüfung, Restzeit-Anzeige (unter Windows noch nicht erprobt)
 - [x] Option Secure-Boot-Zertifikat 2023 (unter Windows noch nicht erprobt)
 - [x] Updates mit Wiederholung und Fortsetzen laden
+- [x] ISO direkt bootfähig auf einen USB-Stick schreiben (unter Windows noch nicht erprobt)
 
 **Noch zu prüfen**
 
@@ -297,7 +303,6 @@ Microsoft hat das Microsoft Deployment Toolkit (MDT) im Januar 2026 eingestellt.
 - [ ] Englische Oberfläche und englische README
 - [ ] Signaturprüfung heruntergeladener Hersteller-EXE
 - [ ] Mehrere Editionen (z. B. Enterprise, Education)
-- [ ] ISO direkt auf einen USB-Stick schreiben
 - [ ] Treiber des aktuellen Rechners mit einem Klick als Modell übernehmen (heute: Export + Import)
 - [ ] ARM64
 - [ ] Presets importieren und exportieren

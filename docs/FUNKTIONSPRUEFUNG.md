@@ -78,6 +78,7 @@ Vorbereitung: Test-Konfiguration „test“ (`safety.confirmationMode=type-word`
 | 41 | Computername aus Seriennummer (max. 15 Zeichen, Platzhalter-Seriennummer) | wie in den xunit-Tests | `hostname` |
 | 42 | Aktivierung (OEM-Firmware vs. generischer Pro-Key) | Status dokumentiert, Lizenzfrage geklärt | `slmgr /dlv` |
 | 43 | Secure Boot: Build mit `iso.secureBoot2023=true` (Quell-ISO ab 2024-04) und mit zu alter Quell-ISO; Medium auf Gerät mit und ohne Zertifikat „Windows UEFI CA 2023“ in der Firmware starten, zusätzlich Gen-2-VM | neue ISO: `efi\boot\bootx64.efi` aus `bootmgfw_EX.efi`, startet auf Gerät mit 2023-Zertifikat; ohne Zertifikat startet sie mit aktivem Secure Boot nicht (erwartet); zu alte Quell-ISO: Abbruch mit klarer Meldung; ohne Option unverändertes Startverhalten | Log, Dateiliste, Boot-Test |
+| 43a | USB-Stick schreiben (GUI und `--write-usb`): Stick 16 GB und 64 GB, ISO mit install.wim > 4 GB, zweiter Stick gesteckt, Stick während der Auswahl tauschen, externe USB-Festplatte gesteckt | nur USB-Sticks auswählbar, USB-Festplatte > 512 GB nicht; Tausch → Abbruch „Datenträger hat sich geändert“, nichts gelöscht; install.swm auf dem Stick; Zielgerät startet per UEFI (und BIOS) | Log `logs\…usb…`, Dateiliste, Boot-Test |
 
 ### 6 GUI
 

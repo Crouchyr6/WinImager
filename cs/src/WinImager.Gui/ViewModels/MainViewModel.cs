@@ -190,6 +190,11 @@ public sealed class MainViewModel : ObservableObject
                 case "languages":
                     pre.Add(new ActionViewModel("Sprachen auswählen...", "\uE774", new RelayCommand(ShowLanguageDialog), true, "Basissprache, Zusatzsprachen, Tastatur, Zeitzone und Features per Liste wählen"));
                     break;
+                case "iso":
+                case "apply":
+                    pre.Add(new ActionViewModel("ISO auf USB-Stick schreiben...", "\uE88E", new AsyncCommand(WriteUsbAsync), def.Id == "apply",
+                        "Macht einen USB-Stick mit der fertigen ISO startfähig (UEFI und BIOS). Alle Daten auf dem Stick werden gelöscht."));
+                    break;
                 case "shell":
                     pre.Add(new ActionViewModel("Standard-Apps von diesem PC exportieren...", "\uE78C", new AsyncCommand(ExportDefaultAppsAsync), false, "Exportiert die Standard-App-Zuordnungen dieses PCs (DISM) und trägt die Datei ein"));
                     break;
@@ -554,6 +559,72 @@ public sealed class MainViewModel : ObservableObject
             _dlg.Show($"Exportiert nach:\n{f}\n\nDie Datei enthält die Zuordnungen DIESES PCs. Vor dem Einsatz prüfen und ggf. kuerzen (Programme, die auf dem Zielsystem fehlen, sollten nicht enthalten sein).", "Standard-Apps");
         }
         finally { _dlg.SetBusy(false); }
+    }
+
+    /// <summary>ISO wählen (Vorschlag: neueste im Ausgabeordner), USB-Stick wählen, Sicherheitsabfrage, schreiben.</summary>
+    async Task WriteUsbAsync()
+    {
+        const string title = "ISO auf USB-Stick schreiben";
+        if (!OperatingSystem.IsWindows()) { _dlg.Show("USB-Sticks lassen sich nur unter Windows beschreiben.", title, MessageKind.Error); return; }
+        if (!IsAdministrator) { _dlg.Show("Zum Beschreiben eines USB-Sticks braucht das Programm Administratorrechte. Bitte als Administrator starten.", title, MessageKind.Error); return; }
+
+        var cfg = BuildConfig();
+        var outDir = AppPaths.Resolve(cfg.Str("paths.outputDir", "output"));
+        string? iso = null;
+        var newest = Directory.Exists(outDir)
+            ? new DirectoryInfo(outDir).EnumerateFiles("*.iso").Where(f => !f.Name.Contains("SMOKETEST", StringComparison.OrdinalIgnoreCase)).OrderByDescending(f => f.LastWriteTimeUtc).FirstOrDefault()
+            : null;
+        if (newest != null)
+        {
+            var a = _dlg.Ask($"Neueste ISO verwenden?\n\n{newest.Name}\n{newest.LastWriteTime:dd.MM.yyyy HH:mm}, {UsbWriter.FormatSize(newest.Length)}\n\n\"Nein\" = andere ISO auswählen.", title, MessageButtons.YesNoCancel);
+            if (a == MessageResult.Cancel || a == MessageResult.None) return;
+            if (a == MessageResult.Yes) iso = newest.FullName;
+        }
+        iso ??= _dlg.OpenFile("ISO-Dateien (*.iso)|*.iso", "ISO für den USB-Stick wählen", Directory.Exists(outDir) ? outDir : null);
+        if (iso == null) return;
+
+        var log = new BuildLog();
+        try { var logRoot = AppPaths.Resolve(cfg.Str("paths.logDir", "logs")); if (logRoot.Length > 0) log.Initialize(logRoot, LogLevel.Info, "usb"); } catch { /* Log ist optional */ }
+        var writer = new UsbWriter(log, new ProcessRunner(log));
+        List<UsbDisk> disks;
+        try { disks = await _dlg.RunWithProgressAsync("USB-Sticks suchen", (p, ct) => Task.Run(() => { p.Report("Lese Datenträger ..."); return writer.ListDisks(); }, ct)); }
+        catch (OperationCanceledException) { return; }
+        catch (Exception ex) { _dlg.Show("Datenträger konnten nicht gelesen werden:\n\n" + ex.Message, title, MessageKind.Error); return; }
+
+        var ok = UsbWriter.Eligible(disks);
+        if (ok.Count == 0)
+        {
+            var notes = disks.Where(d => d.BusType.Equals("USB", StringComparison.OrdinalIgnoreCase))
+                .Select(d => { UsbWriter.IsEligible(d, out var why); return $"• {d.Display}: {why}"; }).ToList();
+            _dlg.Show("Kein passender USB-Stick gefunden (Anschluss USB, mindestens 8 GB)." + (notes.Count > 0 ? "\n\nGefunden, aber nicht verwendbar:\n" + string.Join("\n", notes) : "\n\nStick einstecken und erneut versuchen."), title, MessageKind.Warning);
+            return;
+        }
+        UsbDisk disk;
+        if (ok.Count == 1) disk = ok[0];
+        else
+        {
+            var input = _dlg.Input(title, "Mehrere USB-Sticks gefunden. Nummer des Datenträgers eingeben:\n\n" + string.Join("\n", ok.Select(d => d.Display)), ok[0].Number.ToString());
+            if (input == null) return;
+            var pick = ok.FirstOrDefault(d => d.Number.ToString() == input.Trim());
+            if (pick == null) { _dlg.Show($"Datenträger \"{input}\" ist keiner der angezeigten USB-Sticks. Abgebrochen, nichts geändert.", title, MessageKind.Warning); return; }
+            disk = pick;
+        }
+
+        if (_dlg.Ask($"ACHTUNG: Alle Daten auf diesem Datenträger werden gelöscht:\n\n{disk.Display}\n\nDanach wird darauf geschrieben:\n{Path.GetFileName(iso)}\n\nFortfahren?", title, MessageButtons.YesNo, MessageKind.Warning) != MessageResult.Yes) return;
+
+        try
+        {
+            await _dlg.RunWithProgressAsync(title, (p, ct) => Task.Run(() =>
+            {
+                log.LineWritten += (_, m) => p.Report(m);
+                writer.Write(disk, iso, ct);
+                return true;
+            }, ct));
+            Status = $"USB-Stick fertig: {disk.FriendlyName}";
+            _dlg.Show($"Fertig. {disk.Display} ist startfähig.\n\nStick über \"Auswerfen\" entfernen. Zum Installieren am Zielgerät vom USB-Stick starten (Boot-Menü, bei Dell meist F12).", title);
+        }
+        catch (OperationCanceledException) { _dlg.Show("Abgebrochen. Der Stick ist unvollständig und muss neu beschrieben werden.", title, MessageKind.Warning); }
+        catch (Exception ex) { _dlg.Show("Der USB-Stick konnte nicht beschrieben werden:\n\n" + ex.Message, title, MessageKind.Error); }
     }
 
     // ---------- Suche ----------
