@@ -8,7 +8,7 @@
 
   <ItemGroup>
     <!-- WMI-Geraeteerkennung (Drivers/WmiDeviceInfoSource.cs). Kompiliert auf allen Plattformen; Aufrufe sind per OperatingSystem.IsWindows() geschuetzt. -->
-    <PackageReference Include="System.Management" Version="8.0.0" />
+    <PackageReference Include="System.Management" Version="11.0.0" />
   </ItemGroup>
 
   <ItemGroup>
