@@ -34,10 +34,13 @@ jobs:
 
       - name: Testergebnis hochladen
         if: always()
+        # nur zur Diagnose: ein voller Artefakt-Speicher darf den Build nicht rot machen
+        continue-on-error: true
         uses: actions/upload-artifact@v4
         with:
           name: testergebnis
           path: TestResults/*.trx
+          retention-days: 7
 
       - name: Veröffentlichen (GUI, eigenständig, win-x64)
         run: dotnet publish src/WinImager.Gui -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true -p:DebugType=none -p:DebugSymbols=false -p:SourceRevisionId=${{ github.sha }} -o ../dist/WinImager
@@ -70,6 +73,8 @@ jobs:
           path: |
             WinImager-win-x64.zip
             WinImager-Setup.exe
+          # die Pakete liegen dauerhaft unter Releases (vorabversion bzw. Tag); das Artefakt dient nur der Weitergabe an die Folgejobs
+          retention-days: 3
 
   vorabversion:
     # Bei jedem Push: feste Download-Seite "Vorabversion" unter Releases aktualisieren (nur Push, nicht bei Pull Requests).
