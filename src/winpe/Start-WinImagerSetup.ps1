@@ -9,11 +9,14 @@ $root = $Root
 . (Join-Path (Join-Path $root 'lib') 'Unattend.ps1')
 . (Join-Path (Join-Path $root 'lib') 'WinPE.ps1')
 $script:WinPELogFile = Join-Path $root 'wrapper.log'
+$script:EditionName = ''
 
 function Show-Banner {
+    param([string]$Edition = $script:EditionName)
+    if (-not $Edition) { $Edition = 'Windows 11' }
     Clear-Host
     Write-Host '=============================================================' -ForegroundColor Cyan
-    Write-Host '  WINIMAGER  Windows 11 Pro - automatische Installation' -ForegroundColor Cyan
+    Write-Host "  WINIMAGER  $Edition - automatische Installation" -ForegroundColor Cyan
     Write-Host '=============================================================' -ForegroundColor Cyan
     Write-Host ''
 }
@@ -27,6 +30,7 @@ function Read-Plain { param([string]$Prompt)
 try {
     Show-Banner
     $rt = Get-Content -LiteralPath (Join-Path $root 'runtime.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+    if ($rt.edition -and $rt.edition.name) { $script:EditionName = [string]$rt.edition.name; Show-Banner }
     Write-WinPELog 'Wrapper gestartet.'
 
     # 1. Installationsmedium und dessen Platte

@@ -22,6 +22,7 @@ param(
     [int]$CpuCount = 4,
     [string]$SwitchName,
     [int]$ExpectedBuild = 0,
+    [string]$ExpectedEdition = '',   # EditionID (z. B. Professional, Enterprise); leer = aus dem Manifest (image.editionId), sonst Professional
     [int]$BootWaitSec = 150,
     [int]$InstallTimeoutMin = 120,
     [string]$ResultPath = '',   # JSON-Ergebnis fuer die Build-Kopplung (Smoke-Test im Build)
@@ -193,7 +194,8 @@ try {
         }
         $cuText = if ($mf) { [string]$mf.image.cumulativeUpdate } else { '' }
         $expText = if ($mf) { [string]$mf.image.expectedCumulativeUpdate } else { '' }
-        Add-Check 'Edition = Professional' ($g.Edition -eq 'Professional') $g.Edition
+        $expEdition = if ($ExpectedEdition) { $ExpectedEdition } elseif ($mf -and $mf.image.editionId) { [string]$mf.image.editionId } else { 'Professional' }
+        Add-Check "Edition = $expEdition" ($g.Edition -eq $expEdition) $g.Edition
         if ($ExpectedBuild -gt 0) { Add-Check "Build = $ExpectedBuild" ($g.Build -eq $ExpectedBuild) "$($g.Build)" }
         # Kein Update im Manifest = FAIL (die ISO waere unaktualisiert)
         Add-Check 'Manifest weist ein kumulatives Update im Image aus' ([bool]$cuText) "cumulativeUpdate='$cuText'"

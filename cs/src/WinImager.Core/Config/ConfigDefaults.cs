@@ -99,7 +99,7 @@ public static class ConfigDefaults
         "autoLogonCount": 3,
         "cleanup": { "mode": "task-on-join", "action": "remove" }
       },
-      "productKey": { "mode": "generic-pro" },
+      "productKey": { "mode": "generic" },
       "disk": { "target": "auto-internal", "layout": "gpt-uefi", "efiMb": 260, "recoveryMb": 1000, "minDiskGb": 60 },
       "safety": { "confirmationMode": "type-serial-suffix" },
       "settings": {

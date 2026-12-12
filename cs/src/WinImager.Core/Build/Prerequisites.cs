@@ -180,6 +180,8 @@ public sealed class Prerequisites
                     var ed = _images.GetWimImageDetail(wim, ImageTools.FindEditionIndex(imgs, config.Str("source.edition")).Index);
                     imageBuild = ed.Build; imageLangs = ed.Languages;
                     r.Add(R("iso", "Quell-ISO", PrereqStatus.OK, $"{ed.Name}, Build {ed.Version}"));
+                    var keyOk = WindowsEditions.Check(WindowsEditions.ResolveEditionId(ed, config.Str("source.edition")), config.Str("productKey.mode"), out var keyInfo);
+                    r.Add(R("edition", "Edition und Produktschlüssel", keyOk ? PrereqStatus.OK : PrereqStatus.Fail, keyInfo));
                     if (TestDismCompatible(dismVer, imageBuild)) r.Add(R("dism", "ADK-DISM >= Image-Build", PrereqStatus.OK, $"DISM {dismVer}, Image {ed.Version}"));
                     else r.Add(R("dism", "ADK-DISM >= Image-Build", allowMismatch ? PrereqStatus.Warn : PrereqStatus.Fail,
                         $"DISM {dismVer} ist älter als Image-Build {imageBuild}. Passendes ADK installieren (oder prerequisites.allowBuildMismatch setzen, wenn kompatibel)."));

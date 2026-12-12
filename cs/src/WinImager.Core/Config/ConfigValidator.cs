@@ -217,7 +217,7 @@ public static class ConfigValidator
         AssertRange("account.autoLogonCount", S("account.autoLogonCount"), 1, 99);
         AssertIn("account.cleanup.mode", S("account.cleanup.mode"), new[] { "task-on-join", "manual-script", "none" });
         AssertIn("account.cleanup.action", S("account.cleanup.action"), new[] { "remove", "disable" });
-        AssertIn("productKey.mode", S("productKey.mode"), new[] { "none", "generic-pro" });
+        AssertIn("productKey.mode", S("productKey.mode"), WindowsEditions.AllowedModes);
 
         // Datentraeger / Sicherheit
         AssertIn("disk.target", S("disk.target"), new[] { "auto-internal" });

@@ -17,6 +17,10 @@ public sealed class BuildRunner
 {
     readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(700) };
     Process? _proc;
+    Process? _recovery;          // Aufraeumlauf (CLI --recover) nach hartem Abbruch
+    readonly System.Collections.Concurrent.ConcurrentQueue<string> _recoveryLines = new();
+    BuildRequest? _req;
+    int? _buildExitCode;
     DateTime _start;
     string? _logRoot, _logDir, _logFile, _abortFile;
     long _logPos;
@@ -25,7 +29,8 @@ public sealed class BuildRunner
 
     public BuildRunner() { _timer.Tick += (_, _) => Poll(); }
 
-    public bool IsRunning => _proc is { HasExited: false };
+    /// <summary>Laeuft der Build oder (nach hartem Abbruch) noch das Aufraeumen? Solange darf kein neuer Lauf starten.</summary>
+    public bool IsRunning => _proc is { HasExited: false } || _recovery is { HasExited: false } || (_proc != null && _timer.IsEnabled);
     public string? LogDirectory => _logDir;
     public int AbortRequests => _abortClicks;
 
@@ -38,6 +43,8 @@ public sealed class BuildRunner
         if (IsRunning) throw new InvalidOperationException("Es läuft bereits ein Vorgang.");
         Directory.CreateDirectory(req.WorkDir);
         _start = DateTime.Now; _logRoot = req.LogRoot; _logDir = null; _logFile = null; _logPos = 0; _abortClicks = 0; _lastProgress = "";
+        _req = req; _recovery = null; _buildExitCode = null;
+        while (_recoveryLines.TryDequeue(out _)) { }
         _abortFile = Path.Combine(req.WorkDir, "abort.flag");
         try { File.Delete(_abortFile); } catch { }   // alte Abbruchmarke eines frueheren Laufs
 
@@ -47,35 +54,88 @@ public sealed class BuildRunner
         _timer.Start();
     }
 
-    /// <summary>Erster Aufruf: sauberer Abbruch nach dem aktuellen Schritt. Zweiter: Prozessbaum beenden und DISM-Mounts bereinigen.</summary>
+    /// <summary>Erster Aufruf: sauberer Abbruch nach dem aktuellen Schritt. Zweiter: Prozessbaum beenden und danach aufraeumen
+    /// (CLI --recover: eingehaengte Images verwerfen, ISOs aushaengen, Registry-Hives entladen). Exited kommt erst nach dem Aufraeumen.</summary>
     public string RequestAbort()
     {
-        if (!IsRunning) return "";
+        if (!IsRunning || _recovery != null) return "";
         _abortClicks++;
         if (_abortClicks == 1)
         {
             try { File.WriteAllText(_abortFile!, ""); } catch (Exception ex) { return "Abbruchmarke konnte nicht angelegt werden: " + ex.Message; }
             return "Abbruch nach dem aktuellen Schritt angefordert. Erneut klicken erzwingt den Abbruch sofort.";
         }
-        try { _proc!.Kill(true); } catch { }
+        try { _proc!.Kill(true); _proc.WaitForExit(15000); } catch { }
         try
         {
-            var psi = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "dism.exe"), "/Cleanup-Wim") { UseShellExecute = false, CreateNoWindow = true };
-            Process.Start(psi);
+            _recovery = StartRecovery(_req!);
+            return "Build hart abgebrochen; eingehängte Images und ISOs werden jetzt aufgeräumt (bitte warten).";
         }
-        catch { }
-        return "Build hart abgebrochen; DISM-Mounts werden bereinigt.";
+        catch (Exception ex)
+        {
+            return "Build hart abgebrochen. Aufräumen konnte nicht starten (" + ex.Message + "): vor dem nächsten Build als Administrator "
+                 + "\"WinImagerBuilder.Cli --recover\" ausführen oder den Rechner neu starten.";
+        }
+    }
+
+    /// <summary>Startet die CLI mit --recover und derselben Konfiguration; die Ausgabe erscheint im Log der Oberflaeche.</summary>
+    Process StartRecovery(BuildRequest req)
+    {
+        var psi = new ProcessStartInfo(req.CliPath)
+        {
+            UseShellExecute = false, CreateNoWindow = true, WorkingDirectory = AppPaths.Root,
+            RedirectStandardOutput = true, RedirectStandardError = true, StandardOutputEncoding = Encoding.UTF8, StandardErrorEncoding = Encoding.UTF8,
+        };
+        foreach (var a in RecoveryArguments(req.Arguments)) psi.ArgumentList.Add(a);
+        var p = new Process { StartInfo = psi, EnableRaisingEvents = true };
+        void Line(string? l) { if (!string.IsNullOrEmpty(l)) _recoveryLines.Enqueue(l); }   // Ausgabe kommt aus einem Hintergrund-Thread; Poll gibt sie im UI-Thread weiter
+        p.OutputDataReceived += (_, e) => Line(e.Data);
+        p.ErrorDataReceived += (_, e) => Line(e.Data);
+        if (!p.Start()) throw new InvalidOperationException("Prozess nicht gestartet.");
+        p.BeginOutputReadLine(); p.BeginErrorReadLine();
+        return p;
+    }
+
+    /// <summary>Argumente fuer den Aufraeumlauf: nur --config des Builds plus --recover (rein, testbar).</summary>
+    public static IReadOnlyList<string> RecoveryArguments(IReadOnlyList<string> buildArguments)
+    {
+        var a = new List<string>();
+        for (int i = 0; i < buildArguments.Count - 1; i++)
+            if (buildArguments[i] is "--config" or "-c") { a.Add("--config"); a.Add(buildArguments[i + 1]); break; }
+        a.Add("--recover");
+        return a;
     }
 
     void Poll()
     {
-        try { FindLog(); ReadLog(); ReadProgress(); } catch { /* naechster Takt */ }
+        if (_buildExitCode == null) { try { FindLog(); ReadLog(); ReadProgress(); } catch { /* naechster Takt */ } }
         if (_proc == null || !_proc.HasExited) return;
+        if (_buildExitCode == null)
+        {
+            try { FindLog(); ReadLog(); ReadProgress(); } catch { }
+            _buildExitCode = _proc.ExitCode;
+        }
+        DrainRecoveryLines();
+        if (_recovery is { HasExited: false }) return;   // erst melden, wenn das Aufraeumen fertig ist
         _timer.Stop();
-        try { FindLog(); ReadLog(); ReadProgress(); } catch { }
-        var code = _proc.ExitCode;
+        if (_recovery != null)
+        {
+            try { _recovery.WaitForExit(); } catch { }   // ausstehende Ausgabezeilen abholen
+            DrainRecoveryLines();
+            var rc = _recovery.ExitCode;
+            LogAppended?.Invoke(rc == 0 ? "[Aufräumen] abgeschlossen." + Environment.NewLine
+                : $"[Aufräumen] unvollständig (Exit {rc}) - Rechner neu starten oder als Administrator \"WinImagerBuilder.Cli --recover\" ausführen." + Environment.NewLine);
+            _recovery.Dispose(); _recovery = null;
+        }
         try { if (_abortFile != null) File.Delete(_abortFile); } catch { }
-        Exited?.Invoke(code);
+        Exited?.Invoke(_buildExitCode.Value);
+    }
+
+    void DrainRecoveryLines()
+    {
+        var sb = new StringBuilder();
+        while (_recoveryLines.TryDequeue(out var l)) sb.Append("[Aufräumen] ").Append(l).Append(Environment.NewLine);
+        if (sb.Length > 0) LogAppended?.Invoke(sb.ToString());
     }
 
     void FindLog()

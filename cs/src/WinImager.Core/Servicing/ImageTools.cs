@@ -16,6 +16,50 @@ public sealed class ImageTools
 
     public IReadOnlyList<string> MountedIsos { get { lock (_lock) return _mountedIsos.ToArray(); } }
 
+    /// <summary>Datei, in der eingehängte ISOs festgehalten werden (null = keine). Nach einem harten Abbruch hängt
+    /// <see cref="RecoverIsoMounts"/> die dort stehenden ISOs aus; ein normales Ende leert die Liste.</summary>
+    public string? MountStateFile { get; set; }
+
+    /// <summary>Liest die festgehaltenen ISO-Pfade (fehlende oder unlesbare Datei = leer).</summary>
+    public static IReadOnlyList<string> ReadMountState(string file)
+    {
+        try
+        {
+            if (!File.Exists(file)) return Array.Empty<string>();
+            return System.Text.Json.JsonSerializer.Deserialize<string[]>(File.ReadAllText(file, Encoding.UTF8))?.Where(p => !string.IsNullOrWhiteSpace(p)).ToArray()
+                ?? Array.Empty<string>();
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or System.Text.Json.JsonException) { return Array.Empty<string>(); }
+    }
+
+    void SaveMountState()
+    {
+        if (MountStateFile == null) return;
+        try
+        {
+            var list = MountedIsos;
+            if (list.Count == 0) { if (File.Exists(MountStateFile)) File.Delete(MountStateFile); return; }
+            Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(MountStateFile))!);
+            File.WriteAllText(MountStateFile, System.Text.Json.JsonSerializer.Serialize(list), new UTF8Encoding(false));
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { _log.Warn($"Liste eingehängter ISOs nicht speicherbar: {ex.Message}"); }
+    }
+
+    /// <summary>Hängt ISOs aus, die ein abgebrochener früherer Lauf eingehängt hinterlassen hat (laut <see cref="MountStateFile"/>). Liefert deren Zahl.</summary>
+    public int RecoverIsoMounts()
+    {
+        if (MountStateFile == null) return 0;
+        var own = MountedIsos;
+        var stale = ReadMountState(MountStateFile).Where(p => !own.Contains(p, StringComparer.OrdinalIgnoreCase)).ToList();
+        foreach (var p in stale)
+        {
+            _log.Warn($"ISO eines abgebrochenen Laufs noch eingehängt: {p} - wird ausgehängt.");
+            DismountIso(p);
+        }
+        SaveMountState();
+        return stale.Count;
+    }
+
     // ---------- ISO ----------
 
     /// <summary>PowerShell-Skript (Storage-Modul) zum schreibgeschützten Einhängen; der Pfad steckt als Literal im Skript (kein Argument-Quoting nötig).</summary>
@@ -55,6 +99,7 @@ public sealed class ImageTools
         if (r.ExitCode == 3 || letter == null)
             throw new InvalidOperationException($"ISO wurde eingehängt, aber kein Laufwerksbuchstabe vergeben: {isoPath}");
         lock (_lock) _mountedIsos.Add(isoPath);
+        SaveMountState();
         return $"{letter}:\\";
     }
 
@@ -67,6 +112,7 @@ public sealed class ImageTools
         }
         catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"ISO konnte nicht ausgehängt werden ({isoPath}): {ex.Message}"); }
         lock (_lock) _mountedIsos.Remove(isoPath);
+        SaveMountState();
     }
 
     public void DismountAllIsos() { foreach (var i in MountedIsos) DismountIso(i); }

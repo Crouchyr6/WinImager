@@ -32,7 +32,7 @@ Vorbereitung: Test-Konfiguration „test“ (`safety.confirmationMode=type-word`
 | 10 | Sprachen: Basis de-DE + en-US + FoDs | Pakete installiert, `Set-AllIntl` gesetzt, Image zeigt beide Sprachen | `dism /Get-Intl`, Log |
 | 11 | Apps/Features/Capabilities: Beispielauswahl entfernen/aktivieren, unbekanntes Feature, geschützte App | entfernt nur ungeschützte; unbekanntes Feature bricht ab (`failOnUnknown`) | `Get-AppxProvisionedPackage`, Log |
 | 12 | Image-Einstellungen: Datenschutz, Telemetrie, Edge, Energie, BitLocker-Prep, eigene Registry-Werte, Standard-Apps, Startmenü-Layout | Hives einmal geladen und entladen, Commit klappt (keine blockierten Hives), Werte im Zielsystem vorhanden | `reg query` im installierten System, Smoke-Auswertung, Log |
-| 13 | Abbruch mit `abort.flag` und hartem Kill mitten in der Registry-Phase | Mounts/Hives bleiben ggf. hängen; nächster Build räumt auf (`WIM_*`-Hives, `Cleanup-Wim`) | Log |
+| 13 | Abbruch mit `abort.flag` und hartem Kill mitten in der Registry-Phase | GUI räumt nach dem Kill mit `--recover` auf (Log-Zeilen `[Aufräumen]`); sonst räumt der nächste Build beim Start auf (`WIM_*`-Hives, `Unmount-Image /Discard` im Arbeitsordner, ISOs aus `mounted-isos.json`, `Cleanup-Wim`) | Log, `dism /Get-MountedWimInfo`, `Get-DiskImage` |
 | 14 | Programmliste (EXE, MSI, PS1, CMD, Erfolgscodes, `detectService`) | Dateien im Image, `payload.json` ohne Inhalte, Installation beim ersten Start | `postsetup.status.json`, Log |
 | 15 | boot.wim: Wrapper, PowerShell-Komponenten, Speichertreiber, `winpeshl.ini` | Wrapper startet in WinPE, Original-INI als `.orig` gesichert | boot.wim mounten, Hyper-V-Konsole |
 | 16 | WIM-Split bei > 3,8 GB, `oscdimg` | `install.swm`-Teile ≤ Grenze, ISO bootet BIOS+UEFI (UDF) | Dateiliste, Boot in VM |
@@ -64,7 +64,7 @@ Vorbereitung: Test-Konfiguration „test“ (`safety.confirmationMode=type-word`
 | 32 | Smoke-Test ohne Hyper-V / mit `required=true` | „Nicht ausgeführt“, Exitcode 3 bei required | Log |
 | 33 | Installiertes System: Edition, Build/UBR, Sprachen, Tastatur, Zeitzone, Konto, Aufräumaufgabe, `setuperr.log` | alles wie konfiguriert, keine Unattend-Reste mit Kennwort | PowerShell-Direct-Auswertung |
 | 34 | OOBE: alle Seiten übersprungen, AutoLogon, temporäres Konto (zufällig bzw. eingegeben) | greift auf aktueller Build | Screenshots |
-| 35 | `SetupComplete.cmd` läuft, Software installiert, `postsetup.status.json` | Status je Eintrag ok | `C:\ProgramData\WinImager\Logs` |
+| 35 | `SetupComplete.cmd` läuft, Software installiert, `postsetup.status.json` | Status je Eintrag ok, `trigger` = `SetupComplete`; auf einem Gerät mit OEM-Schlüssel und `productKey.mode` `none`: `trigger` = `FirstLogon` | `C:\ProgramData\WinImager\Logs` |
 
 ### 5 Sicherheit, Plattenwahl, Domäne
 

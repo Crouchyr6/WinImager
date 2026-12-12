@@ -5,9 +5,11 @@ using WinImager.Core.Drivers;
 namespace WinImager.Core;
 
 /// <summary>Optionen des Builds.</summary>
-public sealed record BuildOptions(string ConfigPath, bool CheckOnly = false, bool SkipCatalog = false, bool KeepWork = false, bool SmokeTest = false, bool NoSmokeTest = false);
+/// <param name="RecoverOnly">nur Reste eines abgebrochenen Laufs aufräumen (eingehängte Images/ISOs, Registry-Hives), kein Build</param>
+public sealed record BuildOptions(string ConfigPath, bool CheckOnly = false, bool SkipCatalog = false, bool KeepWork = false, bool SmokeTest = false, bool NoSmokeTest = false,
+    bool RecoverOnly = false);
 
-/// <summary>Baut die angepasste Windows-11-Pro-ISO.
+/// <summary>Baut die angepasste Windows-11-ISO (Edition laut source.edition).
 /// Exitcodes: 0 = ok, 1 = Build fehlgeschlagen, 2 = Konfiguration ungueltig, 3 = ISO erstellt, aber Smoke-Test durchgefallen
 /// (bzw. bei smokeTest.required nicht ausgefuehrt) - ISO dann nicht einsetzen.
 /// ISO und Logs können Netzwerk-/Domänenangaben enthalten und gehören nicht in öffentliche Ablagen. Zugangsdaten werden nie gespeichert oder protokolliert.</summary>
@@ -41,6 +43,9 @@ public sealed class BuildOrchestrator
     readonly BuildLog _log;
     readonly Func<WinImagerConfig, CancellationToken, BuildServices> _factory;
     readonly Action<string, LogLevel>? _console;
+
+    /// <summary>ADK-Suche fuer das Aufraeumen vor der Voraussetzungspruefung (Test-Einhaengepunkt).</summary>
+    public Func<string, AdkTools?> AdkFinder { get; init; } = root => DismTool.FindAdk(root);
 
     /// <param name="console">Ausgabe fuer Meldungen vor dem Start des Logs (Konfigurationsfehler); null = keine.</param>
     public BuildOrchestrator(BuildOptions options, string root, BuildLog log, Func<WinImagerConfig, CancellationToken, BuildServices> servicesFactory, Action<string, LogLevel>? console = null)
@@ -96,11 +101,24 @@ public sealed class BuildOrchestrator
             return ExitConfigInvalid;
         }
 
+        if (_opt.NoSmokeTest && cfg.Bool("smokeTest.required") && !_opt.RecoverOnly)
+        {
+            _console?.Invoke("Konflikt: smokeTest.required ist aktiv, aber --no-smoke-test wurde angegeben.", LogLevel.Error);
+            return ExitConfigInvalid;
+        }
+
         var logRoot = ConfigStore.ResolvePath(cfg.Str("paths.logDir"), _root);
         _log.Initialize(logRoot, ParseLevel(cfg.Str("logging.level")));
         var workDir = ConfigStore.ResolvePath(cfg.Str("paths.workDir"), _root);
         var outDir = ConfigStore.ResolvePath(cfg.Str("paths.outputDir"), _root);
         Directory.CreateDirectory(workDir);
+        // Nur ein Lauf je Arbeitsverzeichnis: die Sperre gibt das Betriebssystem auch nach einem harten Abbruch frei.
+        using var buildLock = TryLockWorkDir(workDir);
+        if (buildLock == null)
+        {
+            _log.Error($"Im Arbeitsverzeichnis läuft bereits ein anderer Build: {workDir}");
+            return ExitBuildFailed;
+        }
         var abortFile = Path.Combine(workDir, "abort.flag");
         TryDelete(abortFile);
         Steps.AbortFile = abortFile;
@@ -117,6 +135,17 @@ public sealed class BuildOrchestrator
             return ExitBuildFailed;
         }
         using var _ = services;
+
+        // Reste eines hart abgebrochenen Laufs (eingehängte Images/ISOs, geladene Hives) zuerst aufräumen - sonst scheitert der Build später.
+        if (_opt.RecoverOnly)
+        {
+            if (!services.PrerequisitesOrThrow.IsAdministrator()) { _log.Error("Aufräumen braucht Administratorrechte."); return ExitBuildFailed; }
+            var left = RecoverStaleState(services, workDir, cfg);
+            if (left.Count > 0) { _log.Error("Nicht aufgeräumt: " + string.Join(", ", left) + " - Rechner neu starten und erneut versuchen."); return ExitBuildFailed; }
+            _log.Info("Aufräumen abgeschlossen.");
+            return ExitOk;
+        }
+        if (services.PrerequisitesOrThrow.IsAdministrator()) RecoverStaleState(services, workDir, cfg);
 
         // Erste Funktion: ISOs automatisch erkennen (nur mit source.autoDetect = true; sonst gelten die konfigurierten Pfade).
         if (cfg.Bool("source.autoDetect"))
@@ -152,14 +181,9 @@ public sealed class BuildOrchestrator
             || cfg.Str("settings.defaultApps.associationsFile").Length > 0 || cfg.Strings("settings.defaultApps.associations").Length > 0
             || cfg.Str("settings.startMenu.layoutFile").Length > 0 || cfg.Str("settings.startMenu.taskbarLayoutFile").Length > 0;
         var smokeEnabled = (cfg.Bool("smokeTest.enabled") || _opt.SmokeTest) && !_opt.NoSmokeTest;
-        if (_opt.NoSmokeTest && cfg.Bool("smokeTest.required"))
-        {
-            _console?.Invoke("Konflikt: smokeTest.required ist aktiv, aber --no-smoke-test wurde angegeben.", LogLevel.Error);
-            return ExitConfigInvalid;
-        }
         var ctx = new Context();
         var stamp = DateTime.Now.ToString("yyyyMMdd-HHmm");
-        var isoPath = Path.Combine(outDir, $"WinImager_Win11Pro_{stamp}.iso");
+        var isoPath = Path.Combine(outDir, $"WinImager_{WindowsEditions.FileTag(cfg.Str("source.edition"))}_{stamp}.iso");
         IsoPath = isoPath;
         var success = false;
 
@@ -225,8 +249,11 @@ public sealed class BuildOrchestrator
 
             Steps.Run(StepNames[3], () =>
             {
-                // Erst verwaiste Mounts bereinigen, dann Verzeichnisse loeschen (sonst Gefahr bei haengenden Mounts)
-                dism.Invoke(new[] { "/Cleanup-Wim" }, "Cleanup-Wim", new[] { 0, 1 });
+                // Erst verwaiste Mounts aushaengen, dann Verzeichnisse loeschen (ein noch eingehaengtes Image darf nie geloescht werden)
+                var stuck = dism.RecoverMounts(workDir);
+                if (stuck.Count > 0)
+                    throw new InvalidOperationException("Noch eingehängt und nicht aushängbar: " + string.Join(", ", stuck) +
+                        ". Rechner neu starten oder 'dism /Unmount-Image /MountDir:<Pfad> /Discard' ausführen.");
                 foreach (var d in new[] { mediaDir, mountDir, bootMount, reMount })
                     if (Directory.Exists(d)) Directory.Delete(d, true);
                 TryDelete(wimWork);
@@ -237,7 +264,11 @@ public sealed class BuildOrchestrator
                     var src = media.FindSourceWim(mediaRoot) ?? throw new FileNotFoundException("Weder install.wim noch install.esd im Quellmedium gefunden.");
                     var ed = media.GetEditionDetail(src, cfg.Str("source.edition"));
                     ctx.Image = ed;
-                    _log.Info($"Quelle: {ed.Name} (Index {ed.Index}, Version {ed.Version})");
+                    _log.Info($"Quelle: {ed.Name} (Index {ed.Index}, Version {ed.Version}, EditionID {ed.Edition})");
+                    // Edition und Schluesselmodus vor dem langen Export pruefen (sonst scheitert Setup erst auf dem Geraet)
+                    if (!WindowsEditions.Check(WindowsEditions.ResolveEditionId(ed, cfg.Str("source.edition")), cfg.Str("productKey.mode"), out var keyInfo))
+                        throw new InvalidOperationException(keyInfo);
+                    _log.Info("Produktschlüssel: " + keyInfo);
                     media.CopyMediaTree(mediaRoot, mediaDir);
                     if (cfg.Strings("features.enable").Contains("NetFx3"))
                     {
@@ -303,7 +334,7 @@ public sealed class BuildOrchestrator
 
             Steps.Run(StepNames[11], () =>
                 bootWim.Update(Path.Combine(mediaDir, "sources", "boot.wim"), bootMount, cfg, ctx.Tools ?? dism.Tools ?? throw new InvalidOperationException("ADK-Werkzeuge nicht initialisiert."),
-                    _root, ctx.Updates.Where(u => IsKind(u, "LCU")).ToList(), ctx.WinPEPack), runBuild);
+                    _root, ctx.Updates.Where(u => IsKind(u, "LCU")).ToList(), ctx.WinPEPack, ctx.Image), runBuild);
 
             Steps.Run(StepNames[12], () =>
             {
@@ -311,7 +342,7 @@ public sealed class BuildOrchestrator
                 services.DriversOrThrow.CopyToMedia(models, mediaDir);
                 var installWim = Path.Combine(mediaDir, "sources", "install.wim");
                 File.Move(wimWork, installWim, true);
-                iso.WriteMediaFiles(mediaDir, cfg);
+                iso.WriteMediaFiles(mediaDir, cfg, ctx.Image);
                 var wimSize = new FileInfo(installWim).Length;
                 if (iso.ShouldSplitWim(wimSize, cfg.Str("iso.splitWim")))
                 {
@@ -395,6 +426,36 @@ public sealed class BuildOrchestrator
         return ExitOk;
     }
 
+    /// <summary>Sperrdatei im Arbeitsverzeichnis exklusiv öffnen (wird beim Schließen gelöscht); null, wenn ein anderer Lauf sie hält.</summary>
+    static FileStream? TryLockWorkDir(string workDir)
+    {
+        try { return new FileStream(Path.Combine(workDir, "build.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None, 1, FileOptions.DeleteOnClose); }
+        catch (IOException) { return null; }
+    }
+
+    /// <summary>Räumt Reste früherer, hart abgebrochener Läufe auf: ISOs aus der Mount-Liste aushängen, WIM_*-Hives entladen,
+    /// Image-Mounts unter workDir verwerfen, /Cleanup-Wim. Wirft nie; liefert, was sich nicht aushängen ließ.</summary>
+    IReadOnlyList<string> RecoverStaleState(BuildServices services, string workDir, WinImagerConfig cfg)
+    {
+        var left = new List<string>();
+        try
+        {
+            var isos = services.Media?.RecoverIsoMounts() ?? 0;
+            services.Servicing?.ClearOfflineHives();   // ein geladener Hive blockiert das Aushängen
+            // Die ADK-Werkzeuge setzt sonst erst die Voraussetzungsprüfung; zum Aufräumen werden sie vorher gebraucht.
+            if (services.Dism.Tools == null)
+            {
+                try { services.Dism.Tools = AdkFinder(cfg.Str("paths.adkRoot", "auto")); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { _log.Debug($"ADK-Suche: {ex.Message}"); }
+            }
+            if (services.Dism.Tools == null) { _log.Warn("Windows ADK nicht gefunden - eingehängte Images früherer Läufe können nicht geprüft werden."); left.Add("(ADK fehlt)"); }
+            else left.AddRange(services.Dism.RecoverMounts(workDir));
+            if (isos > 0) _log.Info($"{isos} ISO(s) eines abgebrochenen Laufs ausgehängt.");
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"Aufräumen von Resten früherer Läufe unvollständig: {ex.Message}"); }
+        return left;
+    }
+
     static string ManifestPath(string isoFile) => Path.ChangeExtension(isoFile, ".manifest.json");
     static bool IsKind(UpdateItem u, string kind) => string.Equals(u.Kind, kind, StringComparison.OrdinalIgnoreCase);
     static void TryDelete(string path) { try { if (File.Exists(path)) File.Delete(path); } catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { } }
@@ -421,7 +482,7 @@ public sealed class BuildOrchestrator
         {
             ["built"] = DateTime.Now.ToString("s"),
             ["iso"] = new JsonObject { ["file"] = iso.Name, ["sizeBytes"] = iso.Length, ["sha256"] = sha, ["wimSplit"] = ctx.Split },
-            ["image"] = new JsonObject { ["edition"] = ctx.Image?.Name, ["sourceVersion"] = ctx.Image?.Version, ["cumulativeUpdate"] = ctx.Lcu?.ToString() ?? "", ["expectedCumulativeUpdate"] = expected },
+            ["image"] = new JsonObject { ["edition"] = ctx.Image?.Name, ["editionId"] = WindowsEditions.ResolveEditionId(ctx.Image, cfg.Str("source.edition")), ["sourceVersion"] = ctx.Image?.Version, ["cumulativeUpdate"] = ctx.Lcu?.ToString() ?? "", ["expectedCumulativeUpdate"] = expected },
             ["languages"] = new JsonObject { ["base"] = cfg.Str("languages.base"), ["additional"] = Arr(cfg.Strings("languages.additional")) },
             ["requireLcu"] = cfg.Bool("updates.requireLcu"),
             ["updates"] = upd,

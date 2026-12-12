@@ -33,7 +33,16 @@ public static class ConfigStore
         var raw = File.ReadAllText(path, Encoding.UTF8);
         var user = WinImagerConfig.Parse(raw).Root;
         SoftwareList.ConvertLegacyAgentConfig(user);
+        ConvertLegacyKeyMode(user);
         return new WinImagerConfig(Merge(defaults, user));
+    }
+
+    /// <summary>productKey.mode "generic-pro" (frueherer Name) -> "generic"; gilt jetzt fuer jede unterstuetzte Edition, fuer Pro unveraendert.</summary>
+    public static void ConvertLegacyKeyMode(JsonObject user)
+    {
+        if (user["productKey"] is JsonObject pk && pk["mode"] is JsonValue v && v.TryGetValue<string>(out var m)
+            && string.Equals(m.Trim(), WindowsEditions.ModeGenericLegacy, StringComparison.OrdinalIgnoreCase))
+            pk["mode"] = WindowsEditions.ModeGeneric;
     }
 
     public static void Save(WinImagerConfig config, string path)

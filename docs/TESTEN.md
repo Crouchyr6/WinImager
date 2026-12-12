@@ -46,7 +46,8 @@ Statt `Test-HyperV.ps1` von Hand: `WinImagerBuilder.Cli.exe --config <Datei> --s
 - Stick mit **echtem USB**: Wrapper wählt die interne Platte, nie den Stick (Disk-Nummern im Log `X:\WinImager\wrapper.log`).
 - Modellerkennung (`Win32_ComputerSystem.Model`/SKU) und Treiberinjektion je Modell und Hersteller.
 - RAID/VMD-Modus: Platte sichtbar (WinPE-Speichertreiber)?
-- **SetupComplete.cmd läuft?** (`C:\ProgramData\WinImager\Logs\setupcomplete.log`, `postsetup.status.json`) – Microsoft nennt Szenarien, in denen es nicht ausgeführt wird [prüfen].
+- **SetupComplete.cmd läuft?** (`C:\ProgramData\WinImager\Logs\setupcomplete.log`, `postsetup.status.json`) – bei OEM-Produktschlüsseln überspringt Windows es (außer Enterprise). Dann startet die Unattend die Nachinstallation bei der ersten Anmeldung; `postsetup.status.json` zeigt den Weg im Feld `trigger`, `postsetup.log` den Grund. Auf echter OEM-Hardware mit `productKey.mode` `none` prüfen.
+- **Andere Edition als Pro?** Edition im Hyper-V-Test kommt aus dem Manifest (`image.editionId`), sonst `-ExpectedEdition`. Bei englischer Quell-ISO und deutscher Basissprache: Setup-Oberfläche englisch, installiertes Windows deutsch.
 - Aktivierung (OEM-Firmware-Key vs. generischer Pro-Key); Lizenzfragen gehören nicht zu diesem Tool.
 - Secure Boot: Medium ohne und mit `iso.secureBoot2023` auf Geräten mit und ohne Zertifikat „Windows UEFI CA 2023“ in der Firmware starten.
 

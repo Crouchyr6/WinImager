@@ -9,6 +9,7 @@ public static class Program
     const string Usage = """
         WinImager ISO Builder
         Aufruf: WinImagerBuilder.Cli [--config <Pfad>] [--check-only] [--skip-catalog] [--keep-work] [--smoke-test] [--no-smoke-test]
+                WinImagerBuilder.Cli [--config <Pfad>] --recover
                 WinImagerBuilder.Cli --list-usb
                 WinImagerBuilder.Cli --write-usb <Datentraeger-Nr> --iso <Pfad> [--yes]
 
@@ -18,6 +19,7 @@ public static class Program
           --keep-work       Arbeitsverzeichnis (Medienkopie) nach dem Build behalten
           --smoke-test      nach dem Build automatisch in Hyper-V testen (ueberschreibt smokeTest.enabled)
           --no-smoke-test   Smoke-Test ueberspringen (ueberschreibt smokeTest.enabled)
+          --recover         nur aufraeumen nach einem hart abgebrochenen Build (eingehaengte Images und ISOs, Registry-Hives)
           --list-usb        USB-Sticks auflisten, die beschrieben werden duerfen
           --write-usb <Nr>  ISO bootfaehig auf den USB-Stick mit dieser Datentraeger-Nummer schreiben (ALLE DATEN DARAUF GEHEN VERLOREN)
           --iso <Pfad>      ISO fuer --write-usb
@@ -34,7 +36,7 @@ public static class Program
         var root = FindRoot();
         ConfigStore.ProjectRoot = root;
         string? config = null;
-        bool check = false, skipCatalog = false, keepWork = false, smoke = false, noSmoke = false, listUsb = false, yes = false;
+        bool check = false, skipCatalog = false, keepWork = false, smoke = false, noSmoke = false, listUsb = false, yes = false, recover = false;
         int? usbDisk = null; string? usbIso = null;
         for (int i = 0; i < args.Length; i++)
         {
@@ -48,6 +50,7 @@ public static class Program
                 case "--keep-work": keepWork = true; break;
                 case "--smoke-test": smoke = true; break;
                 case "--no-smoke-test": noSmoke = true; break;
+                case "--recover": recover = true; break;
                 case "--list-usb": listUsb = true; break;
                 case "--yes" or "-y": yes = true; break;
                 case "--write-usb":
@@ -62,6 +65,7 @@ public static class Program
         }
         if (listUsb || usbDisk.HasValue) return RunUsb(listUsb, usbDisk, usbIso, yes);
         if (usbIso != null || yes) return Fail("--iso und --yes gelten nur zusammen mit --write-usb.");
+        if (recover && (check || skipCatalog || keepWork || smoke || noSmoke)) return Fail("--recover laesst sich nur mit --config kombinieren.");
         config = Path.GetFullPath(config ?? Path.Combine(root, "config", "build.config.json"));
 
         using var cts = new CancellationTokenSource();
@@ -69,7 +73,7 @@ public static class Program
 
         var log = new BuildLog();
         log.LineWritten += Print;
-        var orch = new BuildOrchestrator(new BuildOptions(config, check, skipCatalog, keepWork, smoke, noSmoke), root, log,
+        var orch = new BuildOrchestrator(new BuildOptions(config, check, skipCatalog, keepWork, smoke, noSmoke, recover), root, log,
             (cfg, ct) => DefaultBuildWiring.Create(log, cfg, root, ct), (m, l) => Print(l, m));
         return orch.Run(cts.Token);
     }

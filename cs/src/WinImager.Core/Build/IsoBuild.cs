@@ -2,6 +2,7 @@ using System.Text;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using System.Text.RegularExpressions;
 
 namespace WinImager.Core;
 
@@ -19,17 +20,11 @@ public sealed class IsoBuilder
 
     // ---------- rein, testbar ----------
 
-    /// <summary>Retail = Setup fragt nicht nach OEM-Key; der generische Key kommt per Unattend.</summary>
-    public static string NewEiCfgContent(string keyMode)
-    {
-        var channel = keyMode switch
-        {
-            "none" => "OEM",
-            "generic-pro" => "Retail",
-            _ => throw new ArgumentException($"Ungültiger productKey.mode '{keyMode}' (erlaubt: none, generic-pro).", nameof(keyMode))
-        };
-        return $"[EditionID]\r\nProfessional\r\n[Channel]\r\n{channel}\r\n[VL]\r\n0\r\n";
-    }
+    /// <summary>ei.cfg für Windows 11 Pro (Retail = Setup fragt nicht nach OEM-Key; der generische Key kommt per Unattend).</summary>
+    public static string NewEiCfgContent(string keyMode) => NewEiCfgContent("Professional", keyMode);
+
+    /// <summary>ei.cfg passend zur Edition des Images (EditionID aus DISM), siehe <see cref="WindowsEditions.NewEiCfgContent"/>.</summary>
+    public static string NewEiCfgContent(string editionId, string keyMode) => WindowsEditions.NewEiCfgContent(editionId, keyMode);
 
     public static bool GetWimSplitDecision(long wimSizeBytes, string mode) => mode switch
     {
@@ -66,14 +61,19 @@ public sealed class IsoBuilder
 
     // ---------- Medium ----------
 
-    /// <summary>ei.cfg, Marker; entfernt eine eventuell vorhandene autounattend.xml (Sicherheit).</summary>
-    public void WriteMediaFiles(string mediaDir, WinImagerConfig config)
+    /// <summary>ei.cfg (passend zur Edition des Images), Marker; entfernt eine eventuell vorhandene autounattend.xml (Sicherheit).
+    /// image = null: Edition über den konfigurierten Namen (source.edition), sonst Pro.</summary>
+    public void WriteMediaFiles(string mediaDir, WinImagerConfig config, WimImageInfo? image = null)
     {
         Directory.CreateDirectory(Path.Combine(mediaDir, "sources"));
-        File.WriteAllText(Path.Combine(mediaDir, "sources", "ei.cfg"), NewEiCfgContent(config.Str("productKey.mode", "generic-pro")), Encoding.ASCII);
+        var editionId = WindowsEditions.ResolveEditionId(image, config.Str("source.edition"));
+        var ei = NewEiCfgContent(editionId, config.Str("productKey.mode", WindowsEditions.ModeGeneric));
+        File.WriteAllText(Path.Combine(mediaDir, "sources", "ei.cfg"), ei, Encoding.ASCII);
+        _log.Info($"ei.cfg: EditionID {editionId}, Schlüsselmodus {WindowsEditions.NormalizeKeyMode(config.Str("productKey.mode", WindowsEditions.ModeGeneric))}.");
         var wi = Path.Combine(mediaDir, "WinImager");
         Directory.CreateDirectory(wi);
-        File.WriteAllText(Path.Combine(wi, "media.marker"), "WinImager Windows 11 Pro media " + DateTime.Now.ToString("s"), Encoding.ASCII);
+        var name = Regex.Replace(image?.Name is { Length: > 0 } imgName ? imgName : config.Str("source.edition"), @"[^\x20-\x7E]", "");
+        File.WriteAllText(Path.Combine(wi, "media.marker"), $"WinImager {name} media " + DateTime.Now.ToString("s"), Encoding.ASCII);
         foreach (var n in new[] { "autounattend.xml", "Autounattend.xml" })
         {
             var p = Path.Combine(mediaDir, n);

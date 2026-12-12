@@ -31,7 +31,8 @@ public interface IIsoDetector
 /// <summary>Medium fertigstellen, ISO und Manifest erzeugen.</summary>
 public interface IIsoBuilder
 {
-    void WriteMediaFiles(string mediaDir, WinImagerConfig config);
+    /// <summary>image: exportierte Edition (für ei.cfg); null = Edition über den konfigurierten Namen.</summary>
+    void WriteMediaFiles(string mediaDir, WinImagerConfig config, WimImageInfo? image);
     bool ShouldSplitWim(long wimSizeBytes, string mode);
     /// <summary>Teilt install.wim in SWM-Dateien und liefert deren Anzahl.</summary>
     int SplitInstallWim(string mediaDir, int sizeMb);
@@ -75,6 +76,8 @@ public interface IMediaOps
     string MountIso(string isoPath);
     void DismountIso(string isoPath);
     void DismountAllIsos();
+    /// <summary>Hängt ISOs aus, die ein hart abgebrochener früherer Lauf eingehängt gelassen hat; liefert deren Zahl.</summary>
+    int RecoverIsoMounts();
     string? FindSourceWim(string mediaRoot);
     WimImageInfo GetEditionDetail(string wimPath, string edition);
     void CopyMediaTree(string source, string destination);
@@ -173,6 +176,7 @@ internal sealed class ImageToolsMediaOps : IMediaOps
     public string MountIso(string isoPath) => _t.MountIso(isoPath);
     public void DismountIso(string isoPath) => _t.DismountIso(isoPath);
     public void DismountAllIsos() => _t.DismountAllIsos();
+    public int RecoverIsoMounts() => _t.RecoverIsoMounts();
     public string? FindSourceWim(string mediaRoot) => ImageTools.GetSourceWimFile(mediaRoot);
     public WimImageInfo GetEditionDetail(string wimPath, string edition)
         => _t.GetWimImageDetail(wimPath, ImageTools.FindEditionIndex(_t.GetWimImages(wimPath), edition).Index);

@@ -130,7 +130,7 @@
     }
   },
   "productKey": {
-    "mode": "generic-pro"
+    "mode": "generic"
   },
   "disk": {
     "target": "auto-internal",

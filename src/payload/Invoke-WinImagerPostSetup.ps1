@@ -1,13 +1,19 @@
-# Laeuft ueber SetupComplete.cmd als SYSTEM beim ersten Start.
+# Laeuft ueber SetupComplete.cmd als SYSTEM beim ersten Start (-Trigger SetupComplete).
+# Rueckfallweg: Windows ueberspringt SetupComplete.cmd bei OEM-Produktschluesseln (ausser Enterprise). Dann startet die Unattend
+# (FirstLogonCommands) dieses Skript bei der ersten Anmeldung des temporaeren Administrators (-Trigger FirstLogon, mit erhoehten Rechten).
+# Eine Erledigt-Marke (ProgramData\WinImager\postsetup.done) sorgt dafuer, dass die Nachinstallation genau einmal laeuft.
 # Installiert die vorinstallierten Programme der Liste (z. B. Agent-Client; offline, Konfig liegt neben dem Installer),
 # registriert die Aufraeumaufgabe fuer das temporaere Konto und entfernt Unattend-Reste.
 # Jeder Abschnitt ist eigenstaendig abgesichert: ein Fehler bei einem Programm verhindert die uebrigen Schritte nicht.
 # Es werden keine Inhalte von Installern oder Konfigurationsdateien gelesen oder protokolliert.
+param([ValidateSet('SetupComplete', 'FirstLogon')][string]$Trigger = 'SetupComplete')
 
 $ErrorActionPreference = 'Continue'
 $script:Base = if ($PSScriptRoot) { $PSScriptRoot } elseif ($PSCommandPath) { Split-Path -Parent $PSCommandPath } elseif ($MyInvocation.MyCommand.Path) { Split-Path -Parent $MyInvocation.MyCommand.Path } else { (Get-Location).Path }
 $script:DataDir = Join-Path $env:ProgramData 'WinImager'
 $script:LogFile = Join-Path (Join-Path $script:DataDir 'Logs') 'postsetup.log'
+$script:DoneMarker = Join-Path $script:DataDir 'postsetup.done'
+$script:MutexName = 'Global\WinImager-PostSetup'
 
 function Write-Log {
     param([string]$Message)
@@ -83,8 +89,46 @@ function Invoke-PowerCommands {
     $res
 }
 
+function Get-PostSetupDecision {
+    # Reine Entscheidungslogik (testbar): laufen oder nicht? Die Marke gilt fuer beide Wege; SetupComplete laeuft immer vor der ersten Anmeldung.
+    param([bool]$AlreadyDone, [string]$Trigger)
+    if ($AlreadyDone) { return [pscustomobject]@{ Run = $false; Reason = "bereits erledigt - Aufruf ueber $Trigger hat nichts zu tun" } }
+    if ($Trigger -eq 'FirstLogon') { return [pscustomobject]@{ Run = $true; Reason = 'SetupComplete.cmd lief nicht (z. B. OEM-Produktschluessel) - Nachinstallation bei der ersten Anmeldung' } }
+    [pscustomobject]@{ Run = $true; Reason = 'Nachinstallation ueber SetupComplete.cmd' }
+}
+
+function Invoke-PostSetupOnce {
+    # Fuehrt Invoke-PostSetup hoechstens einmal aus (Marke + systemweiter Mutex gegen gleichzeitige Laeufe).
+    # -Action: Test-Einhaengepunkt (Standard: Invoke-PostSetup)
+    param([Parameter(Mandatory)][string]$Trigger, [scriptblock]$Action = { param($t) Invoke-PostSetup -Trigger $t })
+    $mutex = $null; $owned = $false
+    try {
+        try { $mutex = New-Object System.Threading.Mutex($false, $script:MutexName) } catch { Write-Log ("Mutex nicht verfuegbar: " + $_.Exception.Message) }
+        if ($mutex) {
+            try { $owned = $mutex.WaitOne([TimeSpan]::FromHours(3)) }
+            catch [System.Threading.AbandonedMutexException] { $owned = $true }   # frueherer Lauf wurde beendet - Marke entscheidet
+            if (-not $owned) { Write-Log "Nachinstallation ($Trigger): anderer Lauf blockiert seit 3 Stunden - uebersprungen."; return 'busy' }
+        }
+        $d = Get-PostSetupDecision -AlreadyDone (Test-Path -LiteralPath $script:DoneMarker) -Trigger $Trigger
+        Write-Log ("Nachinstallation: {0}." -f $d.Reason)
+        if (-not $d.Run) { return 'already-done' }
+        & $Action $Trigger
+        try {
+            New-Item -ItemType Directory -Path $script:DataDir -Force -ErrorAction SilentlyContinue | Out-Null
+            Set-Content -LiteralPath $script:DoneMarker -Value ('{0} {1}' -f (Get-Date -Format 's'), $Trigger) -Encoding ASCII
+        }
+        catch { Write-Log ("Erledigt-Marke nicht schreibbar: " + $_.Exception.Message) }
+        'done'
+    }
+    finally {
+        if ($owned) { try { $mutex.ReleaseMutex() } catch { Write-Verbose "Mutex: $_" } }
+        if ($mutex) { $mutex.Dispose() }
+    }
+}
+
 function Invoke-PostSetup {
-    $status = [ordered]@{ started = (Get-Date).ToString('s'); software = @(); power = $null; settings = $null; cleanupTask = 'skipped'; unattendRemnants = 'skipped'; finished = $null }
+    param([string]$Trigger = 'SetupComplete')
+    $status = [ordered]@{ trigger = $Trigger; started = (Get-Date).ToString('s'); software = @(); power = $null; settings = $null; cleanupTask = 'skipped'; unattendRemnants = 'skipped'; finished = $null }
     $cfg = $null
     try {
         $cfg = Get-Content -LiteralPath (Join-Path $script:Base 'payload.json') -Raw -Encoding UTF8 | ConvertFrom-Json
@@ -149,6 +193,6 @@ function Invoke-PostSetup {
 
 # Hauptteil nur bei direkter Ausfuehrung (beim Dot-Sourcing in Tests nicht)
 if ($MyInvocation.InvocationName -ne '.') {
-    Invoke-PostSetup
+    [void](Invoke-PostSetupOnce -Trigger $Trigger)
     exit 0
 }

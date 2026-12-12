@@ -229,6 +229,9 @@ WinImagerBuilder.Cli.exe --config config\meine-firma.json --smoke-test
 # USB-Sticks anzeigen und eine ISO bootfähig auf Datenträger 3 schreiben (löscht den Stick!)
 WinImagerBuilder.Cli.exe --list-usb
 WinImagerBuilder.Cli.exe --write-usb 3 --iso output\WinImager_Win11Pro.iso
+
+# Nach einem hart abgebrochenen Build aufräumen (eingehängte Images und ISOs)
+WinImagerBuilder.Cli.exe --config config\meine-firma.json --recover
 ```
 
 Ein Build wird durch eine JSON-Datei beschrieben ([Vorlage](config/build.config.example.json) · [Schema](config/config.schema.json)):
@@ -289,6 +292,7 @@ Microsoft hat das Microsoft Deployment Toolkit (MDT) im Januar 2026 eingestellt.
 - [x] Option Secure-Boot-Zertifikat 2023 (unter Windows noch nicht erprobt)
 - [x] Updates mit Wiederholung und Fortsetzen laden
 - [x] ISO direkt bootfähig auf einen USB-Stick schreiben (unter Windows noch nicht erprobt)
+- [x] Mehrere Editionen: Pro, Pro for Workstations, Pro Education, Education, Enterprise, jeweils auch N (unter Windows noch nicht erprobt)
 
 **Noch zu prüfen**
 
@@ -302,7 +306,6 @@ Microsoft hat das Microsoft Deployment Toolkit (MDT) im Januar 2026 eingestellt.
 - [ ] Code-Signatur für Installer und Exe
 - [ ] Englische Oberfläche und englische README
 - [ ] Signaturprüfung heruntergeladener Hersteller-EXE
-- [ ] Mehrere Editionen (z. B. Enterprise, Education)
 - [ ] Treiber des aktuellen Rechners mit einem Klick als Modell übernehmen (heute: Export + Import)
 - [ ] ARM64
 - [ ] Presets importieren und exportieren
@@ -323,7 +326,7 @@ WinImager verändert nur deine eigene, offizielle Windows-ISO mit Microsofts eig
 <details>
 <summary><b>Welche Windows-Versionen werden unterstützt?</b></summary>
 <br>
-Windows 11 x64. Erprobt ist bisher Windows 11 Pro 26H2; andere Versionen und Editionen sollten funktionieren, sind aber noch nicht getestet. Windows 10 ist nicht vorgesehen.
+Windows 11 x64. Erprobt ist bisher Windows 11 Pro 26H2. Gebaut werden können auch Pro N, Pro for Workstations, Pro Education, Education und Enterprise (jeweils auch N); diese Editionen sind noch nicht getestet. Pro bekommt einen generischen Installationsschlüssel (Aktivierung über den Firmware-Schlüssel des Geräts), die übrigen Editionen Microsofts KMS-Clientschlüssel (Aktivierung über KMS, AD-basierte Aktivierung oder Abonnement). Mit `productKey.mode` `none` kommt kein Schlüssel ins Medium. Windows 10 ist nicht vorgesehen.
 </details>
 
 <details>

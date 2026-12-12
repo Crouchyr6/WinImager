@@ -19,6 +19,7 @@ public sealed class OrchestratorTests : IDisposable
         public readonly List<string> DismCalls = new();
         public Action<string>? OnPrereq;
         public Func<string, Exception?>? FailOn;   // Ereignisname -> Ausnahme
+        public Func<string, string[]?>? DismOutput;   // DISM-Aufruf -> Ausgabezeilen (null = keine); wirft = DISM-Fehler
         public string SmokeVerdict = SmokeOutcome.Passed;
         public bool Lcu = true;
         public int CatalogCalls;
@@ -65,6 +66,7 @@ public sealed class OrchestratorTests : IDisposable
         public string MountIso(string isoPath) { _f.Hit("iso.mount " + Path.GetFileName(isoPath)); return _f.MediaRoot; }
         public void DismountIso(string isoPath) => _f.Events.Add("iso.dismount " + Path.GetFileName(isoPath));
         public void DismountAllIsos() => _f.Events.Add("iso.dismountAll");
+        public int RecoverIsoMounts() { _f.Events.Add("iso.recover"); return 0; }
         public string? FindSourceWim(string mediaRoot) => Path.Combine(mediaRoot, "sources", "install.wim");
         public WimImageInfo GetEditionDetail(string wimPath, string edition) => new(1, edition, "", "10.0.26100.1", 26100, 0, "Professional", Array.Empty<string>());
         public void CopyMediaTree(string source, string destination)
@@ -90,7 +92,7 @@ public sealed class OrchestratorTests : IDisposable
     sealed class FakeIso : IIsoBuilder
     {
         readonly Fakes _f; public FakeIso(Fakes f) { _f = f; }
-        public void WriteMediaFiles(string mediaDir, WinImagerConfig config) => _f.Hit("iso.mediafiles");
+        public void WriteMediaFiles(string mediaDir, WinImagerConfig config, WimImageInfo? image) => _f.Hit("iso.mediafiles");
         public bool ShouldSplitWim(long wimSizeBytes, string mode) => false;
         public int SplitInstallWim(string mediaDir, int sizeMb) => 0;
         public IReadOnlyList<string> FindOversizedFiles(string mediaDir) => Array.Empty<string>();
@@ -173,7 +175,7 @@ public sealed class OrchestratorTests : IDisposable
                     f.DismCalls.Add(string.Join(' ', args));
                     var dst = args.FirstOrDefault(a => a.StartsWith("/DestinationImageFile:"));
                     if (dst != null) File.WriteAllText(dst.Substring("/DestinationImageFile:".Length).Trim('"'), "wim");   // DISM erzeugt die Zieldatei
-                    return new ProcResult(0, Array.Empty<string>());
+                    return new ProcResult(0, f.DismOutput?.Invoke(string.Join(' ', args)) ?? Array.Empty<string>());
                 },
             };
             return new BuildServices
@@ -182,7 +184,7 @@ public sealed class OrchestratorTests : IDisposable
                 Prerequisites = new FakePrereq(f), IsoDetector = new FakeDetect(f), UpdateSource = new FakeUpdates(f), Drivers = new FakeDrivers(f),
                 Media = new FakeMedia(f), Servicing = new FakeServicing(f), IsoBuilder = new FakeIso(f), Smoke = new FakeSmoke(f),
             };
-        }, (m, l) => h.Console.Add(m));
+        }, (m, l) => h.Console.Add(m)) { AdkFinder = _ => f.Tools };
         return h;
     }
 
@@ -249,7 +251,7 @@ public sealed class OrchestratorTests : IDisposable
     {
         var h = Make(options: new BuildOptions("x", CheckOnly: true));
         Go(h, 0);
-        Assert.Equal(new[] { "prereq" }, h.F.Events.Where(e => e != "iso.dismountAll").ToArray());
+        Assert.Equal(new[] { "iso.recover", "hives.clear", "prereq" }, h.F.Events.Where(e => e != "iso.dismountAll").ToArray());   // zuerst Reste früherer Läufe aufräumen
         Assert.Contains("Prüfung erfolgreich.", h.LogText);
         for (int i = 2; i <= 17; i++) Assert.Contains($"Schritt {i}/17 übersprungen", h.LogText);
         Assert.DoesNotContain(h.F.DismCalls, x => x.Contains("/Mount-Image"));
@@ -313,6 +315,70 @@ public sealed class OrchestratorTests : IDisposable
         Assert.Contains("iso.dismountAll", h.F.Events);
         Assert.Contains("iso.dismount lp.iso", h.F.Events);   // finally im Schritt
         Assert.DoesNotContain("iso.create", h.F.Events);
+    }
+
+    [Fact]
+    public void ZweiterLauf_im_selben_Arbeitsverzeichnis_wird_abgelehnt()
+    {
+        var h = Make();
+        Directory.CreateDirectory(h.Work);
+        using (new FileStream(Path.Combine(h.Work, "build.lock"), FileMode.OpenOrCreate, FileAccess.ReadWrite, FileShare.None))
+        {
+            Go(h, 1);
+            Assert.Contains("läuft bereits ein anderer Build", h.LogText);
+            Assert.Empty(h.F.Events);
+        }
+        var h2 = Make(name: "t2");
+        Go(h2, 0);
+        Assert.False(File.Exists(Path.Combine(h2.Work, "build.lock")));   // Sperre wird mit dem Lauf entfernt
+    }
+
+    [Fact]
+    public void Recover_raeumt_nur_auf_und_baut_nicht()
+    {
+        var h = Make(options: new BuildOptions("x", RecoverOnly: true));
+        h.F.DismOutput = a => a.Contains("/Get-MountedWimInfo") ? new[] { "Mount Dir : " + Path.Combine(h.Work, "mount"), @"Mount Dir : Q:\fremd\mount" } : null;
+        Go(h, 0);
+        Assert.Equal(new[] { "iso.recover", "hives.clear" }, h.F.Events.ToArray());
+        Assert.Contains(h.F.DismCalls, x => x.Contains("/Unmount-Image") && x.Contains(Path.Combine(h.Work, "mount")) && x.Contains("/Discard"));
+        Assert.DoesNotContain(h.F.DismCalls, x => x.Contains("fremd") && x.Contains("/Unmount-Image"));
+        Assert.DoesNotContain(h.F.DismCalls, x => x.Contains("/Mount-Image") || x.Contains("/Export-Image"));
+        Assert.Contains("Aufräumen abgeschlossen.", h.LogText);
+    }
+
+    [Fact]
+    public void Haengender_Mount_eines_abgebrochenen_Laufs()
+    {
+        // wird vor dem Export ausgehängt ...
+        var h = Make();
+        var stale = Path.Combine(h.Work, "mount");
+        h.F.DismOutput = a => a.Contains("/Get-MountedWimInfo") ? new[] { "Mount Dir : " + stale } : null;
+        Go(h, 0);
+        var d = h.F.DismCalls;
+        var unmount = d.FindIndex(x => x.Contains("/Unmount-Image") && x.Contains(stale) && x.Contains("/Discard"));
+        Assert.True(unmount >= 0 && unmount < d.FindIndex(x => x.Contains("/Export-Image")));
+        // ... und lässt er sich nicht aushängen, bricht der Build vor dem Löschen des Verzeichnisses ab
+        var bad = Make(name: "stuck");
+        var stuck = Path.Combine(bad.Work, "mount");
+        bad.F.DismOutput = a => a.Contains("/Get-MountedWimInfo") ? new[] { "Mount Dir : " + stuck }
+            : a.Contains("/Unmount-Image") && a.Contains(stuck) ? throw new InvalidOperationException("DISM 0xc1420117") : null;
+        Directory.CreateDirectory(stuck); File.WriteAllText(Path.Combine(stuck, "datei"), "x");
+        Go(bad, 1);
+        Assert.Contains("Noch eingehängt und nicht aushängbar", bad.LogText);
+        Assert.True(File.Exists(Path.Combine(stuck, "datei")));
+        var recover = Make(options: new BuildOptions("x", RecoverOnly: true), name: "stuck2");
+        recover.F.DismOutput = bad.F.DismOutput = a => a.Contains("/Get-MountedWimInfo") ? new[] { "Mount Dir : " + Path.Combine(recover.Work, "mount") }
+            : a.Contains("/Unmount-Image") ? throw new InvalidOperationException("DISM 0xc1420117") : null;
+        Go(recover, 1);
+        Assert.Contains("Nicht aufgeräumt", recover.LogText);
+    }
+
+    [Fact]
+    public void Iso_Name_folgt_der_Edition()
+    {
+        var h = Make(c => c["source"]!["edition"] = "Windows 11 Enterprise", name: "ent");
+        Go(h, 0);
+        Assert.Matches(@"WinImager_Win11Enterprise_\d{8}-\d{4}\.iso$", h.Orch.IsoPath);
     }
 
     [Fact]
@@ -431,7 +497,7 @@ public sealed class OrchestratorTests : IDisposable
         Assert.True((bool)rt["domainJoin"]!["enabled"]!);
         Assert.Contains("corp.example.com", rt.ToJsonString());
         Assert.DoesNotMatch("(?i)password\"|passwort|kennwort|credential", rt.ToJsonString());
-        Assert.Equal(new[] { "languages", "oobe", "account", "productKey", "disk", "safety", "drivers", "domainJoin" }, rt.Select(k => k.Key));
+        Assert.Equal(new[] { "languages", "edition", "oobe", "account", "productKey", "disk", "safety", "drivers", "domainJoin" }, rt.Select(k => k.Key));
     }
 
     [Fact]

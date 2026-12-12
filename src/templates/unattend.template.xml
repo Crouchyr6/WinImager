@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  WinImager Windows 11 Pro - Unattend-VORLAGE (kein autounattend.xml!)
+  WinImager Windows 11 - Unattend-VORLAGE (kein autounattend.xml!)
   Platzhalter {{...}} werden zur Laufzeit vom WinPE-Wrapper ersetzt (Zielplatte, Passwort, Treiberpfad,
   optional Computername und Domaenen-Join; die Join-Zugangsdaten stehen NUR in der Laufzeit-Datei im RAM der WinPE).
   Diese Datei wird absichtlich NICHT als autounattend.xml ins ISO-Root gelegt, weil Setup sonst
@@ -10,7 +10,7 @@
   <settings pass="windowsPE">
     <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <SetupUILanguage>
-        <UILanguage>{{UI_LANGUAGE}}</UILanguage>
+        <UILanguage>{{SETUP_UI_LANGUAGE}}</UILanguage>
       </SetupUILanguage>
       <InputLocale>{{INPUT_LOCALE}}</InputLocale>
       <SystemLocale>{{UI_LANGUAGE}}</SystemLocale>
@@ -99,6 +99,15 @@
           <PlainText>false</PlainText>
         </Password>
       </AutoLogon>
+      <!-- Rueckfallweg: Windows ueberspringt SetupComplete.cmd bei OEM-Produktschluesseln (ausser Enterprise).
+           Das Skript laeuft dann bei der ersten Anmeldung des temporaeren Kontos; eine Erledigt-Marke verhindert den doppelten Lauf. -->
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Description>WinImager Nachinstallation (falls SetupComplete.cmd nicht lief)</Description>
+          <CommandLine>cmd.exe /c powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%SystemRoot%\Setup\Scripts\Invoke-WinImagerPostSetup.ps1" -Trigger FirstLogon</CommandLine>
+        </SynchronousCommand>
+      </FirstLogonCommands>
     </component>
   </settings>
 </unattend>

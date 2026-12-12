@@ -1,7 +1,8 @@
 # Unattend-Rendering. EIGENSTAENDIG (keine Abhaengigkeit zu anderen lib-Dateien),
 # weil dieselbe Datei im WinPE-Wrapper (boot.wim) und im Build verwendet wird.
 
-# Oeffentlich dokumentierter generischer Installationsschluessel fuer Windows 11/10 Pro (kein Lizenzschluessel).
+# Generischer Installationsschluessel fuer Windows 11/10 Pro (kein Lizenzschluessel). Rueckfall fuer Medien ohne productKey.key
+# in der runtime.json (aeltere Builds); neue Builds legen den zur Edition passenden Schluessel dort ab (siehe WindowsEditions.cs).
 # [pruefen] Aktivierung auf OEM-Geraeten ueber Firmware-Key auf echter Hardware verifizieren.
 $script:GenericProKey = 'VK7JG-NPHTM-C97JM-9MPGT-3V66T'
 
@@ -62,11 +63,20 @@ function ConvertTo-XmlText {
 }
 
 function New-UnattendProductKeyBlock {
-    param([ValidateSet('none', 'generic-pro')][string]$Mode)
-    if ($Mode -eq 'generic-pro') {
-        return "<ProductKey><Key>$script:GenericProKey</Key><WillShowUI>OnError</WillShowUI></ProductKey>"
-    }
-    ''
+    # generic (frueher generic-pro): der beim Build zur Edition ermittelte Schluessel (-Key); ohne -Key der Pro-Schluessel (alte Medien).
+    param([ValidateSet('none', 'generic', 'generic-pro')][string]$Mode, [string]$Key = '')
+    if ($Mode -eq 'none') { return '' }
+    $k = if ($Key) { $Key.Trim().ToUpperInvariant() } else { $script:GenericProKey }
+    if ($k -notmatch '^[0-9A-Z]{5}(-[0-9A-Z]{5}){4}$') { throw 'Ungueltiger Produktschluessel in der Laufzeitkonfiguration.' }
+    "<ProductKey><Key>$k</Key><WillShowUI>OnError</WillShowUI></ProductKey>"
+}
+
+function Get-SetupUiLanguage {
+    # Sprache der Setup-Oberflaeche: muss in der boot.wim vorhanden sein. Der Build legt sie als languages.setupUi ab;
+    # alte Medien ohne den Wert nutzen wie bisher die Basissprache.
+    param($Runtime)
+    $s = [string]$Runtime.languages.setupUi
+    if ($s) { $s } else { [string]$Runtime.languages.base }
 }
 
 function New-UnattendDriverBlock {
@@ -192,6 +202,7 @@ function Get-UnattendValues {
         WINDOWS_MB        = $plan.WindowsMb
         RECOVERY_MB       = $plan.RecoveryMb
         UI_LANGUAGE       = $lc
+        SETUP_UI_LANGUAGE = (Get-SetupUiLanguage -Runtime $Runtime)
         INPUT_LOCALE      = [string]$Runtime.languages.inputLocale
         TIME_ZONE         = [string]$Runtime.languages.timeZone
         ACCOUNT_NAME      = [string]$Runtime.account.name
@@ -201,7 +212,7 @@ function Get-UnattendValues {
         HIDE_NETWORK      = (& $b $Runtime.oobe.hideNetwork)
         HIDE_ACCOUNT      = (& $b $Runtime.oobe.hideAccount)
         PROTECT_YOUR_PC   = $(if ($Runtime.oobe.hidePrivacy) { 3 } else { 1 })
-        PRODUCTKEY_BLOCK  = (New-UnattendProductKeyBlock -Mode ([string]$Runtime.productKey.mode))
+        PRODUCTKEY_BLOCK  = (New-UnattendProductKeyBlock -Mode ([string]$Runtime.productKey.mode) -Key ([string]$Runtime.productKey.key))
         DRIVER_BLOCK      = (New-UnattendDriverBlock -DriverPath $DriverPath)
         COMPUTERNAME_BLOCK = (New-UnattendComputerNameBlock -Name $ComputerName)
         JOIN_BLOCK        = $join

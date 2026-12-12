@@ -36,7 +36,7 @@
         },
         "edition": {
           "type": "string",
-          "description": "Exakter Image-Name, z. B. 'Windows 11 Pro'"
+          "description": "Exakter Image-Name, z. B. 'Windows 11 Pro' oder 'Windows 11 Enterprise'. Mit productKey.mode generic: Pro, Pro N, Pro for Workstations, Pro Education, Education, Enterprise (jeweils auch N)"
         },
         "minFreeGb": {
           "type": "integer",
@@ -394,9 +394,11 @@
       "properties": {
         "mode": {
           "enum": [
+            "generic",
             "none",
             "generic-pro"
-          ]
+          ],
+          "description": "generic = zur Edition passender Installationsschluessel per Unattend (Pro: generischer Schluessel, Volumenlizenz-Editionen: KMS-Clientschluessel); none = kein Schluessel (Firmware-Schluessel oder Eingabe); generic-pro = alter Name von generic"
         }
       }
     },

@@ -17,9 +17,10 @@ public sealed record JoinAccount(string Domain, string Username);
 /// Die Join-Zugangsdaten stehen nur in der kurzlebigen Laufzeit-Unattend im RAM der WinPE und werden nie protokolliert oder gespeichert.</summary>
 public static class UnattendBuilder
 {
-    /// <summary>Oeffentlich dokumentierter generischer Installationsschluessel fuer Windows 11/10 Pro (kein Lizenzschluessel).
+    /// <summary>Generischer Installationsschluessel fuer Windows 11/10 Pro (kein Lizenzschluessel). Rueckfall fuer Laufzeitkonfigurationen
+    /// ohne productKey.key (aeltere Medien); neue Builds legen den zur Edition passenden Schluessel ab (<see cref="WindowsEditions"/>).
     /// [pruefen] Aktivierung auf OEM-Geraeten ueber Firmware-Key auf echter Hardware verifizieren.</summary>
-    public const string GenericProKey = "VK7JG-NPHTM-C97JM-9MPGT-3V66T";
+    public const string GenericProKey = WindowsEditions.GenericProKey;
 
     /// <summary>Die Unattend "verschleiert" Passwoerter nur: Base64(UTF-16LE(Passwort + Suffix)). KEIN Schutz. kind = Password | AdministratorPassword.</summary>
     public static string ToUnattendPassword(string plain, string kind = "Password")
@@ -68,10 +69,22 @@ public static class UnattendBuilder
 
     public static string ToXmlText(string? text) => SecurityElement.Escape(text ?? "") ?? "";
 
-    public static string NewProductKeyBlock(string? mode) =>
-        string.Equals(mode, "generic-pro", StringComparison.OrdinalIgnoreCase)
-            ? $"<ProductKey><Key>{GenericProKey}</Key><WillShowUI>OnError</WillShowUI></ProductKey>"
-            : "";
+    /// <summary>generic (frueher generic-pro): der beim Build zur Edition ermittelte Schluessel; ohne Schluessel der Pro-Schluessel (alte Medien).
+    /// none oder leer: kein Schluessel.</summary>
+    public static string NewProductKeyBlock(string? mode, string? key = null)
+    {
+        if (!WindowsEditions.UsesGenericKey(mode)) return "";
+        var k = string.IsNullOrWhiteSpace(key) ? GenericProKey : key.Trim().ToUpperInvariant();
+        if (!WindowsEditions.IsProductKeyFormat(k)) throw new InvalidOperationException("Ungültiger Produktschlüssel in der Laufzeitkonfiguration.");
+        return $"<ProductKey><Key>{k}</Key><WillShowUI>OnError</WillShowUI></ProductKey>";
+    }
+
+    /// <summary>Sprache der Setup-Oberflaeche (muss in der boot.wim vorhanden sein): languages.setupUi, sonst die Basissprache (alte Medien).</summary>
+    public static string GetSetupUiLanguage(WinImagerConfig runtime)
+    {
+        var s = Jx.Str(runtime, "languages.setupUi");
+        return s.Length > 0 ? s : Jx.Str(runtime, "languages.base");
+    }
 
     /// <summary>Offline-Treiberinjektion (offlineServicing) von einem Pfad auf dem Installationsmedium.</summary>
     public static string NewDriverBlock(string? driverPath)
@@ -185,6 +198,7 @@ public static class UnattendBuilder
             ["WINDOWS_MB"] = plan.WindowsMb.ToString(CultureInfo.InvariantCulture),
             ["RECOVERY_MB"] = plan.RecoveryMb.ToString(CultureInfo.InvariantCulture),
             ["UI_LANGUAGE"] = lc,
+            ["SETUP_UI_LANGUAGE"] = GetSetupUiLanguage(runtime),
             ["INPUT_LOCALE"] = Jx.Str(runtime, "languages.inputLocale"),
             ["TIME_ZONE"] = Jx.Str(runtime, "languages.timeZone"),
             ["ACCOUNT_NAME"] = Jx.Str(runtime, "account.name"),
@@ -194,7 +208,7 @@ public static class UnattendBuilder
             ["HIDE_NETWORK"] = B(runtime.Bool("oobe.hideNetwork")),
             ["HIDE_ACCOUNT"] = B(runtime.Bool("oobe.hideAccount")),
             ["PROTECT_YOUR_PC"] = runtime.Bool("oobe.hidePrivacy") ? "3" : "1",
-            ["PRODUCTKEY_BLOCK"] = NewProductKeyBlock(Jx.Str(runtime, "productKey.mode")),
+            ["PRODUCTKEY_BLOCK"] = NewProductKeyBlock(Jx.Str(runtime, "productKey.mode"), Jx.Str(runtime, "productKey.key")),
             ["DRIVER_BLOCK"] = NewDriverBlock(driverPath),
             ["COMPUTERNAME_BLOCK"] = NewComputerNameBlock(computerName),
             ["JOIN_BLOCK"] = join,
@@ -228,7 +242,7 @@ public static class UnattendBuilder
     public const string EmbeddedTemplate = """
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  WinImager Windows 11 Pro - Unattend-VORLAGE (kein autounattend.xml!)
+  WinImager Windows 11 - Unattend-VORLAGE (kein autounattend.xml!)
   Platzhalter {{...}} werden zur Laufzeit vom WinPE-Wrapper ersetzt (Zielplatte, Passwort, Treiberpfad,
   optional Computername und Domaenen-Join; die Join-Zugangsdaten stehen NUR in der Laufzeit-Datei im RAM der WinPE).
   Diese Datei wird absichtlich NICHT als autounattend.xml ins ISO-Root gelegt, weil Setup sonst
@@ -238,7 +252,7 @@ public static class UnattendBuilder
   <settings pass="windowsPE">
     <component name="Microsoft-Windows-International-Core-WinPE" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance">
       <SetupUILanguage>
-        <UILanguage>{{UI_LANGUAGE}}</UILanguage>
+        <UILanguage>{{SETUP_UI_LANGUAGE}}</UILanguage>
       </SetupUILanguage>
       <InputLocale>{{INPUT_LOCALE}}</InputLocale>
       <SystemLocale>{{UI_LANGUAGE}}</SystemLocale>
@@ -327,6 +341,15 @@ public static class UnattendBuilder
           <PlainText>false</PlainText>
         </Password>
       </AutoLogon>
+      <!-- Rueckfallweg: Windows ueberspringt SetupComplete.cmd bei OEM-Produktschluesseln (ausser Enterprise).
+           Das Skript laeuft dann bei der ersten Anmeldung des temporaeren Kontos; eine Erledigt-Marke verhindert den doppelten Lauf. -->
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Description>WinImager Nachinstallation (falls SetupComplete.cmd nicht lief)</Description>
+          <CommandLine>cmd.exe /c powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "%SystemRoot%\Setup\Scripts\Invoke-WinImagerPostSetup.ps1" -Trigger FirstLogon</CommandLine>
+        </SynchronousCommand>
+      </FirstLogonCommands>
     </component>
   </settings>
 </unattend>

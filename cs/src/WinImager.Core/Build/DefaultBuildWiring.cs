@@ -11,7 +11,11 @@ public static class DefaultBuildWiring
         var runner = new ProcessRunner(log);
         var dism = new DismTool(log, runner) { Cancellation = ct };
         var http = new HttpClient();
-        var images = new ImageTools(log, runner, dism);
+        var images = new ImageTools(log, runner, dism)
+        {
+            // eingehängte ISOs festhalten: nach einem harten Abbruch hängt der nächste Lauf (oder --recover) sie aus
+            MountStateFile = Path.Combine(ConfigStore.ResolvePath(config.Str("paths.workDir"), root), "mounted-isos.json"),
+        };
         var lang = new LanguageTools(log, dism, images, runner);
         var host = new HostEnvironment();
         var hyperV = new PowerShellHyperV(runner, host);
@@ -61,7 +65,7 @@ internal sealed class IsoBuilderAdapter : IIsoBuilder
 {
     readonly IsoBuilder _b; readonly BuildLog _log;
     public IsoBuilderAdapter(IsoBuilder b, BuildLog log) { _b = b; _log = log; }
-    public void WriteMediaFiles(string mediaDir, WinImagerConfig config) => _b.WriteMediaFiles(mediaDir, config);
+    public void WriteMediaFiles(string mediaDir, WinImagerConfig config, WimImageInfo? image) => _b.WriteMediaFiles(mediaDir, config, image);
     public bool ShouldSplitWim(long wimSizeBytes, string mode) => IsoBuilder.GetWimSplitDecision(wimSizeBytes, mode);
     public int SplitInstallWim(string mediaDir, int sizeMb) => _b.SplitInstallWim(mediaDir, sizeMb);
     public IReadOnlyList<string> FindOversizedFiles(string mediaDir) => IsoBuilder.FindOversizedFiles(mediaDir).Select(f => f.FullName).ToList();

@@ -18,8 +18,11 @@ public sealed class BootWim
 
     public BootWim(BuildLog log, DismTool dism, IServicing servicing) { _log = log; _dism = dism; _servicing = servicing; }
 
-    /// <summary>Laufzeitkonfiguration fuer den Wrapper (kommt in die boot.wim). Enthaelt KEINE Geheimnisse.</summary>
-    public static JsonObject NewRuntimeConfig(WinImagerConfig config)
+    /// <summary>Laufzeitkonfiguration fuer den Wrapper (kommt in die boot.wim). Enthaelt KEINE Geheimnisse.
+    /// image: exportierte Edition (EditionID fuer den passenden Installationsschluessel; null = ueber den konfigurierten Namen, sonst Pro).
+    /// setupUiLanguage: Sprache der Setup-Oberflaeche, die in der boot.wim vorhanden ist (null = Basissprache).
+    /// Der Installationsschluessel ist ein oeffentlich dokumentierter generischer bzw. KMS-Clientschluessel, kein Geheimnis.</summary>
+    public static JsonObject NewRuntimeConfig(WinImagerConfig config, WimImageInfo? image = null, string? setupUiLanguage = null)
     {
         JsonNode? Clone(string path) => Jx.Node(config.Root, path)?.DeepClone();
         var models = new JsonArray();
@@ -31,12 +34,20 @@ public sealed class BootWim
                 ["match"] = new JsonArray(Jx.Each(Jx.Get(m, "match")).Select(x => (JsonNode?)JsonValue.Create(Jx.Str(x))).ToArray()),
             });
         }
+        var mode = WindowsEditions.NormalizeKeyMode(config.Str("productKey.mode", WindowsEditions.ModeGeneric));
+        var editionId = WindowsEditions.ResolveEditionId(image, config.Str("source.edition"));
+        var editionName = image?.Name is { Length: > 0 } n ? n : config.Str("source.edition");
         return new JsonObject
         {
-            ["languages"] = new JsonObject { ["base"] = Clone("languages.base"), ["inputLocale"] = Clone("languages.inputLocale"), ["timeZone"] = Clone("languages.timeZone") },
+            ["languages"] = new JsonObject
+            {
+                ["base"] = Clone("languages.base"), ["inputLocale"] = Clone("languages.inputLocale"), ["timeZone"] = Clone("languages.timeZone"),
+                ["setupUi"] = string.IsNullOrWhiteSpace(setupUiLanguage) ? Clone("languages.base") : setupUiLanguage,
+            },
+            ["edition"] = new JsonObject { ["id"] = editionId, ["name"] = editionName },
             ["oobe"] = Clone("oobe"),
             ["account"] = new JsonObject { ["name"] = Clone("account.name"), ["passwordSource"] = Clone("account.passwordSource"), ["autoLogonCount"] = Clone("account.autoLogonCount") },
-            ["productKey"] = Clone("productKey"),
+            ["productKey"] = new JsonObject { ["mode"] = mode, ["key"] = WindowsEditions.ResolveKey(editionId, mode) },
             ["disk"] = Clone("disk"),
             ["safety"] = Clone("safety"),
             ["drivers"] = new JsonObject { ["onNoMatch"] = Clone("drivers.onNoMatch"), ["models"] = models },
@@ -45,18 +56,44 @@ public sealed class BootWim
     }
 
     /// <summary>Liefert (Datei, Label) in Installationsreihenfolge inkl. Sprachvariante.</summary>
-    public static WinPEOcPlan GetOcPlan(string ocRoot, string language)
+    public static WinPEOcPlan GetOcPlan(string ocRoot, string language) => GetOcPlan(ocRoot, new[] { language });
+
+    /// <summary>Wie oben, mit der Sprachvariante jeder Komponente fuer jede Sprache der boot.wim (Microsoft: zu jeder Komponente
+    /// die Sprachpakete aller Sprachen des Images; eine Sprachvariante ohne die Sprache im Image ist nicht installierbar).</summary>
+    public static WinPEOcPlan GetOcPlan(string ocRoot, IReadOnlyList<string> languages)
     {
-        var l = language.ToLowerInvariant();
+        var langs = languages.Where(x => !string.IsNullOrWhiteSpace(x)).Select(x => x.Trim().ToLowerInvariant()).Distinct().ToList();
         var plan = new List<WinPEOcItem>(); var missing = new List<string>();
         foreach (var oc in OcOrder)
         {
             var baseCab = Path.Combine(ocRoot, oc + ".cab");
-            var loc = Path.Combine(ocRoot, l, $"{oc}_{l}.cab");
             if (File.Exists(baseCab)) plan.Add(new WinPEOcItem(baseCab, oc)); else missing.Add(baseCab);
-            if (File.Exists(loc)) plan.Add(new WinPEOcItem(loc, $"{oc} ({l})")); else missing.Add(loc);
+            foreach (var l in langs)
+            {
+                var loc = Path.Combine(ocRoot, l, $"{oc}_{l}.cab");
+                if (File.Exists(loc)) plan.Add(new WinPEOcItem(loc, $"{oc} ({l})")); else missing.Add(loc);
+            }
         }
         return new WinPEOcPlan(plan, missing);
+    }
+
+    /// <summary>Sprache der Setup-Oberflaeche: die Basissprache, wenn die boot.wim sie enthaelt, sonst die erste (Standard-)Sprache der boot.wim.
+    /// Unbekannte Sprachen der boot.wim (leere Liste): Basissprache wie bisher. Liefert zusaetzlich, ob ausgewichen wurde.</summary>
+    public static (string Language, bool Fallback) ChooseSetupUiLanguage(string baseLanguage, IReadOnlyList<string> bootLanguages)
+    {
+        if (bootLanguages.Count == 0 || bootLanguages.Any(l => string.Equals(l, baseLanguage, StringComparison.OrdinalIgnoreCase))) return (baseLanguage, false);
+        return (bootLanguages[0], true);
+    }
+
+    /// <summary>Sprachen der boot.wim (Index 2, Windows Setup) laut DISM; leer, wenn nicht ermittelbar.</summary>
+    IReadOnlyList<string> GetBootLanguages(string bootWim)
+    {
+        try
+        {
+            var r = _dism.Invoke(new[] { "/Get-WimInfo", ProcessRunner.Option("/WimFile", bootWim), "/Index:2" }, "Get-WimInfo boot.wim", noLogOutput: true);
+            return DismTool.ParseWimInfo(r.Output).FirstOrDefault()?.Languages ?? Array.Empty<string>();
+        }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"Sprachen der boot.wim nicht ermittelbar: {ex.Message}"); return Array.Empty<string>(); }
     }
 
     /// <summary>Datei im Medium, die oscdimg bei der Option iso.secureBoot2023 als UEFI-Startabbild nutzt.</summary>
@@ -95,15 +132,23 @@ public sealed class BootWim
     }
 
     /// <param name="winpePackPath">automatisch beschafftes Dell-WinPE-Paket (hat Vorrang vor drivers.winpeStoragePack)</param>
-    public void Update(string bootWim, string mountDir, WinImagerConfig config, AdkTools tools, string root, IReadOnlyList<UpdateItem>? lcuItems = null, string winpePackPath = "")
+    /// <param name="image">exportierte Edition (fuer Installationsschluessel und Anzeige im Wrapper)</param>
+    public void Update(string bootWim, string mountDir, WinImagerConfig config, AdkTools tools, string root, IReadOnlyList<UpdateItem>? lcuItems = null, string winpePackPath = "",
+        WimImageInfo? image = null)
     {
         lcuItems ??= Array.Empty<UpdateItem>();
+        var baseLang = config.Str("languages.base");
+        var bootLangs = GetBootLanguages(bootWim);
+        var (setupUi, fallback) = ChooseSetupUiLanguage(baseLang, bootLangs);
+        if (bootLangs.Count > 0) _log.Info($"Sprachen der boot.wim: {string.Join(", ", bootLangs)}; Setup-Oberfläche: {setupUi}.");
+        if (fallback) _log.Warn($"Die boot.wim enthält die Basissprache {baseLang} nicht - die Setup-Oberfläche erscheint in {setupUi}. Windows selbst wird in {baseLang} installiert.");
+        var runtime = NewRuntimeConfig(config, image, setupUi);   // vor dem Mount: ein unpassender Schluesselmodus bricht ohne Mount ab
         _dism.MountWim(bootWim, 2, mountDir);
         var commit = false;
         try
         {
             // a) WinPE-Komponenten (zuerst, damit das Update sie mit patcht) fuer PowerShell/Storage-Cmdlets
-            var oc = GetOcPlan(tools.WinPEOCs, config.Str("languages.base"));
+            var oc = GetOcPlan(tools.WinPEOCs, bootLangs.Count > 0 ? bootLangs : new[] { baseLang });
             if (oc.Missing.Count > 0) throw new InvalidOperationException("WinPE-Komponenten fehlen im ADK-Add-on: " + string.Join("; ", oc.Missing));
             foreach (var p in oc.Plan) _dism.AddPackage(mountDir, p.Path, p.Label);
 
@@ -129,7 +174,7 @@ public sealed class BootWim
             foreach (var f in new[] { "Start-WinImagerSetup.ps1", "Start-WinImager.cmd" }) File.Copy(Path.Combine(root, "src", "winpe", f), Path.Combine(wi, f), true);
             foreach (var f in new[] { "Unattend.ps1", "WinPE.ps1" }) File.Copy(Path.Combine(root, "src", "lib", f), Path.Combine(wi, "lib", f), true);
             File.Copy(Path.Combine(root, "src", "templates", "unattend.template.xml"), Path.Combine(wi, "unattend.template.xml"), true);
-            BuildUtil.WriteJson(Path.Combine(wi, "runtime.json"), NewRuntimeConfig(config));
+            BuildUtil.WriteJson(Path.Combine(wi, "runtime.json"), runtime);
 
             // e) winpeshl.ini: Original sichern (Diagnose), dann Wrapper statt setup.exe starten
             var ini = Path.Combine(mountDir, "Windows", "System32", "winpeshl.ini");

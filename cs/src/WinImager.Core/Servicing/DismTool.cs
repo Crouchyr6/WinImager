@@ -283,6 +283,49 @@ public sealed class DismTool
         catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"Cleanup-Wim: {ex.Message}"); }
     }
 
+    static readonly Regex RxMountDir = new(@"^\s*Mount Dir\s*:\s*(.+?)\s*$", RegexOptions.IgnoreCase);
+
+    /// <summary>Mount-Verzeichnisse aus "dism /English /Get-MountedWimInfo".</summary>
+    public static List<string> ParseMountedDirs(IEnumerable<string> lines)
+    {
+        var dirs = new List<string>();
+        foreach (var l in lines)
+        {
+            var m = RxMountDir.Match(l);
+            if (m.Success && !ServicingUtil.ContainsCi(dirs, m.Groups[1].Value)) dirs.Add(m.Groups[1].Value);
+        }
+        return dirs;
+    }
+
+    /// <summary>Liegt path innerhalb von root (oder ist root)? Ohne Dateisystemzugriff; / und \ gleichwertig, Groß-/Kleinschreibung egal.</summary>
+    public static bool IsUnder(string path, string root)
+    {
+        static string N(string s) => s.Replace('/', '\\').TrimEnd('\\');
+        var p = N(path); var r = N(root);
+        if (r.Length == 0) return false;
+        return p.Equals(r, StringComparison.OrdinalIgnoreCase) || p.StartsWith(r + "\\", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>Räumt Image-Mounts früherer, hart abgebrochener Läufe unterhalb von workDir auf (Änderungen werden verworfen), dann /Cleanup-Wim.
+    /// /Cleanup-Wim allein entfernt nur beschädigte Mounts, keine noch eingehängten. Liefert die Mounts, die sich NICHT aushängen ließen.</summary>
+    public IReadOnlyList<string> RecoverMounts(string workDir)
+    {
+        var failed = new List<string>();
+        List<string> stale;
+        try { stale = ParseMountedDirs(Invoke(new[] { "/Get-MountedWimInfo" }, "Get-MountedWimInfo", noLogOutput: true).Output).Where(d => IsUnder(d, workDir)).ToList(); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"Eingehängte Images nicht ermittelbar: {ex.Message}"); stale = new List<string>(); }
+        foreach (var d in stale)
+        {
+            if (TrackedMounts.Any(t => IsUnder(d, t) && IsUnder(t, d))) continue;   // gehört zu diesem Lauf
+            _log.Warn($"Image eines abgebrochenen Laufs noch eingehängt: {d} - wird ausgehängt (Änderungen verworfen).");
+            try { Invoke(new[] { "/Unmount-Image", ProcessRunner.Option("/MountDir", d), "/Discard" }, "Unmount-Image (Aufräumen)"); }
+            catch (Exception ex) when (ex is not OperationCanceledException) { _log.Error($"Aushängen von '{d}' fehlgeschlagen: {ex.Message}"); failed.Add(d); }
+        }
+        try { Invoke(new[] { "/Cleanup-Wim" }, "Cleanup-Wim", new[] { 0, 1 }); }
+        catch (Exception ex) when (ex is not OperationCanceledException) { _log.Warn($"Cleanup-Wim: {ex.Message}"); }
+        return failed;
+    }
+
     /// <summary>Fügt ein Paket (cab/msu) ein. 0x800f081e = bereits installiert bzw. nicht anwendbar.</summary>
     public ProcResult AddPackage(string mountDir, string packagePath, string label = "", bool tolerateNotApplicable = false)
     {
