@@ -99,7 +99,7 @@ public sealed class PathFieldViewModel : TextFieldViewModel
         });
     }
     public ICommand Browse { get; }
-    public string BrowseGlyph => Definition.Pick == PickKind.Folder ? "\uE8B7" : "\uE8E5";
+    public string BrowseIcon => Definition.Pick == PickKind.Folder ? "Archive" : "File";
     public string BrowseName => (Definition.Pick == PickKind.Folder ? "Ordner wählen: " : "Datei wählen: ") + Label;
 }
 

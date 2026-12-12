@@ -129,7 +129,7 @@ public sealed class MainViewModel : ObservableObject
     public string WindowTitle => "WinImager ISO Builder " + BuildVersion + " - " + PresetLabel;
     public string Status { get => _status; set => Set(ref _status, value); }
     public bool NavCompact { get => _navCompact; set { if (Set(ref _navCompact, value)) { OnPropertyChanged(nameof(NavWidth)); } } }
-    public double NavWidth => _navCompact ? 60 : 272;
+    public double NavWidth => _navCompact ? 60 : 256;
     public object? Current { get => _current; private set => Set(ref _current, value); }
 
     public NavItemViewModel? SelectedNav
@@ -163,7 +163,22 @@ public sealed class MainViewModel : ObservableObject
     {
         var basic = page.Fields.Where(f => !GuiModel.IsAdvanced(f.Path)).ToList();
         var adv = page.Fields.Where(f => GuiModel.IsAdvanced(f.Path)).ToList();
-        if (basic.Count > 0) page.Sections.Add(new FieldsSection(basic));
+        var cards = page.Definition.Cards;
+        if (cards != null)
+        {
+            // Felder nach Karten gruppieren; was keiner Karte zugeordnet ist, kommt in eine Karte ohne Kopfzeile am Ende
+            var used = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+            foreach (var c in cards)
+            {
+                var inCard = c.Paths.Select(p => basic.FirstOrDefault(f => string.Equals(f.Path, p, StringComparison.OrdinalIgnoreCase)))
+                                    .Where(f => f != null).Select(f => f!).ToList();
+                foreach (var f in inCard) used.Add(f.Path);
+                if (inCard.Count > 0) page.Sections.Add(new FieldsSection(inCard, c.Title, c.Icon, c.Description));
+            }
+            var rest = basic.Where(f => !used.Contains(f.Path)).ToList();
+            if (rest.Count > 0) page.Sections.Add(new FieldsSection(rest));
+        }
+        else if (basic.Count > 0) page.Sections.Add(new FieldsSection(basic));
         if (adv.Count > 0) page.Sections.Add(new AdvancedSection(adv));
     }
 
@@ -183,20 +198,20 @@ public sealed class MainViewModel : ObservableObject
             switch (def.Id)
             {
                 case "source":
-                    pre.Add(new ActionViewModel("Nach Programm-Updates suchen", "\uE895", new AsyncCommand(() => CheckForUpdatesAsync(true)), false, "Prüft auf GitHub, ob eine neuere Version von WinImager vorliegt"));
-                    pre.Add(new ActionViewModel("ADK / WinPE-Add-on installieren...", "\uE896", new AsyncCommand(() => InstallAdkAsync(false)), false, "Prüft, ob das Windows ADK und das WinPE-Add-on vorhanden sind, und installiert Fehlendes über winget"));
-                    pre.Add(new ActionViewModel("ISOs jetzt automatisch erkennen", "\uE721", new AsyncCommand(() => DetectIsosAsync(false)), true, "Sucht die Windows- und die Sprach-/FoD-ISO in den Suchordnern und trägt die Pfade ein"));
+                    pre.Add(new ActionViewModel("Nach Programm-Updates suchen", "Update", new AsyncCommand(() => CheckForUpdatesAsync(true)), false, "Prüft auf GitHub, ob eine neuere Version von WinImager vorliegt"));
+                    pre.Add(new ActionViewModel("ADK / WinPE-Add-on installieren...", "Download", new AsyncCommand(() => InstallAdkAsync(false)), false, "Prüft, ob das Windows ADK und das WinPE-Add-on vorhanden sind, und installiert Fehlendes über winget"));
+                    pre.Add(new ActionViewModel("ISOs jetzt automatisch erkennen", "MagnifyingGlass", new AsyncCommand(() => DetectIsosAsync(false)), true, "Sucht die Windows- und die Sprach-/FoD-ISO in den Suchordnern und trägt die Pfade ein"));
                     break;
                 case "languages":
-                    pre.Add(new ActionViewModel("Sprachen auswählen...", "\uE774", new RelayCommand(ShowLanguageDialog), true, "Basissprache, Zusatzsprachen, Tastatur, Zeitzone und Features per Liste wählen"));
+                    pre.Add(new ActionViewModel("Sprachen auswählen...", "Globe", new RelayCommand(ShowLanguageDialog), true, "Basissprache, Zusatzsprachen, Tastatur, Zeitzone und Features per Liste wählen"));
                     break;
                 case "iso":
                 case "apply":
-                    pre.Add(new ActionViewModel("ISO auf USB-Stick schreiben...", "\uE88E", new AsyncCommand(WriteUsbAsync), def.Id == "apply",
+                    pre.Add(new ActionViewModel("ISO auf USB-Stick schreiben...", "Upload", new AsyncCommand(WriteUsbAsync), def.Id == "apply",
                         "Macht einen USB-Stick mit der fertigen ISO startfähig (UEFI und BIOS). Alle Daten auf dem Stick werden gelöscht."));
                     break;
                 case "shell":
-                    pre.Add(new ActionViewModel("Standard-Apps von diesem PC exportieren...", "\uE78C", new AsyncCommand(ExportDefaultAppsAsync), false, "Exportiert die Standard-App-Zuordnungen dieses PCs (DISM) und trägt die Datei ein"));
+                    pre.Add(new ActionViewModel("Standard-Apps von diesem PC exportieren...", "Upload", new AsyncCommand(ExportDefaultAppsAsync), false, "Exportiert die Standard-App-Zuordnungen dieses PCs (DISM) und trägt die Datei ein"));
                     break;
             }
             if (pre.Count > 0) page.Sections.Add(new ActionsSection(pre));
@@ -224,7 +239,7 @@ public sealed class MainViewModel : ObservableObject
                         page.Sections.Add(new GridSection(gv));
                     }
                     if (def.Inventory)
-                        page.Sections.Add(new ActionsSection(new[] { new ActionViewModel("Inventar aus ISO lesen...", "\uE8A1", new AsyncCommand(ReadInventoryAsync), false, "Liest Apps, Features und Funktionen aus der ISO und bietet sie zur Auswahl an") }));
+                        page.Sections.Add(new ActionsSection(new[] { new ActionViewModel("Inventar aus ISO lesen...", "ListBullet", new AsyncCommand(ReadInventoryAsync), false, "Liest Apps, Features und Funktionen aus der ISO und bietet sie zur Auswahl an") }));
                     break;
             }
             Pages.Add(page);
@@ -234,7 +249,7 @@ public sealed class MainViewModel : ObservableObject
 
     void AddSoftwareActions(GridViewModel gv)
     {
-        gv.ExtraActions.Add(new ActionViewModel("Programm hinzufügen...", "\uE710", new RelayCommand(() =>
+        gv.ExtraActions.Add(new ActionViewModel("Programm hinzufügen...", "Plus", new RelayCommand(() =>
         {
             var f = _dlg.OpenFile("Installer (*.exe;*.msi;*.ps1;*.cmd;*.bat)|*.exe;*.msi;*.ps1;*.cmd;*.bat", "Installer wählen");
             if (f == null) return;
@@ -244,7 +259,7 @@ public sealed class MainViewModel : ObservableObject
             r["installer"] = f; r["type"] = type; r["args"] = type == "exe" ? "/S" : "";
             gv.Rows.Add(r); gv.SelectedRow = r;
         })));
-        gv.ExtraActions.Add(new ActionViewModel("Zusatzdatei zur Auswahl hinzufügen...", "\uE723", new RelayCommand(() =>
+        gv.ExtraActions.Add(new ActionViewModel("Zusatzdatei zur Auswahl hinzufügen...", "FilePlus", new RelayCommand(() =>
         {
             if (gv.SelectedRow == null) { _dlg.Show("Bitte zuerst eine Zeile in der Tabelle auswählen.", "Programme", MessageKind.Warning); return; }
             var files = _dlg.OpenFiles("Alle Dateien (*.*)|*.*", "Zusatzdateien wählen");

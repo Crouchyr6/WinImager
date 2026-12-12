@@ -15,8 +15,10 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <TextBox Text="{Binding SourcePath, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Quelle des Treiberpakets"/>
-            <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE8B7;" Command="{Binding BrowseCommand}" Margin="6,0,0,0" Width="38" Height="34"
-                    ToolTip="Durchsuchen" AutomationProperties.Name="Durchsuchen"/>
+            <Button Grid.Column="1" Command="{Binding BrowseCommand}" Margin="8,0,0,0" Width="42" Height="38" Padding="0"
+                    ToolTip="Durchsuchen" AutomationProperties.Name="Durchsuchen">
+                <v:Icon Kind="Archive"/>
+            </Button>
         </Grid>
 
         <TextBlock Text="Hersteller" Style="{StaticResource LabelText}" Margin="0,16,0,6"/>

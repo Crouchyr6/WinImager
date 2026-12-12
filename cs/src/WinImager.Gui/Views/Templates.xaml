@@ -6,6 +6,7 @@
     <v:BoolToVisibilityConverter x:Key="BoolToVis"/>
     <v:BoolToVisibilityConverter x:Key="InvBoolToVis" Invert="True"/>
     <v:NonZeroToVisibilityConverter x:Key="NonZeroToVis"/>
+    <v:ZeroToVisibilityConverter x:Key="ZeroToVis"/>
     <v:NullToVisibilityConverter x:Key="NotNullToVis"/>
     <v:NullToVisibilityConverter x:Key="NullToVis" Invert="True"/>
 
@@ -16,12 +17,12 @@
         <StackPanel>
             <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
                 <TextBlock Text="{Binding Label}" Style="{StaticResource LabelText}" VerticalAlignment="Center" MaxWidth="560"/>
-                <Button Style="{StaticResource IconButton}" Content="&#xE946;" Width="28" Height="28" Margin="6,0,0,0"
+                <Button Style="{StaticResource IconButton}" Width="28" Height="28" Margin="6,0,0,0"
                         Command="{Binding ToggleInfoCommand}" Visibility="{Binding HasInfo, Converter={StaticResource BoolToVis}}"
-                        ToolTip="Erklärung und Beispiele ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"/>
+                        ToolTip="Erklärung und Beispiele ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"><v:Icon Kind="InfoCircled" Size="14"/></Button>
             </StackPanel>
             <Border Visibility="{Binding IsInfoOpen, Converter={StaticResource BoolToVis}}" Background="{DynamicResource BrushInfoBg}"
-                    CornerRadius="6" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
+                    CornerRadius="10" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
                 <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
             </Border>
         </StackPanel>
@@ -39,13 +40,13 @@
                               AutomationProperties.Name="{Binding Label}">
                         <TextBlock Text="{Binding Label}" TextWrapping="Wrap"/>
                     </CheckBox>
-                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE946;" Width="28" Height="28" Margin="8,0,0,0"
+                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Width="28" Height="28" Margin="8,0,0,0"
                             Command="{Binding ToggleInfoCommand}" Visibility="{Binding HasInfo, Converter={StaticResource BoolToVis}}"
-                            ToolTip="Erklärung ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"/>
+                            ToolTip="Erklärung ein-/ausblenden" AutomationProperties.Name="Info zu diesem Feld"><v:Icon Kind="InfoCircled" Size="14"/></Button>
                 </Grid>
             </Border>
             <Border Visibility="{Binding IsInfoOpen, Converter={StaticResource BoolToVis}}" Background="{DynamicResource BrushInfoBg}"
-                    CornerRadius="6" Padding="14,10" Margin="0,6,0,0">
+                    CornerRadius="10" Padding="14,10" Margin="0,6,0,0">
                 <TextBlock Text="{Binding Info}" TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
             </Border>
         </StackPanel>
@@ -90,8 +91,10 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
                 <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="{Binding Label}"/>
-                <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="{Binding BrowseGlyph}" Command="{Binding Browse}"
-                        Margin="6,0,0,0" Width="38" Height="34" ToolTip="{Binding BrowseName}" AutomationProperties.Name="{Binding BrowseName}"/>
+                <Button Grid.Column="1" Command="{Binding Browse}" Margin="8,0,0,0" Width="42" Height="38" Padding="0"
+                        ToolTip="{Binding BrowseName}" AutomationProperties.Name="{Binding BrowseName}">
+                    <v:Icon Kind="{Binding BrowseIcon}"/>
+                </Button>
             </Grid>
         </StackPanel>
     </DataTemplate>
@@ -102,7 +105,7 @@
         <Button x:Name="Btn" Command="{Binding Command}" ToolTip="{Binding ToolTip}" Margin="0,0,10,10"
                 AutomationProperties.Name="{Binding Text}">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource IconText}" Text="{Binding Glyph}" Margin="0,0,8,0"/>
+                <v:Icon Kind="{Binding Icon}" Margin="0,0,8,0"/>
                 <TextBlock Text="{Binding Text}" VerticalAlignment="Center"/>
             </StackPanel>
         </Button>
@@ -120,8 +123,18 @@
     <!-- ================= Abschnitte ================= -->
 
     <DataTemplate DataType="{x:Type vm:FieldsSection}">
-        <Border Style="{StaticResource Card}" Padding="22,20,22,6">
-            <ItemsControl ItemsSource="{Binding Fields}" IsTabStop="False"/>
+        <Border Style="{StaticResource Card}" Padding="0">
+            <StackPanel>
+                <StackPanel Margin="22,18,22,0" Visibility="{Binding Title, Converter={StaticResource NotNullToVis}}">
+                    <StackPanel Orientation="Horizontal">
+                        <v:Icon Kind="{Binding Icon}" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                        <TextBlock Text="{Binding Title}" Style="{StaticResource SectionText}"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,4,0,0"
+                               Visibility="{Binding Description, Converter={StaticResource NotNullToVis}}"/>
+                </StackPanel>
+                <ItemsControl ItemsSource="{Binding Fields}" IsTabStop="False" Margin="22,20,22,6"/>
+            </StackPanel>
         </Border>
     </DataTemplate>
 
@@ -130,7 +143,7 @@
             <Button Style="{StaticResource SubtleButton}" Command="{Binding ToggleCommand}" HorizontalAlignment="Left" Padding="10,6"
                     AutomationProperties.Name="Erweiterte Einstellungen ein- oder ausklappen">
                 <StackPanel Orientation="Horizontal">
-                    <TextBlock Style="{StaticResource IconText}" Text="{Binding Chevron}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                    <v:Icon Kind="{Binding ChevronIcon}" Size="14" Margin="0,0,8,0" VerticalAlignment="Center"/>
                     <TextBlock Text="{Binding Title}" VerticalAlignment="Center"/>
                 </StackPanel>
             </Button>
@@ -148,7 +161,7 @@
         <Border Background="{DynamicResource BrushInfoBg}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="1" CornerRadius="6"
                 Padding="14,10" Margin="0,0,0,16">
             <StackPanel Orientation="Horizontal">
-                <TextBlock Style="{StaticResource IconText}" Text="&#xE946;" Foreground="{DynamicResource BrushAccent}" Margin="0,0,10,0" VerticalAlignment="Top"/>
+                <v:Icon Kind="InfoCircled" Foreground="{DynamicResource BrushAccentFg}" Margin="0,0,10,0" VerticalAlignment="Top"/>
                 <TextBlock Text="{Binding Text}" TextWrapping="Wrap" MaxWidth="820"/>
             </StackPanel>
         </Border>
@@ -162,17 +175,17 @@
                 <v:GridEditor DataContext="{Binding Grid}" Height="300"/>
                 <WrapPanel Margin="0,12,0,0">
                     <Button Command="{Binding Grid.AddRowCommand}" Margin="0,0,10,0" AutomationProperties.Name="Zeile hinzufügen" ToolTip="Neue Zeile am Ende einfügen">
-                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE710;" Margin="0,0,8,0"/><TextBlock Text="Zeile hinzufügen"/></StackPanel>
+                        <StackPanel Orientation="Horizontal"><v:Icon Kind="Plus" Margin="0,0,8,0"/><TextBlock Text="Zeile hinzufügen"/></StackPanel>
                     </Button>
                     <Button Command="{Binding Grid.RemoveCommand}" Margin="0,0,10,0" AutomationProperties.Name="Ausgewählte Zeile entfernen" ToolTip="Ausgewählte Zeile entfernen (Entf)">
-                        <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,8,0"/><TextBlock Text="Ausgewählte Zeile entfernen"/></StackPanel>
+                        <StackPanel Orientation="Horizontal"><v:Icon Kind="Trash" Margin="0,0,8,0"/><TextBlock Text="Ausgewählte Zeile entfernen"/></StackPanel>
                     </Button>
                     <StackPanel Orientation="Horizontal" Visibility="{Binding Grid.CanReorder, Converter={StaticResource BoolToVis}}">
                         <Button Command="{Binding Grid.MoveUpCommand}" Margin="0,0,6,0" Width="38" ToolTip="Nach oben" AutomationProperties.Name="Zeile nach oben">
-                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70E;"/>
+                            <v:Icon Kind="ChevronUp"/>
                         </Button>
                         <Button Command="{Binding Grid.MoveDownCommand}" Margin="0,0,10,0" Width="38" ToolTip="Nach unten" AutomationProperties.Name="Zeile nach unten">
-                            <TextBlock Style="{StaticResource IconText}" Text="&#xE70D;"/>
+                            <v:Icon Kind="ChevronDown"/>
                         </Button>
                     </StackPanel>
                 </WrapPanel>
@@ -198,7 +211,7 @@
                 <TextBlock Text="Haken gesetzt = App wird installiert (bleibt im Image). Haken entfernt = App wird nicht installiert, sondern aus dem Image entfernt. Geschützte System-Apps (Store, Sicherheit, Laufzeiten, Codecs) stehen hier nicht zur Auswahl und bleiben immer erhalten." Style="{StaticResource MutedText}" Margin="0,4,0,12"/>
                 <ItemsControl ItemsSource="{Binding Apps.Items}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False"/>
                 <TextBlock Text="Weitere Apps, die NICHT installiert werden sollen (eine pro Zeile)" Style="{StaticResource LabelText}" Margin="0,16,0,6"/>
-                <Border Background="{DynamicResource BrushInfoBg}" CornerRadius="6" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
+                <Border Background="{DynamicResource BrushInfoBg}" CornerRadius="10" Padding="14,10" Margin="0,0,0,8" HorizontalAlignment="Left" Width="560">
                     <StackPanel>
                         <TextBlock Text="Hier stehen Apps, die nicht in der Liste oben vorkommen. Alles, was hier eingetragen ist, wird aus dem Image entfernt. Geschützte System-Apps werden auch hier nie entfernt." TextWrapping="Wrap" Style="{StaticResource CaptionText}"/>
                         <TextBlock Text="Beispiele (je eine Zeile):" Style="{StaticResource CaptionText}" FontWeight="SemiBold" Margin="0,8,0,2"/>
@@ -223,8 +236,8 @@
 
     <!-- Treiber: Quellen als Kacheln -->
     <DataTemplate DataType="{x:Type vm:DriverSourceViewModel}">
-        <Border x:Name="Tile" Width="300" Margin="0,0,12,12" Padding="16,14" CornerRadius="8" BorderThickness="1"
-                Background="{DynamicResource BrushSurfaceAlt}" BorderBrush="{DynamicResource BrushBorder}">
+        <Border x:Name="Tile" Width="300" Margin="0,0,12,12" Padding="16,14" CornerRadius="12" BorderThickness="1"
+                Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}">
             <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -232,9 +245,9 @@
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
                 <StackPanel Orientation="Horizontal">
-                    <Border x:Name="Mono" Width="40" Height="40" CornerRadius="8" Background="{DynamicResource BrushControl}"
-                            BorderBrush="{DynamicResource BrushControlBorder}" BorderThickness="1">
-                        <TextBlock x:Name="MonoText" Text="{Binding Monogram}" FontWeight="Bold" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    <Border x:Name="Mono" Width="40" Height="40" CornerRadius="10" Background="{DynamicResource BrushMuted}"
+                            BorderBrush="{DynamicResource BrushMuted}" BorderThickness="1">
+                        <TextBlock x:Name="MonoText" Text="{Binding Monogram}" FontWeight="Bold" Foreground="{DynamicResource BrushTextMuted}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <TextBlock Text="{Binding Name}" Style="{StaticResource SectionText}" FontSize="15" Margin="12,0,0,0" VerticalAlignment="Center" MaxWidth="210"/>
                 </StackPanel>
@@ -259,8 +272,11 @@
     <DataTemplate DataType="{x:Type vm:DriverSourcesSection}">
         <Border Style="{StaticResource Card}">
             <StackPanel>
-                <TextBlock Text="Treiberquellen" Style="{StaticResource SectionText}"/>
-                <TextBlock Text="{Binding Drivers.EnabledSummary}" Style="{StaticResource MutedText}" Margin="0,4,0,14"
+                <StackPanel Orientation="Horizontal">
+                    <v:Icon Kind="Component1" Margin="0,0,10,0" VerticalAlignment="Center"/>
+                    <TextBlock Text="Treiberquellen" Style="{StaticResource SectionText}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding Drivers.EnabledSummary}" Style="{StaticResource MutedText}" FontSize="13" Margin="0,4,0,16"
                            AutomationProperties.LiveSetting="Polite"/>
                 <ItemsControl ItemsSource="{Binding Drivers.Sources}" ItemsPanel="{StaticResource WrapPanelTemplate}" IsTabStop="False"/>
             </StackPanel>
@@ -275,22 +291,27 @@
     <DataTemplate DataType="{x:Type vm:StepViewModel}">
         <Grid Margin="0,3" MinHeight="26" AutomationProperties.Name="{Binding AutomationName}">
             <Grid.ColumnDefinitions>
-                <ColumnDefinition Width="30"/>
+                <ColumnDefinition Width="32"/>
                 <ColumnDefinition Width="*"/>
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
-            <TextBlock x:Name="Icon" Style="{StaticResource IconText}" Text="&#xEA3A;" Foreground="{DynamicResource BrushTextMuted}" RenderTransformOrigin="0.5,0.5">
-                <TextBlock.RenderTransform>
-                    <RotateTransform x:Name="Spin" Angle="0"/>
-                </TextBlock.RenderTransform>
-            </TextBlock>
+            <Grid Width="20" Height="20" HorizontalAlignment="Left" VerticalAlignment="Center">
+                <Ellipse x:Name="Disc" StrokeThickness="1.5" Stroke="{DynamicResource BrushControlBorder}" Fill="Transparent"/>
+                <v:Icon x:Name="Glyph" Kind="" Size="12" Foreground="{DynamicResource BrushTextMuted}" RenderTransformOrigin="0.5,0.5">
+                    <v:Icon.RenderTransform>
+                        <RotateTransform x:Name="Spin" Angle="0"/>
+                    </v:Icon.RenderTransform>
+                </v:Icon>
+            </Grid>
             <TextBlock x:Name="Title" Grid.Column="1" Text="{Binding Name}" Foreground="{DynamicResource BrushTextMuted}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
             <TextBlock Grid.Column="2" Text="{Binding StateText}" Style="{StaticResource CaptionText}" VerticalAlignment="Center" Margin="12,0,0,0"/>
         </Grid>
         <DataTemplate.Triggers>
             <DataTrigger Binding="{Binding State}" Value="Running">
-                <Setter TargetName="Icon" Property="Text" Value="&#xE895;"/>
-                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource BrushAccent}"/>
+                <Setter TargetName="Glyph" Property="Kind" Value="Reload"/>
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource BrushAccentText}"/>
                 <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold"/>
                 <DataTrigger.EnterActions>
@@ -305,41 +326,48 @@
                 </DataTrigger.ExitActions>
             </DataTrigger>
             <DataTrigger Binding="{Binding State}" Value="Done">
-                <Setter TargetName="Icon" Property="Text" Value="&#xE73E;"/>
-                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushSuccess}"/>
+                <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource BrushSuccessBg}"/>
+                <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource BrushSuccess}"/>
+                <Setter TargetName="Glyph" Property="Kind" Value="Check"/>
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource BrushSuccess}"/>
                 <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding State}" Value="Warning">
-                <Setter TargetName="Icon" Property="Text" Value="&#xE7BA;"/>
-                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushWarning}"/>
+                <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource BrushWarningBg}"/>
+                <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource BrushWarning}"/>
+                <Setter TargetName="Glyph" Property="Kind" Value="ExclamationTriangle"/>
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource BrushWarning}"/>
                 <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushText}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding State}" Value="Failed">
-                <Setter TargetName="Icon" Property="Text" Value="&#xE711;"/>
-                <Setter TargetName="Icon" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
+                <Setter TargetName="Disc" Property="Fill" Value="{DynamicResource BrushDangerBg}"/>
+                <Setter TargetName="Disc" Property="Stroke" Value="{DynamicResource BrushDanger}"/>
+                <Setter TargetName="Glyph" Property="Kind" Value="Cross2"/>
+                <Setter TargetName="Glyph" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
                 <Setter TargetName="Title" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
                 <Setter TargetName="Title" Property="FontWeight" Value="SemiBold"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding State}" Value="Skipped">
-                <Setter TargetName="Icon" Property="Text" Value="&#xE738;"/>
+                <Setter TargetName="Glyph" Property="Kind" Value="Minus"/>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
 
-    <DataTemplate DataType="{x:Type vm:ApplySection}">
+    
+<DataTemplate DataType="{x:Type vm:ApplySection}">
         <StackPanel>
             <WrapPanel Margin="0,0,0,6">
                 <Button Command="{Binding Apply.CheckCommand}" Margin="0,0,10,10" ToolTip="Prüft Voraussetzungen und Konfiguration, ohne zu bauen (--check-only)">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE73E;" Margin="0,0,8,0"/><TextBlock Text="Voraussetzungen prüfen"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><v:Icon Kind="CheckCircled" Margin="0,0,8,0"/><TextBlock Text="Voraussetzungen prüfen"/></StackPanel>
                 </Button>
                 <Button Command="{Binding Apply.BuildCommand}" Style="{StaticResource AccentButton}" Margin="0,0,10,10" ToolTip="Baut die ISO">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE768;" Margin="0,0,8,0"/><TextBlock Text="ISO erstellen"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><v:Icon Kind="Rocket" Margin="0,0,8,0"/><TextBlock Text="ISO erstellen"/></StackPanel>
                 </Button>
                 <Button Command="{Binding Apply.AbortCommand}" Margin="0,0,10,10" ToolTip="Erster Klick: nach dem aktuellen Schritt abbrechen. Zweiter Klick: sofort beenden.">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE71A;" Margin="0,0,8,0"/><TextBlock Text="{Binding Apply.AbortLabel}"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><v:Icon Kind="Stop" Margin="0,0,8,0"/><TextBlock Text="{Binding Apply.AbortLabel}"/></StackPanel>
                 </Button>
                 <Button Command="{Binding Apply.OpenLogCommand}" Margin="0,0,10,10" ToolTip="Log-Ordner des laufenden bzw. letzten Builds öffnen">
-                    <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xED25;" Margin="0,0,8,0"/><TextBlock Text="Log-Ordner öffnen"/></StackPanel>
+                    <StackPanel Orientation="Horizontal"><v:Icon Kind="OpenInNewWindow" Margin="0,0,8,0"/><TextBlock Text="Log-Ordner öffnen"/></StackPanel>
                 </Button>
             </WrapPanel>
 
@@ -351,10 +379,13 @@
                 </CheckBox>
             </Border>
 
-            <Border x:Name="Banner" Visibility="{Binding Apply.HasResult, Converter={StaticResource BoolToVis}}" CornerRadius="6" Padding="14,10" Margin="0,0,0,16"
+            <Border x:Name="Banner" Visibility="{Binding Apply.HasResult, Converter={StaticResource BoolToVis}}" CornerRadius="10" Padding="14,12" Margin="0,0,0,16"
                     BorderThickness="1" Background="{DynamicResource BrushInfoBg}" BorderBrush="{DynamicResource BrushBorder}"
                     AutomationProperties.LiveSetting="Assertive">
-                <TextBlock Text="{Binding Apply.ResultText}" TextWrapping="Wrap" FontWeight="SemiBold"/>
+                <StackPanel Orientation="Horizontal">
+                    <v:Icon x:Name="BannerIcon" Kind="InfoCircled" Margin="0,2,10,0" VerticalAlignment="Top" Foreground="{DynamicResource BrushInfoText}"/>
+                    <TextBlock Text="{Binding Apply.ResultText}" TextWrapping="Wrap" FontWeight="SemiBold" MaxWidth="860"/>
+                </StackPanel>
             </Border>
 
             <Border Style="{StaticResource Card}">
@@ -388,10 +419,10 @@
                         <TextBlock Text="Protokoll (live)" Style="{StaticResource SectionText}" VerticalAlignment="Center"/>
                         <CheckBox Grid.Column="1" Content="Automatisch scrollen" IsChecked="{Binding Apply.AutoScroll}" Margin="0,0,14,0" VerticalAlignment="Center"/>
                         <Button Grid.Column="2" Style="{StaticResource SubtleButton}" Command="{Binding Apply.CopyLogCommand}" Margin="0,0,6,0" ToolTip="Log in die Zwischenablage kopieren" AutomationProperties.Name="Log kopieren">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE8C8;" Margin="0,0,8,0"/><TextBlock Text="Kopieren"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><v:Icon Kind="Copy" Margin="0,0,8,0"/><TextBlock Text="Kopieren"/></StackPanel>
                         </Button>
                         <Button Grid.Column="3" Style="{StaticResource SubtleButton}" Command="{Binding Apply.ClearLogCommand}" ToolTip="Anzeige leeren (die Logdatei bleibt erhalten)" AutomationProperties.Name="Anzeige leeren">
-                            <StackPanel Orientation="Horizontal"><TextBlock Style="{StaticResource IconText}" Text="&#xE74D;" Margin="0,0,8,0"/><TextBlock Text="Leeren"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><v:Icon Kind="Trash" Margin="0,0,8,0"/><TextBlock Text="Leeren"/></StackPanel>
                         </Button>
                     </Grid>
                     <TextBox Style="{StaticResource LogBox}" Text="{Binding Apply.LogText, Mode=OneWay}" Height="360"
@@ -403,14 +434,20 @@
             <DataTrigger Binding="{Binding Apply.Result}" Value="Success">
                 <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushSuccessBg}"/>
                 <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushSuccess}"/>
+                <Setter TargetName="BannerIcon" Property="Kind" Value="CheckCircled"/>
+                <Setter TargetName="BannerIcon" Property="Foreground" Value="{DynamicResource BrushSuccess}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding Apply.Result}" Value="Warning">
                 <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushWarningBg}"/>
                 <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushWarning}"/>
+                <Setter TargetName="BannerIcon" Property="Kind" Value="ExclamationTriangle"/>
+                <Setter TargetName="BannerIcon" Property="Foreground" Value="{DynamicResource BrushWarning}"/>
             </DataTrigger>
             <DataTrigger Binding="{Binding Apply.Result}" Value="Error">
                 <Setter TargetName="Banner" Property="Background" Value="{DynamicResource BrushDangerBg}"/>
                 <Setter TargetName="Banner" Property="BorderBrush" Value="{DynamicResource BrushDanger}"/>
+                <Setter TargetName="BannerIcon" Property="Kind" Value="CrossCircled"/>
+                <Setter TargetName="BannerIcon" Property="Foreground" Value="{DynamicResource BrushDanger}"/>
             </DataTrigger>
         </DataTemplate.Triggers>
     </DataTemplate>
@@ -419,7 +456,12 @@
 
     <DataTemplate DataType="{x:Type vm:PageViewModel}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="32,6,32,36">
+            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="36,26,36,36">
+                <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="{Binding GroupTitle}" Style="{StaticResource CaptionText}" FontSize="12.5" VerticalAlignment="Center"/>
+                    <v:Icon Kind="ChevronRight" Size="12" Margin="6,0,6,0" Foreground="{DynamicResource BrushTextMuted}"/>
+                    <TextBlock Text="{Binding Title}" FontSize="12.5" FontWeight="Medium" VerticalAlignment="Center"/>
+                </StackPanel>
                 <TextBlock Text="{Binding Title}" Style="{StaticResource TitleText}"/>
                 <TextBlock Text="{Binding Help}" Style="{StaticResource MutedText}" Margin="0,8,0,22" MaxWidth="900" HorizontalAlignment="Left"/>
                 <ItemsControl ItemsSource="{Binding Sections}" IsTabStop="False"/>
@@ -448,7 +490,7 @@
 
     <DataTemplate DataType="{x:Type vm:SearchViewModel}">
         <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
-            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="32,6,32,36">
+            <StackPanel MaxWidth="1000" HorizontalAlignment="Left" Margin="36,26,36,36">
                 <TextBlock Text="Suche" Style="{StaticResource TitleText}"/>
                 <TextBlock Text="{Binding Header}" Style="{StaticResource MutedText}" Margin="0,8,0,22" AutomationProperties.LiveSetting="Polite"/>
                 <ItemsControl ItemsSource="{Binding Results}" IsTabStop="False"/>

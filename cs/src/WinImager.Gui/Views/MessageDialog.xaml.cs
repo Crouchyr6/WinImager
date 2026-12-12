@@ -17,15 +17,15 @@ public partial class MessageDialog : DialogWindow
         _buttons = buttons;
         System.Windows.Automation.AutomationProperties.SetName(MessageText, text);
 
-        var (glyph, fg, bg) = kind switch
+        var (icon, fg, bg) = kind switch
         {
-            MessageKind.Error => ("\uEA39", "BrushDanger", "BrushDangerBg"),
-            MessageKind.Warning => ("\uE7BA", "BrushWarning", "BrushWarningBg"),
-            MessageKind.Question => ("\uE897", "BrushAccent", "BrushInfoBg"),
-            _ => ("\uE946", "BrushAccent", "BrushInfoBg"),
+            MessageKind.Error => ("CrossCircled", "BrushDanger", "BrushDangerBg"),
+            MessageKind.Warning => ("ExclamationTriangle", "BrushWarning", "BrushWarningBg"),
+            MessageKind.Question => ("QuestionMarkCircled", "BrushInfoText", "BrushInfoBg"),
+            _ => ("InfoCircled", "BrushInfoText", "BrushInfoBg"),
         };
-        IconGlyph.Text = glyph;
-        IconGlyph.SetResourceReference(TextBlock.ForegroundProperty, fg);
+        IconGlyph.Kind = icon;
+        IconGlyph.SetResourceReference(Views.Icon.ForegroundProperty, fg);
         IconBox.SetResourceReference(Border.BackgroundProperty, bg);
 
         switch (buttons)

@@ -14,8 +14,12 @@ public sealed record GuiColumn(string Name, string Header, string[]? Options = n
 
 public sealed record GuiGrid(string Id, string ConfigPath, string Title, string Description, IReadOnlyList<GuiColumn> Columns);
 
+/// <summary>Optionale Karte einer Seite: fasst zusammengehoerige Felder (nach Pfad) unter einer Ueberschrift zusammen.</summary>
+public sealed record GuiCard(string Title, string Icon, string? Description, string[] Paths);
+
 public sealed record GuiPage(string Id, string Title, string Group, string Icon, string Help,
-    IReadOnlyList<GuiField> Fields, string? GridId = null, PageKind Kind = PageKind.Standard, bool Inventory = false);
+    IReadOnlyList<GuiField> Fields, string? GridId = null, PageKind Kind = PageKind.Standard, bool Inventory = false,
+    IReadOnlyList<GuiCard>? Cards = null);
 
 public static class GuiModel
 {
@@ -53,7 +57,7 @@ public static class GuiModel
     /// <summary>Reihenfolge wie die Navigation: Quellen, Integration, Einstellungen, Setup, Anwenden.</summary>
     public static IReadOnlyList<GuiPage> Pages { get; } = new GuiPage[]
     {
-        new("source", "Quelle", "QUELLEN", "\uE8B7",
+        new("source", "Quelle", "QUELLEN", "Disc",
             "Windows-11-Quell-ISO, Edition und Arbeitsverzeichnisse. Die ISO muss die neueste Version sein; der Build wird aus dem Image gelesen. Mit der automatischen Erkennung (manuell ein-/ausschaltbar) sucht das Programm die Windows- und die Sprach-/FoD-ISO selbst; die Art erkennt es am Inhalt, nicht am Dateinamen.",
             new[]
             {
@@ -69,8 +73,16 @@ public static class GuiModel
                 B("prerequisites.allowBuildMismatch", "Build-Abweichung von ADK/Sprach-ISO nur warnen (statt abbrechen)"),
                 E("logging.level", "Log-Detailgrad", "Debug", "Info", "Warn", "Error"),
                 I("logging.keepBuilds", "Build-Logs behalten"),
+            },
+            Cards: new[]
+            {
+                new GuiCard("Windows-Image", "Disc",
+                    "Das Programm sucht die Windows- und die Sprach-/FoD-ISO selbst und erkennt die Art am Inhalt, nicht am Dateinamen.",
+                    new[] { "source.autoDetect", "source.isoPath", "source.edition", "prerequisites.allowBuildMismatch" }),
+                new GuiCard("Verzeichnisse", "Archive", "Arbeitsdateien und das fertige Image.",
+                    new[] { "paths.workDir", "paths.outputDir" }),
             }),
-        new("languages", "Sprachen", "QUELLEN", "\uE774",
+        new("languages", "Sprachen", "QUELLEN", "Globe",
             "Basissprache, zusätzliche Anzeigesprachen, Tastatur und Zeitzone. Mit \"Sprachen auswählen...\" per Liste statt Code-Eingabe. Die Language-Pack-/FoD-ISO muss zur Build-Version des Images passen.",
             new[]
             {
@@ -85,7 +97,7 @@ public static class GuiModel
                     "An: Die Einträge der Liste werden installiert (Sprach-ISO erforderlich)."),
                 L("languages.fods", "Features on Demand (eine pro Zeile)"),
             }),
-        new("updates", "Updates", "INTEGRATION", "\uE895",
+        new("updates", "Updates", "INTEGRATION", "Update",
             "Updates werden aus dem Microsoft Update Catalog geladen und/oder manuell abgelegt. Reihenfolge: SSU, LCU (Checkpoint-Updates liefert der Katalog-Download automatisch mit), .NET, SafeOS.",
             new[]
             {
@@ -102,7 +114,7 @@ public static class GuiModel
                 B("updates.applyToBootWim", "Kumulatives Update auch in die boot.wim"),
                 B("updates.updateWinRe", "WinRE aktualisieren"),
             }, GridId: "updates"),
-        new("drivers", "Treiber", "INTEGRATION", "\uE772",
+        new("drivers", "Treiber", "INTEGRATION", "Component1",
             "Herstellerunabhängig: Ein Ordner pro Modell (entpacktes Treiberpaket), getrennt und austauschbar. Der Wrapper erkennt das Modell beim Installieren und lädt nur das passende Paket. Treiberquellen (Dell, HP, Lenovo, Microsoft Surface, manueller Import, Update Catalog per Hardware-ID) lassen sich einzeln ein- und ausschalten. Die Spalte Umfang steuert je Modell, ob das ganze Paket (all) oder nur die wichtigen Treiber (essential) aufs Medium kommen (leer = globale Einstellung). Standardmäßig kommen nur die wichtigsten Treiber (Speicher, Netzwerk, Chipsatz) ins Image, den Rest prüft danach das Update-Werkzeug des Herstellers. Pakete lassen sich automatisch laden (Modellsuche oder \"Dieses Gerät erkennen\"); mit \"Beim Build aktualisieren\" prüft der Build wie bei den Windows-Updates auf neuere Pakete.",
             new[]
             {
@@ -115,13 +127,13 @@ public static class GuiModel
                 D("drivers.winpeStoragePack", "WinPE-Speichertreiber manuell (optional, Ordner; hat Vorrang vor der Automatik nur wenn gesetzt)"),
                 E("drivers.onNoMatch", "Wenn kein Paket passt", "prompt", "continue", "abort"),
             }, GridId: "drivers", Kind: PageKind.Drivers),
-        new("software", "Programme", "INTEGRATION", "\uE896",
+        new("software", "Programme", "INTEGRATION", "Cube",
             "Vorinstallierte Programme (z. B. Agent-Client). Installer und Zusatzdateien (z. B. Konfigdatei) werden unverändert ins Image kopiert und beim ersten Start in Listenreihenfolge installiert. Inhalte werden nie gelesen oder angezeigt. Serverdaten/Zugangsdaten gehören in die Konfigdatei, nicht in die Argumente.",
             Array.Empty<GuiField>(), GridId: "software"),
-        new("apps", "Windows-Apps", "INTEGRATION", "\uE71D",
+        new("apps", "Windows-Apps", "INTEGRATION", "Layout",
             "Vorinstallierte Windows-Apps aus dem Image entfernen (Haken = App wird installiert (bleibt im Image); ohne Haken wird sie entfernt). System-Apps (Store, App-Installer, Sicherheit, Laufzeiten, Codecs) sind geschützt und werden nie entfernt. Entfernte Apps lassen sich nur mit einer neuen ISO zurückholen; ob eine App entbehrlich ist, sollte die Fachabteilung bestätigen.",
             Array.Empty<GuiField>(), Kind: PageKind.Apps),
-        new("features", "Features & Funktionen", "INTEGRATION", "\uE713",
+        new("features", "Features & Funktionen", "INTEGRATION", "MixerHorizontal",
             "Windows-Features und Funktionen im Image ein- oder ausschalten. Je Zeile ein Name. Die genauen Namen wählen Sie am besten über \"Inventar aus ISO lesen...\". Neben jedem Feld erklärt der Info-Knopf (i) die Eingabe mit Beispielen. Unbekannte Namen brechen den Build ab (abschaltbar).",
             new[]
             {
@@ -153,7 +165,7 @@ public static class GuiModel
                 Info(L("capabilities.add", "Funktionen (Capabilities) installieren (Quelle: Sprach-/FoD-ISO)"),
                     "Installiert zusätzliche Funktionen ins Image. Die Dateien kommen aus der Sprach-/FoD-ISO (Languages and Optional Features), die zur Build-Version der Windows-ISO passen muss. Ein Name pro Zeile, ohne Versionsnummer, z. B. OpenSSH.Client. Die genauen Namen zeigt \"Inventar aus ISO lesen...\"."),
             }, Inventory: true),
-        new("privacy", "Datenschutz & Telemetrie", "EINSTELLUNGEN", "\uE72E",
+        new("privacy", "Datenschutz & Telemetrie", "EINSTELLUNGEN", "LockClosed",
             "Richtlinien im Image (Registry): Datenschutz, Telemetrie, Vorschläge. Alles ist standardmäßig AUS bzw. \"unverändert\". Welche Richtlinie in welcher Windows-Edition wirkt, hängt von Edition und Build ab; die Einstellungen sollten mit Datenschutz/Betriebsrat abgestimmt werden (keine Rechtsberatung).",
             new[]
             {
@@ -170,7 +182,7 @@ public static class GuiModel
                 B("settings.privacy.disableWidgets", "Widgets/News-Feed per Richtlinie abschalten"),
                 B("settings.privacy.disableOneDriveSync", "OneDrive-Dateisynchronisation per Richtlinie sperren"),
             }),
-        new("edge", "Microsoft Edge", "EINSTELLUNGEN", "\uE909",
+        new("edge", "Microsoft Edge", "EINSTELLUNGEN", "Link2",
             "Startseite und Startverhalten per Edge-Richtlinie. Die Einstellungen gelten für alle Benutzer (Richtlinie), nicht nur für neue Profile.",
             new[]
             {
@@ -181,7 +193,7 @@ public static class GuiModel
                 B("settings.edge.showHomeButton", "Startseite-Schaltfläche anzeigen"),
                 B("settings.edge.hideFirstRun", "Willkommensseite beim ersten Start ausblenden"),
             }),
-        new("shell", "Standard-Apps & Startmenü", "EINSTELLUNGEN", "\uE8FD",
+        new("shell", "Standard-Apps & Startmenü", "EINSTELLUNGEN", "ViewGrid",
             "Standard-Apps (Dateitypen/Protokolle) und Startmenü-/Taskleisten-Layout für NEUE Benutzerprofile. Standard-Apps: entweder eine exportierte XML-Datei ODER Zeilen \"Endung|ProgId|Anzeigename\" (z. B. .pdf|AcroExch.Document.DC|Adobe Acrobat); die ProgId muss auf dem Zielsystem existieren. Layout: LayoutModification.json (Startmenü-Pins) bzw. .xml (Taskleiste) nach Microsoft-Schema [prüfen: Verhalten je Edition/Build].",
             new[]
             {
@@ -190,7 +202,7 @@ public static class GuiModel
                 F("settings.startMenu.layoutFile", "Startmenü-Layout (LayoutModification.json)", JsonFilter),
                 F("settings.startMenu.taskbarLayoutFile", "Taskleisten-Layout (LayoutModification.xml)", XmlFilter),
             }),
-        new("bitpower", "BitLocker & Energie", "EINSTELLUNGEN", "\uE83F",
+        new("bitpower", "BitLocker & Energie", "EINSTELLUNGEN", "LightningBolt",
             "BitLocker-Vorbereitung: nur Richtlinien (Verschlüsselungsstärke, optional automatische Geräteverschlüsselung verhindern). Es wird NICHT verschlüsselt und es entstehen keine Wiederherstellungsschlüssel; die Verschlüsselung folgt später per Richtlinie/Intune mit Schlüssel-Hinterlegung. Energieeinstellungen werden beim ersten Start per powercfg gesetzt (-1 = unverändert, 0 = nie).",
             new[]
             {
@@ -205,10 +217,10 @@ public static class GuiModel
                 E("settings.power.fastStartup", "Schnellstart", "unchanged", "off"),
                 E("settings.power.lidCloseAction", "Aktion beim Zuklappen (Notebook)", "unchanged", "nothing", "sleep", "hibernate", "shutdown"),
             }),
-        new("registry", "Eigene Registry-Werte", "EINSTELLUNGEN", "\uE70F",
+        new("registry", "Eigene Registry-Werte", "EINSTELLUNGEN", "Code",
             "Eigene Registry-Werte ins Image schreiben. HKLM nur unter SOFTWARE\\ und SYSTEM\\CurrentControlSet\\; HKCU = Default-Benutzer (gilt für neue Profile). Werte werden nicht ins Log geschrieben. Keine Zugangsdaten eintragen.",
             Array.Empty<GuiField>(), GridId: "registry"),
-        new("oobe", "Setup / OOBE", "SETUP", "\uE7FC",
+        new("oobe", "Setup / OOBE", "SETUP", "Play",
             "Seiten der Ersteinrichtung überspringen und Editionsauswahl.",
             new[]
             {
@@ -218,7 +230,7 @@ public static class GuiModel
                 B("oobe.hidePrivacy", "Datenschutzseiten ausblenden"),
                 E("productKey.mode", "Produktschlüssel (generic = passend zur Edition, ohne Eingabe; none = Firmware-Schlüssel oder Eingabe)", "generic", "none"),
             }),
-        new("account", "Temporäres Konto", "SETUP", "\uE77B",
+        new("account", "Temporäres Konto", "SETUP", "Person",
             "Lokales Administratorkonto für die Ersteinrichtung. Das Passwort wird nie gespeichert: zufällig bei der Installation (wird einmal angezeigt) oder dort eingegeben.",
             new[]
             {
@@ -228,7 +240,7 @@ public static class GuiModel
                 E("account.cleanup.mode", "Aufräumen", "task-on-join", "manual-script", "none"),
                 E("account.cleanup.action", "Aktion beim Aufräumen", "remove", "disable"),
             }),
-        new("disk", "Datenträger & Sicherheit", "SETUP", "\uE7F1",
+        new("disk", "Datenträger & Sicherheit", "SETUP", "Archive",
             "Die erste interne Platte (UEFI/GPT) wird gelöscht. USB-/SD-Medien und die Platte mit dem Installationsmedium werden nie gewählt. Vor dem Löschen erfolgt IMMER eine Sicherheitsabfrage (nicht abschaltbar).",
             new[]
             {
@@ -237,7 +249,7 @@ public static class GuiModel
                 I("disk.recoveryMb", "Recovery-Partition (MB)"),
                 I("disk.minDiskGb", "Mindestgröße der Zielplatte (GB)"),
             }),
-        new("iso", "ISO", "SETUP", "\uE958",
+        new("iso", "ISO", "SETUP", "Disc",
             "ISO-Erzeugung. Größer als 4 GB: install.wim wird gesplittet, damit der Stick auch FAT32-tauglich ist.",
             new[]
             {
@@ -247,7 +259,7 @@ public static class GuiModel
                 B("iso.recompressWim", "install.wim nach dem Servicing neu komprimieren"),
                 B("iso.secureBoot2023", "Startdateien mit Secure-Boot-Zertifikat 2023 (neue Geräte; ältere Geräte ohne dieses Zertifikat starten dann nicht)"),
             }),
-        new("phase2", "Domänen-Join", "SETUP", "\uE839",
+        new("phase2", "Domänen-Join", "SETUP", "Group",
             "Automatischer Beitritt zu einer Active-Directory-Domäne während der Installation (manuell ein-/ausschaltbar, Standard: aus). Hier steht nur das Ziel: Domäne, OU und Namensschema. Join-Konto und Kennwort werden NIE gespeichert, sondern bei der Installation in der WinPE abgefragt (leer lassen = ohne Join fortfahren). Empfehlung: ein eigenes Konto mit dem Recht, Computerobjekte in der Ziel-OU anzulegen. Der Beitritt braucht beim ersten Start Verbindung zu einem Domänencontroller (LAN/DHCP/DNS). Entra-Join ist per Unattend nicht möglich und nicht umgesetzt.",
             new[]
             {
@@ -258,7 +270,7 @@ public static class GuiModel
                 E("phase2.domain.computerNameMode", "Computername", "windows", "serial"),
                 T("phase2.domain.computerNamePrefix", "Präfix des Computernamens (nur bei serial, max. 10 Zeichen)"),
             }),
-        new("smoke", "Smoke-Test (Hyper-V)", "ANWENDEN", "\uE9D9",
+        new("smoke", "Smoke-Test (Hyper-V)", "ANWENDEN", "Target",
             "Nach dem Build die ISO automatisch in Hyper-V (Generation 2) testen: Wrapper-Eingaben, Installation, postsetup.status.json und Image-Einstellungen werden geprüft. Ergebnis: Bestanden, Durchgefallen oder Nicht ausgeführt (Exitcode 3 bei Durchgefallen). Der Test braucht ein bekanntes Passwort; deshalb wird eine Test-ISO abgeleitet, die sich NUR in Bestätigung (Wort) und Passwort-Eingabe unterscheidet. Dauer typisch 20-60 Minuten; Voraussetzung: Windows mit Hyper-V und Administratorrechten.",
             new[]
             {
@@ -271,7 +283,7 @@ public static class GuiModel
                 I("smokeTest.installTimeoutMin", "Zeitlimit für die Installation (Minuten)"),
                 B("smokeTest.keepVm", "Test-VM zur Analyse behalten"),
             }),
-        new("apply", "Anwenden", "ANWENDEN", "\uE768",
+        new("apply", "Anwenden", "ANWENDEN", "Rocket",
             "Konfiguration prüfen und ISO bauen. Test in Hyper-V (Gen 2) vor dem Einsatz auf Geräten nicht vergessen.",
             Array.Empty<GuiField>(), Kind: PageKind.Apply),
     };
