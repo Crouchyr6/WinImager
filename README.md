@@ -4,7 +4,7 @@
 
 <br>
 
-[![Release](https://img.shields.io/github/v/release/Crouchyr6/WinImager?style=for-the-badge&label=Version&color=2563EB)](https://github.com/Crouchyr6/WinImager/releases/latest)
+[![Release](https://img.shields.io/github/v/release/Crouchyr6/WinImager?include_prereleases&style=for-the-badge&label=Version&color=2563EB)](https://github.com/Crouchyr6/WinImager/releases)
 [![Build](https://img.shields.io/github/actions/workflow/status/Crouchyr6/WinImager/build.yml?style=for-the-badge&label=Build)](https://github.com/Crouchyr6/WinImager/actions/workflows/build.yml)
 [![Downloads](https://img.shields.io/github/downloads/Crouchyr6/WinImager/total?style=for-the-badge&color=0EA5E9)](https://github.com/Crouchyr6/WinImager/releases)
 [![Lizenz](https://img.shields.io/badge/Lizenz-MIT-22C55E?style=for-the-badge)](LICENSE)
