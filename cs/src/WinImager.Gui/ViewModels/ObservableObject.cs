@@ -85,12 +85,13 @@ public sealed class AsyncCommand : ICommand
 /// <summary>Beschriftete Aktion (Schaltflaeche) auf einer Seite.</summary>
 public sealed class ActionViewModel
 {
-    public ActionViewModel(string text, string glyph, ICommand command, bool isPrimary = false, string? toolTip = null)
+    public ActionViewModel(string text, string icon, ICommand command, bool isPrimary = false, string? toolTip = null)
     {
-        Text = text; Glyph = glyph; Command = command; IsPrimary = isPrimary; ToolTip = toolTip ?? text;
+        Text = text; Icon = icon; Command = command; IsPrimary = isPrimary; ToolTip = toolTip ?? text;
     }
     public string Text { get; }
-    public string Glyph { get; }
+    /// <summary>Name des Symbols (Radix Icons, siehe Views/IconData.cs).</summary>
+    public string Icon { get; }
     public ICommand Command { get; }
     public bool IsPrimary { get; }
     public string ToolTip { get; }

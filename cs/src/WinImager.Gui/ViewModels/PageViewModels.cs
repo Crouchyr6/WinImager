@@ -88,7 +88,8 @@ public sealed class GridViewModel : ObservableObject
 
 // ---------- Abschnitte einer Seite (jeweils mit eigener DataTemplate in Views/Templates.xaml) ----------
 
-public sealed record FieldsSection(IReadOnlyList<FieldViewModel> Fields);
+/// <summary>Karte mit Feldern; mit Titel (und optionalem Symbol/Beschreibung) entsteht eine Kopfzeile.</summary>
+public sealed record FieldsSection(IReadOnlyList<FieldViewModel> Fields, string? Title = null, string? Icon = null, string? Description = null);
 public sealed record ActionsSection(IReadOnlyList<ActionViewModel> Actions, string? Title = null, string? Description = null);
 /// <summary>Einklappbarer Bereich "Erweiterte Einstellungen" einer Seite.</summary>
 public sealed class AdvancedSection : ObservableObject
@@ -97,8 +98,8 @@ public sealed class AdvancedSection : ObservableObject
     public IReadOnlyList<FieldViewModel> Fields { get; }
     public string Title => $"Erweiterte Einstellungen ({Fields.Count})";
     bool _open;
-    public bool IsExpanded { get => _open; set { if (Set(ref _open, value)) OnPropertyChanged(nameof(Chevron)); } }
-    public string Chevron => _open ? "\uE70E" : "\uE70D";
+    public bool IsExpanded { get => _open; set { if (Set(ref _open, value)) OnPropertyChanged(nameof(ChevronIcon)); } }
+    public string ChevronIcon => _open ? "ChevronDown" : "ChevronRight";
     ICommand? _toggle;
     public ICommand ToggleCommand => _toggle ??= new RelayCommand(() => IsExpanded = !IsExpanded);
 }
@@ -116,7 +117,9 @@ public sealed class PageViewModel : ObservableObject
     public string Id => Definition.Id;
     public string Title => Definition.Title;
     public string Help => Definition.Help;
-    public string Glyph => Definition.Icon;
+    public string Icon => Definition.Icon;
+    /// <summary>Gruppenname fuer die Pfadangabe ueber dem Titel, z. B. "Quellen" statt "QUELLEN".</summary>
+    public string GroupTitle => Group.Length == 0 ? "" : char.ToUpperInvariant(Group[0]) + Group.Substring(1).ToLowerInvariant();
     public string Group => Definition.Group;
     public List<FieldViewModel> Fields { get; } = new();
     public List<object> Sections { get; } = new();
@@ -127,6 +130,6 @@ public sealed class NavItemViewModel
     public NavItemViewModel(PageViewModel page) { Page = page; }
     public PageViewModel Page { get; }
     public string Title => Page.Title;
-    public string Glyph => Page.Glyph;
+    public string Icon => Page.Icon;
     public string Group => Page.Group;
 }

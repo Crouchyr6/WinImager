@@ -15,7 +15,7 @@
             </Grid.ColumnDefinitions>
             <Border x:Name="IconBox" Width="40" Height="40" CornerRadius="20" VerticalAlignment="Top" Margin="0,0,16,0"
                     Background="{DynamicResource BrushInfoBg}">
-                <TextBlock x:Name="IconGlyph" Style="{StaticResource IconText}" FontSize="20" Foreground="{DynamicResource BrushAccent}" Text="&#xE946;"/>
+                <v:Icon x:Name="IconGlyph" Kind="InfoCircled" Size="20" Foreground="{DynamicResource BrushInfoText}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
             </Border>
             <ScrollViewer Grid.Column="1" VerticalScrollBarVisibility="Auto" MaxHeight="440" Focusable="False">
                 <TextBlock x:Name="MessageText" TextWrapping="Wrap" VerticalAlignment="Center" MinHeight="40"/>

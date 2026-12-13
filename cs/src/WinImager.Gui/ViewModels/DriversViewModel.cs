@@ -138,11 +138,11 @@ public sealed class DriversViewModel : ObservableObject
         ExportCommand = new AsyncCommand(ExportAsync);
         Actions = new[]
         {
-            new ActionViewModel("Dieses Gerät erkennen", "\uE7F8", DetectCommand, true, "Hersteller und Modell des laufenden Geräts erkennen und das passende Paket laden"),
-            new ActionViewModel("Modell suchen...", "\uE721", SearchCommand, false, "Katalogsuche bei einem wählbaren Hersteller"),
-            new ActionViewModel("Paket importieren...", "\uE896", ImportCommand, false, "Eigenes Paket (CAB/EXE/MSI/ZIP) oder entpackten Treiberordner importieren - beliebiger Hersteller"),
-            new ActionViewModel("Pakete jetzt aktualisieren", "\uE72C", UpdateCommand, false, "Vorhandene Pakete mit neueren Versionen abgleichen"),
-            new ActionViewModel("Treiber dieses Geräts exportieren", "\uE78C", ExportCommand, false, "Treiber des laufenden Rechners (Drittanbieter) als Paket exportieren"),
+            new ActionViewModel("Dieses Gerät erkennen", "Laptop", DetectCommand, true, "Hersteller und Modell des laufenden Geräts erkennen und das passende Paket laden"),
+            new ActionViewModel("Modell suchen...", "MagnifyingGlass", SearchCommand, false, "Katalogsuche bei einem wählbaren Hersteller"),
+            new ActionViewModel("Paket importieren...", "Download", ImportCommand, false, "Eigenes Paket (CAB/EXE/MSI/ZIP) oder entpackten Treiberordner importieren - beliebiger Hersteller"),
+            new ActionViewModel("Pakete jetzt aktualisieren", "Reload", UpdateCommand, false, "Vorhandene Pakete mit neueren Versionen abgleichen"),
+            new ActionViewModel("Treiber dieses Geräts exportieren", "Upload", ExportCommand, false, "Treiber des laufenden Rechners (Drittanbieter) als Paket exportieren"),
         };
     }
 

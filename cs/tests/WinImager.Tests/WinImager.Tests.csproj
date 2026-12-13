@@ -32,6 +32,7 @@
     <Compile Include="..\..\src\WinImager.Gui\Models\*.cs" Link="GuiLink\Models\%(Filename)%(Extension)" />
     <Compile Include="..\..\src\WinImager.Gui\ViewModels\ObservableObject.cs" Link="GuiLink\ObservableObject.cs" />
     <Compile Include="..\..\src\WinImager.Gui\ViewModels\AppsViewModel.cs" Link="GuiLink\AppsViewModel.cs" />
+    <Compile Include="..\..\src\WinImager.Gui\Views\IconData.cs" Link="GuiLink\IconData.cs" />
   </ItemGroup>
 
 </Project>
