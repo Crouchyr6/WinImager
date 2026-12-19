@@ -13,6 +13,11 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- Mitgelieferte Apps-/Feature-Listen je Windows-Build (Servicing/KnownInventory.cs). -->
+    <EmbeddedResource Include="Servicing\KnownInventory\*.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- Pflegbare Surface-Tabelle neben die Assembly kopieren (Standardpfad der Surface-Provider-Tabelle). -->
     <None Update="Drivers\surface-packs.json">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

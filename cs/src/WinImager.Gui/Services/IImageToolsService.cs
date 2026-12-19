@@ -66,7 +66,7 @@ public sealed class ImageToolsService : IImageToolsService
         var edition = config.Str("source.edition");
         var cacheDir = Path.Combine(AppPaths.InventoryDir, "cache");
         var isoInfo = new FileInfo(iso);
-        var cacheKey = InventoryCache.Key(iso, isoInfo.Length, isoInfo.LastWriteTimeUtc, edition, typeof(ImageCustomizer).Assembly.GetName().Version?.ToString() ?? "");
+        var cacheKey = InventoryCache.Key(iso, isoInfo.Length, isoInfo.LastWriteTimeUtc, edition);
         var cached = InventoryCache.Load(cacheDir, cacheKey);
         if (cached != null) return ToInventory(cached);
 
@@ -100,6 +100,25 @@ public sealed class ImageToolsService : IImageToolsService
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(mount)!);
+            ct.ThrowIfCancellationRequested();
+            var media = images.MountIso(iso);
+            var wim = ImageTools.GetSourceWimFile(media) ?? throw new InvalidOperationException("In der ISO wurde keine install.wim/install.esd gefunden.");
+            var ed = ImageTools.FindEditionIndex(images.GetWimImages(wim), edition);
+            // Schneller Weg: für diesen Windows-Stand schon gelesen oder mitgeliefert? Dann muss nichts eingehängt werden.
+            string? buildKey = null;
+            try
+            {
+                var detail = images.GetWimImageDetail(wim, ed.Index);
+                buildKey = InventoryCache.BuildKey(detail.Build, detail.Edition, detail.Languages);
+                var known = InventoryCache.Load(cacheDir, buildKey) ?? KnownInventory.Find(detail.Build, detail.Edition, detail.Languages);
+                if (known != null)
+                {
+                    known["edition"] = ed.Name;
+                    InventoryCache.Save(cacheDir, cacheKey, known);
+                    return ToInventory(known);
+                }
+            }
+            catch (InvalidOperationException ex) { log.Warn($"Build des Images nicht lesbar, lese das Inventar direkt: {ex.Message}"); }
             dism.Invoke(new[] { "/Cleanup-Wim" }, "Cleanup-Wim", new[] { 0, 1 });   // verwaiste Mounts frueherer Laeufe
             if (Directory.Exists(mount) && Directory.EnumerateFileSystemEntries(mount).Any())
             {
@@ -108,10 +127,6 @@ public sealed class ImageToolsService : IImageToolsService
                 catch (Exception ex) when (ex is not OperationCanceledException) { log.Warn($"Alter Inventar-Mount ließ sich nicht verwerfen: {ex.Message}"); }
             }
             if (Directory.Exists(mount)) Directory.Delete(mount, true);
-            ct.ThrowIfCancellationRequested();
-            var media = images.MountIso(iso);
-            var wim = ImageTools.GetSourceWimFile(media) ?? throw new InvalidOperationException("In der ISO wurde keine install.wim/install.esd gefunden.");
-            var ed = ImageTools.FindEditionIndex(images.GetWimImages(wim), edition);
             var mountIndex = ed.Index;
             if (wim.EndsWith(".esd", StringComparison.OrdinalIgnoreCase))
             {
@@ -122,10 +137,11 @@ public sealed class ImageToolsService : IImageToolsService
                 wim = tempWim; mountIndex = 1;
             }
             log.Info($"Lese Inventar aus '{ed.Name}' (Index {mountIndex}), schreibgeschützt.");
-            dism.MountWim(wim, mountIndex, mount, readOnly: true, optimize: true);
+            dism.MountWim(wim, mountIndex, mount, readOnly: true);
             var inv = custom.GetImageInventory(mount);
             inv["edition"] = ed.Name;
             InventoryCache.Save(cacheDir, cacheKey, inv);
+            if (buildKey != null) InventoryCache.Save(cacheDir, buildKey, inv);
             return ToInventory(inv);
         }
         finally
@@ -138,13 +154,13 @@ public sealed class ImageToolsService : IImageToolsService
         finally { if (!cleanupStarted) InventoryGate.Release(); }
     }, ct);
 
-    static ImageInventory ToInventory(System.Text.Json.Nodes.JsonObject inv)
+    internal static ImageInventory ToInventory(System.Text.Json.Nodes.JsonObject inv)
         => new(inv["edition"]?.ToString() ?? "", Items(inv, "apps", withState: false), Items(inv, "features", withState: true), Items(inv, "capabilities", withState: true));
 
     static IReadOnlyList<InventoryItem> Items(System.Text.Json.Nodes.JsonObject inv, string key, bool withState)
         => (inv[key] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray())
             .OfType<System.Text.Json.Nodes.JsonObject>()
-            .Select(o => new InventoryItem(o["name"]?.ToString() ?? "", withState ? o["state"]?.ToString() ?? "" : "", o["protected"] is { } p && p.GetValue<bool>()))
+            .Select(o => new InventoryItem(o["name"]?.ToString() ?? "", withState ? o["state"]?.ToString() ?? "" : "", key == "apps" && ImageCustomizer.TestAppProtected(o["name"]?.ToString() ?? "")))
             .Where(i => i.Name.Length > 0)
             .OrderBy(i => i.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();

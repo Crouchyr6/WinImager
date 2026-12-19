@@ -229,6 +229,7 @@
                     <Button Command="{Binding Apps.UninstallAllCommand}" Margin="0,0,10,0" Content="Alles deinstallieren" ToolTip="Alle Haken entfernen: alle Apps der Liste werden aus dem Image entfernt"/>
                     <Button Command="{Binding Apps.TypicalCommand}" Margin="0,0,10,0" Content="Empfohlene Auswahl" ToolTip="Typische Fremd- und Spiele-Apps abwählen, den Rest behalten"/>
                     <Button Command="{Binding Apps.InventoryCommand}" Margin="0,0,10,0" Content="Inventar aus ISO lesen..."/>
+                    <Button Command="{Binding Apps.KnownListCommand}" Margin="0,0,10,0" Content="Aus mitgelieferter Liste wählen..." ToolTip="Sofort auswählen, ohne die ISO zu lesen"/>
                 </WrapPanel>
             </StackPanel>
         </Border>

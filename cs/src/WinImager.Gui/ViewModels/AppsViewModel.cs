@@ -24,7 +24,7 @@ public sealed class AppsViewModel : ObservableObject
 {
     string _extra = "";
     bool _loading;
-    public AppsViewModel(Action inventoryRead)
+    public AppsViewModel(Action inventoryRead, Action? knownList = null)
     {
         foreach (var c in Catalogs.AppCandidates) Items.Add(new AppItemViewModel(c) { Changed = RaiseChanged });
         // Haken = installieren. "Empfohlen": die typischen Fremd-/Spiele-Apps werden abgewaehlt (= entfernt), der Rest bleibt.
@@ -32,6 +32,7 @@ public sealed class AppsViewModel : ObservableObject
         InstallAllCommand = new RelayCommand(() => { foreach (var i in Items) i.SetSilently(true); Extra = ""; RaiseChanged(); });
         UninstallAllCommand = new RelayCommand(() => { foreach (var i in Items) i.SetSilently(false); RaiseChanged(); });
         InventoryCommand = new RelayCommand(inventoryRead);
+        KnownListCommand = new RelayCommand(() => knownList?.Invoke());
     }
 
     public ObservableCollection<AppItemViewModel> Items { get; } = new();
@@ -40,6 +41,7 @@ public sealed class AppsViewModel : ObservableObject
     public ICommand InstallAllCommand { get; }
     public ICommand UninstallAllCommand { get; }
     public ICommand InventoryCommand { get; }
+    public ICommand KnownListCommand { get; }
     public string Summary
     {
         get

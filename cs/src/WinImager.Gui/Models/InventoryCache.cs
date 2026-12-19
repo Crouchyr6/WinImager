@@ -5,13 +5,18 @@ using System.Text.Json.Nodes;
 
 namespace WinImager.Gui.Models;
 
-/// <summary>Zwischenspeicher für das ISO-Inventar. Der Schlüssel ändert sich mit ISO (Pfad, Größe, Datum), Edition und Programmversion.
+/// <summary>Zwischenspeicher für das ISO-Inventar. Schlüssel je ISO-Datei (schnell, ohne Einhängen) und je Windows-Build (gilt auch für neu heruntergeladene ISOs).
 /// Lese- und Schreibfehler sind nie ein Abbruchgrund: dann wird eben neu gelesen.</summary>
 public static class InventoryCache
 {
-    public static string Key(string isoPath, long size, DateTime lastWriteUtc, string edition, string version)
+    public static string Key(string isoPath, long size, DateTime lastWriteUtc, string edition)
+        => Hash(string.Join("|", isoPath.ToUpperInvariant(), size, lastWriteUtc.Ticks, edition));
+
+    public static string BuildKey(int build, string editionId, IEnumerable<string> languages)
+        => Hash(string.Join("|", "build", build, editionId.ToUpperInvariant(), string.Join(",", languages.Select(l => l.ToUpperInvariant()).OrderBy(l => l, StringComparer.Ordinal))));
+
+    static string Hash(string text)
     {
-        var text = string.Join("|", isoPath.ToUpperInvariant(), size, lastWriteUtc.Ticks, edition, version);
         return Convert.ToHexString(SHA256.HashData(Encoding.UTF8.GetBytes(text)));
     }
 

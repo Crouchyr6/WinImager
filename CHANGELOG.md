@@ -5,6 +5,15 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.0.6] – 2026-12-19
+
+### Hinzugefügt
+- Mitgelieferte Liste der Apps, Features und Funktionen (Windows 11 Pro, Build 26300, de-DE): Knopf *Aus mitgelieferter Liste wählen…*, ohne ISO und ohne Wartezeit. *Inventar aus ISO lesen* nutzt sie für passende ISOs ebenfalls.
+
+### Geändert
+- Das gelesene Inventar gilt jetzt je Windows-Build, Edition und Sprache (auch für neu heruntergeladene ISOs) und bleibt bei Programm-Updates erhalten.
+- Einhängen ohne `/Optimize` (war in der Praxis nicht schneller).
+
 ## [1.0.5] – 2026-12-19
 
 ### Geändert
@@ -55,7 +64,8 @@ Erste öffentliche Version.
 - Optionaler Hyper-V-Smoke-Test der fertigen ISO.
 - Installer (Inno Setup) und portable ZIP, Update-Prüfung mit SHA-256-Prüfung des Installers, Logo.
 
-[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.5...HEAD
+[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.6...HEAD
+[1.0.6]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.6
 [1.0.5]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.5
 [1.0.4]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.4
 [1.0.3]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.3

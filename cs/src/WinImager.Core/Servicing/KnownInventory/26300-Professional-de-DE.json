@@ -1,0 +1,2817 @@
+{
+ "build": 26300,
+ "editionId": "Professional",
+ "language": "de-DE",
+ "edition": "Windows 11 Pro",
+ "apps": [
+  {
+   "name": "Clipchamp.Clipchamp"
+  },
+  {
+   "name": "Microsoft.ApplicationCompatibilityEnhancements"
+  },
+  {
+   "name": "Microsoft.AV1VideoExtension"
+  },
+  {
+   "name": "Microsoft.AVCEncoderVideoExtension"
+  },
+  {
+   "name": "Microsoft.BingNews"
+  },
+  {
+   "name": "Microsoft.BingSearch"
+  },
+  {
+   "name": "Microsoft.BingWeather"
+  },
+  {
+   "name": "Microsoft.DesktopAppInstaller"
+  },
+  {
+   "name": "Microsoft.GamingApp"
+  },
+  {
+   "name": "Microsoft.GetHelp"
+  },
+  {
+   "name": "Microsoft.HEIFImageExtension"
+  },
+  {
+   "name": "Microsoft.HEVCVideoExtension"
+  },
+  {
+   "name": "Microsoft.MicrosoftOfficeHub"
+  },
+  {
+   "name": "Microsoft.MicrosoftSolitaireCollection"
+  },
+  {
+   "name": "Microsoft.MicrosoftStickyNotes"
+  },
+  {
+   "name": "Microsoft.MPEG2VideoExtension"
+  },
+  {
+   "name": "Microsoft.OutlookForWindows"
+  },
+  {
+   "name": "Microsoft.Paint"
+  },
+  {
+   "name": "Microsoft.PowerAutomateDesktop"
+  },
+  {
+   "name": "Microsoft.RawImageExtension"
+  },
+  {
+   "name": "Microsoft.ScreenSketch"
+  },
+  {
+   "name": "Microsoft.SecHealthUI"
+  },
+  {
+   "name": "Microsoft.StorePurchaseApp"
+  },
+  {
+   "name": "Microsoft.Todos"
+  },
+  {
+   "name": "Microsoft.VP9VideoExtensions"
+  },
+  {
+   "name": "Microsoft.WebMediaExtensions"
+  },
+  {
+   "name": "Microsoft.WebpImageExtension"
+  },
+  {
+   "name": "Microsoft.Windows.DevHome"
+  },
+  {
+   "name": "Microsoft.Windows.Photos"
+  },
+  {
+   "name": "Microsoft.WindowsAlarms"
+  },
+  {
+   "name": "Microsoft.WindowsCalculator"
+  },
+  {
+   "name": "Microsoft.WindowsCamera"
+  },
+  {
+   "name": "Microsoft.WindowsFeedbackHub"
+  },
+  {
+   "name": "Microsoft.WindowsNotepad"
+  },
+  {
+   "name": "Microsoft.WindowsSoundRecorder"
+  },
+  {
+   "name": "Microsoft.WindowsStore"
+  },
+  {
+   "name": "Microsoft.WindowsTerminal"
+  },
+  {
+   "name": "Microsoft.Xbox.TCUI"
+  },
+  {
+   "name": "Microsoft.XboxGamingOverlay"
+  },
+  {
+   "name": "Microsoft.XboxIdentityProvider"
+  },
+  {
+   "name": "Microsoft.XboxSpeechToTextOverlay"
+  },
+  {
+   "name": "Microsoft.YourPhone"
+  },
+  {
+   "name": "Microsoft.ZuneMusic"
+  },
+  {
+   "name": "MicrosoftCorporationII.QuickAssist"
+  },
+  {
+   "name": "MicrosoftWindows.Client.WebExperience"
+  },
+  {
+   "name": "MicrosoftWindows.CrossDevice"
+  },
+  {
+   "name": "MSTeams"
+  }
+ ],
+ "features": [
+  {
+   "name": "Printing-XPSServices-Features",
+   "state": "Disabled"
+  },
+  {
+   "name": "TelnetClient",
+   "state": "Disabled"
+  },
+  {
+   "name": "TFTP",
+   "state": "Disabled"
+  },
+  {
+   "name": "TIFFIFilter",
+   "state": "Disabled"
+  },
+  {
+   "name": "VirtualMachinePlatform",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-ProjFS",
+   "state": "Disabled"
+  },
+  {
+   "name": "SimpleTCP",
+   "state": "Disabled"
+  },
+  {
+   "name": "WorkFolders-Client",
+   "state": "Enabled"
+  },
+  {
+   "name": "NetFx3",
+   "state": "Disabled with Payload Removed"
+  },
+  {
+   "name": "WCF-HTTP-Activation",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-NonHTTP-Activation",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WebServerRole",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WebServer",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-CommonHttpFeatures",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpErrors",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpRedirect",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ApplicationDevelopment",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-Security",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-RequestFiltering",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-NetFxExtensibility",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-NetFxExtensibility45",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HealthAndDiagnostics",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpLogging",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-LoggingLibraries",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-RequestMonitor",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpTracing",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-URLAuthorization",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-IPSecurity",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-Performance",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpCompressionDynamic",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WebServerManagementTools",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ManagementScriptingTools",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-IIS6ManagementCompatibility",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-Metabase",
+   "state": "Disabled"
+  },
+  {
+   "name": "WAS-WindowsActivationService",
+   "state": "Disabled"
+  },
+  {
+   "name": "WAS-ProcessModel",
+   "state": "Disabled"
+  },
+  {
+   "name": "WAS-NetFxEnvironment",
+   "state": "Disabled"
+  },
+  {
+   "name": "WAS-ConfigurationAPI",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HostableWebCore",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-Services45",
+   "state": "Enabled"
+  },
+  {
+   "name": "WCF-HTTP-Activation45",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-TCP-Activation45",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-Pipe-Activation45",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-MSMQ-Activation45",
+   "state": "Disabled"
+  },
+  {
+   "name": "WCF-TCP-PortSharing45",
+   "state": "Enabled"
+  },
+  {
+   "name": "IIS-StaticContent",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-DefaultDocument",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-DirectoryBrowsing",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WebDAV",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WebSockets",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ApplicationInit",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ISAPIFilter",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ISAPIExtensions",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ASPNET",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ASPNET45",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ASP",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-CGI",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ServerSideIncludes",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-CustomLogging",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-BasicAuthentication",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-HttpCompressionStatic",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ManagementConsole",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ManagementService",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WMICompatibility",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-LegacyScripts",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-FTPServer",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-FTPSvc",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-FTPExtensibility",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-Container",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-DCOMProxy",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-Server",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-ADIntegration",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-HTTP",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-Multicast",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSMQ-Triggers",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-CertProvider",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-WindowsAuthentication",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-DigestAuthentication",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ClientCertificateMappingAuthentication",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-IISCertificateMappingAuthentication",
+   "state": "Disabled"
+  },
+  {
+   "name": "IIS-ODBCLogging",
+   "state": "Disabled"
+  },
+  {
+   "name": "SMB1Protocol-Deprecation",
+   "state": "Disabled"
+  },
+  {
+   "name": "MediaPlayback",
+   "state": "Enabled"
+  },
+  {
+   "name": "WindowsMediaPlayer",
+   "state": "Enabled"
+  },
+  {
+   "name": "DirectoryServices-ADAM-Client",
+   "state": "Disabled"
+  },
+  {
+   "name": "SmbDirect",
+   "state": "Enabled"
+  },
+  {
+   "name": "AppServerClient",
+   "state": "Disabled"
+  },
+  {
+   "name": "Printing-PrintToPDFServices-Features",
+   "state": "Enabled"
+  },
+  {
+   "name": "Recall",
+   "state": "Disabled"
+  },
+  {
+   "name": "Windows-Defender-Default-Definitions",
+   "state": "Enabled"
+  },
+  {
+   "name": "SearchEngine-Client-Package",
+   "state": "Enabled"
+  },
+  {
+   "name": "Sysmon",
+   "state": "Disabled"
+  },
+  {
+   "name": "Sysmon-Service",
+   "state": "Disabled"
+  },
+  {
+   "name": "HypervisorPlatform",
+   "state": "Disabled"
+  },
+  {
+   "name": "Windows-Identity-Foundation",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Windows-Subsystem-Linux",
+   "state": "Disabled"
+  },
+  {
+   "name": "LegacyComponents",
+   "state": "Disabled"
+  },
+  {
+   "name": "DirectPlay",
+   "state": "Disabled"
+  },
+  {
+   "name": "Printing-Foundation-Features",
+   "state": "Enabled"
+  },
+  {
+   "name": "Printing-Foundation-InternetPrinting-Client",
+   "state": "Enabled"
+  },
+  {
+   "name": "Printing-Foundation-LPDPrintService",
+   "state": "Disabled"
+  },
+  {
+   "name": "Printing-Foundation-LPRPortMonitor",
+   "state": "Disabled"
+  },
+  {
+   "name": "MSRDC-Infrastructure",
+   "state": "Enabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-All",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-Tools-All",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-Management-PowerShell",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-Hypervisor",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-Services",
+   "state": "Disabled"
+  },
+  {
+   "name": "Microsoft-Hyper-V-Management-Clients",
+   "state": "Disabled"
+  },
+  {
+   "name": "HostGuardian",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-DeviceLockdown",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-EmbeddedShellLauncher",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-EmbeddedBootExp",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-EmbeddedLogon",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-KeyboardFilter",
+   "state": "Disabled"
+  },
+  {
+   "name": "Client-UnifiedWriteFilter",
+   "state": "Disabled"
+  },
+  {
+   "name": "Containers-DisposableClientVM",
+   "state": "Disabled"
+  },
+  {
+   "name": "Containers-Server-For-Application-Guard",
+   "state": "Disabled"
+  },
+  {
+   "name": "HyperV-KernelInt-VirtualDevice",
+   "state": "Disabled"
+  },
+  {
+   "name": "HyperV-Guest-KernelInt",
+   "state": "Disabled"
+  },
+  {
+   "name": "DataCenterBridging",
+   "state": "Disabled"
+  },
+  {
+   "name": "NetFx4-AdvSrvs",
+   "state": "Enabled"
+  },
+  {
+   "name": "NetFx4Extended-ASPNET45",
+   "state": "Disabled"
+  },
+  {
+   "name": "ServicesForNFS-ClientOnly",
+   "state": "Disabled"
+  },
+  {
+   "name": "ClientForNFS-Infrastructure",
+   "state": "Disabled"
+  },
+  {
+   "name": "NFS-Administration",
+   "state": "Disabled"
+  },
+  {
+   "name": "Containers",
+   "state": "Disabled"
+  },
+  {
+   "name": "Containers-HNS",
+   "state": "Disabled"
+  },
+  {
+   "name": "Containers-SDN",
+   "state": "Disabled"
+  },
+  {
+   "name": "SMB1Protocol",
+   "state": "Disabled"
+  },
+  {
+   "name": "SMB1Protocol-Client",
+   "state": "Disabled"
+  },
+  {
+   "name": "SMB1Protocol-Server",
+   "state": "Disabled"
+  },
+  {
+   "name": "MultiPoint-Connector",
+   "state": "Disabled"
+  },
+  {
+   "name": "MultiPoint-Connector-Services",
+   "state": "Disabled"
+  },
+  {
+   "name": "MultiPoint-Tools",
+   "state": "Disabled"
+  }
+ ],
+ "capabilities": [
+  {
+   "name": "Accessibility.Braille",
+   "identity": "Accessibility.Braille~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "App.StepsRecorder",
+   "identity": "App.StepsRecorder~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "App.WirelessDisplay.Connect",
+   "identity": "App.WirelessDisplay.Connect~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "AzureArcSetup",
+   "identity": "AzureArcSetup~~~~",
+   "state": "Not Present"
+  },
+  {
+   "name": "Browser.InternetExplorer",
+   "identity": "Browser.InternetExplorer~~~~0.0.11.0",
+   "state": "Installed"
+  },
+  {
+   "name": "DirectX.Configuration.Database",
+   "identity": "DirectX.Configuration.Database~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Hello.Face.20134",
+   "identity": "Hello.Face.20134~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.Basic~~~af-ZA~0.0.1.0",
+   "identity": "Language.Basic~~~af-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~am-ET~0.0.1.0",
+   "identity": "Language.Basic~~~am-ET~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ar-SA~0.0.1.0",
+   "identity": "Language.Basic~~~ar-SA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~as-IN~0.0.1.0",
+   "identity": "Language.Basic~~~as-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~az-LATN-AZ~0.0.1.0",
+   "identity": "Language.Basic~~~az-LATN-AZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ba-RU~0.0.1.0",
+   "identity": "Language.Basic~~~ba-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~be-BY~0.0.1.0",
+   "identity": "Language.Basic~~~be-BY~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~bg-BG~0.0.1.0",
+   "identity": "Language.Basic~~~bg-BG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~bn-BD~0.0.1.0",
+   "identity": "Language.Basic~~~bn-BD~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~bn-IN~0.0.1.0",
+   "identity": "Language.Basic~~~bn-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~br-FR~0.0.1.0",
+   "identity": "Language.Basic~~~br-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~bs-LATN-BA~0.0.1.0",
+   "identity": "Language.Basic~~~bs-LATN-BA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ca-ES~0.0.1.0",
+   "identity": "Language.Basic~~~ca-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~cs-CZ~0.0.1.0",
+   "identity": "Language.Basic~~~cs-CZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~cy-GB~0.0.1.0",
+   "identity": "Language.Basic~~~cy-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~da-DK~0.0.1.0",
+   "identity": "Language.Basic~~~da-DK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~de-CH~0.0.1.0",
+   "identity": "Language.Basic~~~de-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~de-DE~0.0.1.0",
+   "identity": "Language.Basic~~~de-DE~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.Basic~~~el-GR~0.0.1.0",
+   "identity": "Language.Basic~~~el-GR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~en-AU~0.0.1.0",
+   "identity": "Language.Basic~~~en-AU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~en-CA~0.0.1.0",
+   "identity": "Language.Basic~~~en-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~en-GB~0.0.1.0",
+   "identity": "Language.Basic~~~en-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~en-IN~0.0.1.0",
+   "identity": "Language.Basic~~~en-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~en-US~0.0.1.0",
+   "identity": "Language.Basic~~~en-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~es-ES~0.0.1.0",
+   "identity": "Language.Basic~~~es-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~es-MX~0.0.1.0",
+   "identity": "Language.Basic~~~es-MX~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~es-US~0.0.1.0",
+   "identity": "Language.Basic~~~es-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~et-EE~0.0.1.0",
+   "identity": "Language.Basic~~~et-EE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~eu-ES~0.0.1.0",
+   "identity": "Language.Basic~~~eu-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fa-IR~0.0.1.0",
+   "identity": "Language.Basic~~~fa-IR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fi-FI~0.0.1.0",
+   "identity": "Language.Basic~~~fi-FI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fil-PH~0.0.1.0",
+   "identity": "Language.Basic~~~fil-PH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fo-FO~0.0.1.0",
+   "identity": "Language.Basic~~~fo-FO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fr-BE~0.0.1.0",
+   "identity": "Language.Basic~~~fr-BE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fr-CA~0.0.1.0",
+   "identity": "Language.Basic~~~fr-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fr-CH~0.0.1.0",
+   "identity": "Language.Basic~~~fr-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~fr-FR~0.0.1.0",
+   "identity": "Language.Basic~~~fr-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ga-IE~0.0.1.0",
+   "identity": "Language.Basic~~~ga-IE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~gd-GB~0.0.1.0",
+   "identity": "Language.Basic~~~gd-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~gl-ES~0.0.1.0",
+   "identity": "Language.Basic~~~gl-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~gu-IN~0.0.1.0",
+   "identity": "Language.Basic~~~gu-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ha-LATN-NG~0.0.1.0",
+   "identity": "Language.Basic~~~ha-LATN-NG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~haw-US~0.0.1.0",
+   "identity": "Language.Basic~~~haw-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~he-IL~0.0.1.0",
+   "identity": "Language.Basic~~~he-IL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~hi-IN~0.0.1.0",
+   "identity": "Language.Basic~~~hi-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~hr-HR~0.0.1.0",
+   "identity": "Language.Basic~~~hr-HR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~hu-HU~0.0.1.0",
+   "identity": "Language.Basic~~~hu-HU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~hy-AM~0.0.1.0",
+   "identity": "Language.Basic~~~hy-AM~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~id-ID~0.0.1.0",
+   "identity": "Language.Basic~~~id-ID~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ig-NG~0.0.1.0",
+   "identity": "Language.Basic~~~ig-NG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~is-IS~0.0.1.0",
+   "identity": "Language.Basic~~~is-IS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~it-IT~0.0.1.0",
+   "identity": "Language.Basic~~~it-IT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ja-JP~0.0.1.0",
+   "identity": "Language.Basic~~~ja-JP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ka-GE~0.0.1.0",
+   "identity": "Language.Basic~~~ka-GE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~kk-KZ~0.0.1.0",
+   "identity": "Language.Basic~~~kk-KZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~kl-GL~0.0.1.0",
+   "identity": "Language.Basic~~~kl-GL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~km-KH~0.0.1.0",
+   "identity": "Language.Basic~~~km-KH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~kn-IN~0.0.1.0",
+   "identity": "Language.Basic~~~kn-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ko-KR~0.0.1.0",
+   "identity": "Language.Basic~~~ko-KR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~kok-DEVA-IN~0.0.1.0",
+   "identity": "Language.Basic~~~kok-DEVA-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ky-KG~0.0.1.0",
+   "identity": "Language.Basic~~~ky-KG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~lb-LU~0.0.1.0",
+   "identity": "Language.Basic~~~lb-LU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~lo-LA~0.0.1.0",
+   "identity": "Language.Basic~~~lo-LA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~lt-LT~0.0.1.0",
+   "identity": "Language.Basic~~~lt-LT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~lv-LV~0.0.1.0",
+   "identity": "Language.Basic~~~lv-LV~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~mi-NZ~0.0.1.0",
+   "identity": "Language.Basic~~~mi-NZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~mk-MK~0.0.1.0",
+   "identity": "Language.Basic~~~mk-MK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ml-IN~0.0.1.0",
+   "identity": "Language.Basic~~~ml-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~mn-MN~0.0.1.0",
+   "identity": "Language.Basic~~~mn-MN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~mr-IN~0.0.1.0",
+   "identity": "Language.Basic~~~mr-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ms-BN~0.0.1.0",
+   "identity": "Language.Basic~~~ms-BN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ms-MY~0.0.1.0",
+   "identity": "Language.Basic~~~ms-MY~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~mt-MT~0.0.1.0",
+   "identity": "Language.Basic~~~mt-MT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~my-MM~0.0.1.0",
+   "identity": "Language.Basic~~~my-MM~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~nb-NO~0.0.1.0",
+   "identity": "Language.Basic~~~nb-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ne-NP~0.0.1.0",
+   "identity": "Language.Basic~~~ne-NP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~nl-NL~0.0.1.0",
+   "identity": "Language.Basic~~~nl-NL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~nn-NO~0.0.1.0",
+   "identity": "Language.Basic~~~nn-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~nso-ZA~0.0.1.0",
+   "identity": "Language.Basic~~~nso-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~or-IN~0.0.1.0",
+   "identity": "Language.Basic~~~or-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~pa-ARAB-PK~0.0.1.0",
+   "identity": "Language.Basic~~~pa-ARAB-PK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~pa-IN~0.0.1.0",
+   "identity": "Language.Basic~~~pa-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~pl-PL~0.0.1.0",
+   "identity": "Language.Basic~~~pl-PL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ps-AF~0.0.1.0",
+   "identity": "Language.Basic~~~ps-AF~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~pt-BR~0.0.1.0",
+   "identity": "Language.Basic~~~pt-BR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~pt-PT~0.0.1.0",
+   "identity": "Language.Basic~~~pt-PT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~quc-LATN-GT~0.0.1.0",
+   "identity": "Language.Basic~~~quc-LATN-GT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~quz-LATN-BO~0.0.1.0",
+   "identity": "Language.Basic~~~quz-LATN-BO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~rm-CH~0.0.1.0",
+   "identity": "Language.Basic~~~rm-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ro-RO~0.0.1.0",
+   "identity": "Language.Basic~~~ro-RO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ru-RU~0.0.1.0",
+   "identity": "Language.Basic~~~ru-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~rw-RW~0.0.1.0",
+   "identity": "Language.Basic~~~rw-RW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sah-RU~0.0.1.0",
+   "identity": "Language.Basic~~~sah-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sd-ARAB-PK~0.0.1.0",
+   "identity": "Language.Basic~~~sd-ARAB-PK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~si-LK~0.0.1.0",
+   "identity": "Language.Basic~~~si-LK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sk-SK~0.0.1.0",
+   "identity": "Language.Basic~~~sk-SK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sl-SI~0.0.1.0",
+   "identity": "Language.Basic~~~sl-SI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~so-SO~0.0.1.0",
+   "identity": "Language.Basic~~~so-SO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sq-AL~0.0.1.0",
+   "identity": "Language.Basic~~~sq-AL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sr-CYRL-RS~0.0.1.0",
+   "identity": "Language.Basic~~~sr-CYRL-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sr-LATN-RS~0.0.1.0",
+   "identity": "Language.Basic~~~sr-LATN-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sv-SE~0.0.1.0",
+   "identity": "Language.Basic~~~sv-SE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~sw-KE~0.0.1.0",
+   "identity": "Language.Basic~~~sw-KE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ta-IN~0.0.1.0",
+   "identity": "Language.Basic~~~ta-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~te-IN~0.0.1.0",
+   "identity": "Language.Basic~~~te-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~tg-CYRL-TJ~0.0.1.0",
+   "identity": "Language.Basic~~~tg-CYRL-TJ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~th-TH~0.0.1.0",
+   "identity": "Language.Basic~~~th-TH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~tk-TM~0.0.1.0",
+   "identity": "Language.Basic~~~tk-TM~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~tn-ZA~0.0.1.0",
+   "identity": "Language.Basic~~~tn-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~tr-TR~0.0.1.0",
+   "identity": "Language.Basic~~~tr-TR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~tt-RU~0.0.1.0",
+   "identity": "Language.Basic~~~tt-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ug-CN~0.0.1.0",
+   "identity": "Language.Basic~~~ug-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~uk-UA~0.0.1.0",
+   "identity": "Language.Basic~~~uk-UA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~ur-PK~0.0.1.0",
+   "identity": "Language.Basic~~~ur-PK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~uz-LATN-UZ~0.0.1.0",
+   "identity": "Language.Basic~~~uz-LATN-UZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~vi-VN~0.0.1.0",
+   "identity": "Language.Basic~~~vi-VN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~wo-SN~0.0.1.0",
+   "identity": "Language.Basic~~~wo-SN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~xh-ZA~0.0.1.0",
+   "identity": "Language.Basic~~~xh-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~yo-NG~0.0.1.0",
+   "identity": "Language.Basic~~~yo-NG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~zh-CN~0.0.1.0",
+   "identity": "Language.Basic~~~zh-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~zh-HK~0.0.1.0",
+   "identity": "Language.Basic~~~zh-HK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~zh-TW~0.0.1.0",
+   "identity": "Language.Basic~~~zh-TW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Basic~~~zu-ZA~0.0.1.0",
+   "identity": "Language.Basic~~~zu-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Arab~~~und-ARAB~0.0.1.0",
+   "identity": "Language.Fonts.Arab~~~und-ARAB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Beng~~~und-BENG~0.0.1.0",
+   "identity": "Language.Fonts.Beng~~~und-BENG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Cans~~~und-CANS~0.0.1.0",
+   "identity": "Language.Fonts.Cans~~~und-CANS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Cher~~~und-CHER~0.0.1.0",
+   "identity": "Language.Fonts.Cher~~~und-CHER~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Deva~~~und-DEVA~0.0.1.0",
+   "identity": "Language.Fonts.Deva~~~und-DEVA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Ethi~~~und-ETHI~0.0.1.0",
+   "identity": "Language.Fonts.Ethi~~~und-ETHI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Gujr~~~und-GUJR~0.0.1.0",
+   "identity": "Language.Fonts.Gujr~~~und-GUJR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Guru~~~und-GURU~0.0.1.0",
+   "identity": "Language.Fonts.Guru~~~und-GURU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Hans~~~und-HANS~0.0.1.0",
+   "identity": "Language.Fonts.Hans~~~und-HANS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Hant~~~und-HANT~0.0.1.0",
+   "identity": "Language.Fonts.Hant~~~und-HANT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Hebr~~~und-HEBR~0.0.1.0",
+   "identity": "Language.Fonts.Hebr~~~und-HEBR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Jpan~~~und-JPAN~0.0.1.0",
+   "identity": "Language.Fonts.Jpan~~~und-JPAN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Khmr~~~und-KHMR~0.0.1.0",
+   "identity": "Language.Fonts.Khmr~~~und-KHMR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Knda~~~und-KNDA~0.0.1.0",
+   "identity": "Language.Fonts.Knda~~~und-KNDA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Kore~~~und-KORE~0.0.1.0",
+   "identity": "Language.Fonts.Kore~~~und-KORE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Laoo~~~und-LAOO~0.0.1.0",
+   "identity": "Language.Fonts.Laoo~~~und-LAOO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Mlym~~~und-MLYM~0.0.1.0",
+   "identity": "Language.Fonts.Mlym~~~und-MLYM~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Orya~~~und-ORYA~0.0.1.0",
+   "identity": "Language.Fonts.Orya~~~und-ORYA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.PanEuropeanSupplementalFonts",
+   "identity": "Language.Fonts.PanEuropeanSupplementalFonts~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Sinh~~~und-SINH~0.0.1.0",
+   "identity": "Language.Fonts.Sinh~~~und-SINH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Syrc~~~und-SYRC~0.0.1.0",
+   "identity": "Language.Fonts.Syrc~~~und-SYRC~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Taml~~~und-TAML~0.0.1.0",
+   "identity": "Language.Fonts.Taml~~~und-TAML~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Telu~~~und-TELU~0.0.1.0",
+   "identity": "Language.Fonts.Telu~~~und-TELU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Fonts.Thai~~~und-THAI~0.0.1.0",
+   "identity": "Language.Fonts.Thai~~~und-THAI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~af-ZA~0.0.1.0",
+   "identity": "Language.Handwriting~~~af-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ar-EG~0.0.1.0",
+   "identity": "Language.Handwriting~~~ar-EG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~as-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~as-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~az-LATN-AZ~0.0.1.0",
+   "identity": "Language.Handwriting~~~az-LATN-AZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~be-BY~0.0.1.0",
+   "identity": "Language.Handwriting~~~be-BY~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~bg-BG~0.0.1.0",
+   "identity": "Language.Handwriting~~~bg-BG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~bn-BD~0.0.1.0",
+   "identity": "Language.Handwriting~~~bn-BD~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~bn-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~bn-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~br-FR~0.0.1.0",
+   "identity": "Language.Handwriting~~~br-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~bs-LATN-BA~0.0.1.0",
+   "identity": "Language.Handwriting~~~bs-LATN-BA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ca-ES~0.0.1.0",
+   "identity": "Language.Handwriting~~~ca-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~co-FR~0.0.1.0",
+   "identity": "Language.Handwriting~~~co-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~cs-CZ~0.0.1.0",
+   "identity": "Language.Handwriting~~~cs-CZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~cy-GB~0.0.1.0",
+   "identity": "Language.Handwriting~~~cy-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~da-DK~0.0.1.0",
+   "identity": "Language.Handwriting~~~da-DK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~de-DE~0.0.1.0",
+   "identity": "Language.Handwriting~~~de-DE~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.Handwriting~~~el-GR~0.0.1.0",
+   "identity": "Language.Handwriting~~~el-GR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~en-GB~0.0.1.0",
+   "identity": "Language.Handwriting~~~en-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~en-US~0.0.1.0",
+   "identity": "Language.Handwriting~~~en-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~es-ES~0.0.1.0",
+   "identity": "Language.Handwriting~~~es-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~es-MX~0.0.1.0",
+   "identity": "Language.Handwriting~~~es-MX~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~et-EE~0.0.1.0",
+   "identity": "Language.Handwriting~~~et-EE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~eu-ES~0.0.1.0",
+   "identity": "Language.Handwriting~~~eu-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~fi-FI~0.0.1.0",
+   "identity": "Language.Handwriting~~~fi-FI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~fil-PH~0.0.1.0",
+   "identity": "Language.Handwriting~~~fil-PH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~fj-FJ~0.0.1.0",
+   "identity": "Language.Handwriting~~~fj-FJ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~fr-FR~0.0.1.0",
+   "identity": "Language.Handwriting~~~fr-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ga-IE~0.0.1.0",
+   "identity": "Language.Handwriting~~~ga-IE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~gd-GB~0.0.1.0",
+   "identity": "Language.Handwriting~~~gd-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~gl-ES~0.0.1.0",
+   "identity": "Language.Handwriting~~~gl-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~haw-US~0.0.1.0",
+   "identity": "Language.Handwriting~~~haw-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~he-IL~0.0.1.0",
+   "identity": "Language.Handwriting~~~he-IL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~hi-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~hi-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~hr-HR~0.0.1.0",
+   "identity": "Language.Handwriting~~~hr-HR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~hu-HU~0.0.1.0",
+   "identity": "Language.Handwriting~~~hu-HU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~id-ID~0.0.1.0",
+   "identity": "Language.Handwriting~~~id-ID~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~is-IS~0.0.1.0",
+   "identity": "Language.Handwriting~~~is-IS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~it-IT~0.0.1.0",
+   "identity": "Language.Handwriting~~~it-IT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ja-JP~0.0.1.0",
+   "identity": "Language.Handwriting~~~ja-JP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~jv-LATN-ID~0.0.1.0",
+   "identity": "Language.Handwriting~~~jv-LATN-ID~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ki-KE~0.0.1.0",
+   "identity": "Language.Handwriting~~~ki-KE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~kl-GL~0.0.1.0",
+   "identity": "Language.Handwriting~~~kl-GL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~kn-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~kn-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ko-KR~0.0.1.0",
+   "identity": "Language.Handwriting~~~ko-KR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~lb-LU~0.0.1.0",
+   "identity": "Language.Handwriting~~~lb-LU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~lt-LT~0.0.1.0",
+   "identity": "Language.Handwriting~~~lt-LT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~lv-LV~0.0.1.0",
+   "identity": "Language.Handwriting~~~lv-LV~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~mg-MG~0.0.1.0",
+   "identity": "Language.Handwriting~~~mg-MG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~mi-NZ~0.0.1.0",
+   "identity": "Language.Handwriting~~~mi-NZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ms-BN~0.0.1.0",
+   "identity": "Language.Handwriting~~~ms-BN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ms-MY~0.0.1.0",
+   "identity": "Language.Handwriting~~~ms-MY~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~nb-NO~0.0.1.0",
+   "identity": "Language.Handwriting~~~nb-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~nl-NL~0.0.1.0",
+   "identity": "Language.Handwriting~~~nl-NL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~nn-NO~0.0.1.0",
+   "identity": "Language.Handwriting~~~nn-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~nso-ZA~0.0.1.0",
+   "identity": "Language.Handwriting~~~nso-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~oc-FR~0.0.1.0",
+   "identity": "Language.Handwriting~~~oc-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~pl-PL~0.0.1.0",
+   "identity": "Language.Handwriting~~~pl-PL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~pt-BR~0.0.1.0",
+   "identity": "Language.Handwriting~~~pt-BR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~pt-PT~0.0.1.0",
+   "identity": "Language.Handwriting~~~pt-PT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~quz-BO~0.0.1.0",
+   "identity": "Language.Handwriting~~~quz-BO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~rm-CH~0.0.1.0",
+   "identity": "Language.Handwriting~~~rm-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ro-RO~0.0.1.0",
+   "identity": "Language.Handwriting~~~ro-RO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ru-RU~0.0.1.0",
+   "identity": "Language.Handwriting~~~ru-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~rw-RW~0.0.1.0",
+   "identity": "Language.Handwriting~~~rw-RW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sco-LATN~0.0.1.0",
+   "identity": "Language.Handwriting~~~sco-LATN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sk-SK~0.0.1.0",
+   "identity": "Language.Handwriting~~~sk-SK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sl-SI~0.0.1.0",
+   "identity": "Language.Handwriting~~~sl-SI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sn-LATN~0.0.1.0",
+   "identity": "Language.Handwriting~~~sn-LATN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~so-SO~0.0.1.0",
+   "identity": "Language.Handwriting~~~so-SO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sq-AL~0.0.1.0",
+   "identity": "Language.Handwriting~~~sq-AL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sr-CYRL-RS~0.0.1.0",
+   "identity": "Language.Handwriting~~~sr-CYRL-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sr-LATN-RS~0.0.1.0",
+   "identity": "Language.Handwriting~~~sr-LATN-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sv-SE~0.0.1.0",
+   "identity": "Language.Handwriting~~~sv-SE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~sw-KE~0.0.1.0",
+   "identity": "Language.Handwriting~~~sw-KE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~ta-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~ta-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~te-IN~0.0.1.0",
+   "identity": "Language.Handwriting~~~te-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~th-TH~0.0.1.0",
+   "identity": "Language.Handwriting~~~th-TH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~tk-TM~0.0.1.0",
+   "identity": "Language.Handwriting~~~tk-TM~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~tn-ZA~0.0.1.0",
+   "identity": "Language.Handwriting~~~tn-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~tr-TR~0.0.1.0",
+   "identity": "Language.Handwriting~~~tr-TR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~uk-UA~0.0.1.0",
+   "identity": "Language.Handwriting~~~uk-UA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~uz-LATN-UZ~0.0.1.0",
+   "identity": "Language.Handwriting~~~uz-LATN-UZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~vi-VN~0.0.1.0",
+   "identity": "Language.Handwriting~~~vi-VN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~wo-SN~0.0.1.0",
+   "identity": "Language.Handwriting~~~wo-SN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~xh-ZA~0.0.1.0",
+   "identity": "Language.Handwriting~~~xh-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~zh-CN~0.0.1.0",
+   "identity": "Language.Handwriting~~~zh-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~zh-HK~0.0.1.0",
+   "identity": "Language.Handwriting~~~zh-HK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~zh-TW~0.0.1.0",
+   "identity": "Language.Handwriting~~~zh-TW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Handwriting~~~zu-ZA~0.0.1.0",
+   "identity": "Language.Handwriting~~~zu-ZA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~ar-SA~0.0.1.0",
+   "identity": "Language.OCR~~~ar-SA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~bg-BG~0.0.1.0",
+   "identity": "Language.OCR~~~bg-BG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~bs-LATN-BA~0.0.1.0",
+   "identity": "Language.OCR~~~bs-LATN-BA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~cs-CZ~0.0.1.0",
+   "identity": "Language.OCR~~~cs-CZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~da-DK~0.0.1.0",
+   "identity": "Language.OCR~~~da-DK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~de-DE~0.0.1.0",
+   "identity": "Language.OCR~~~de-DE~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.OCR~~~el-GR~0.0.1.0",
+   "identity": "Language.OCR~~~el-GR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~en-GB~0.0.1.0",
+   "identity": "Language.OCR~~~en-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~en-US~0.0.1.0",
+   "identity": "Language.OCR~~~en-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~es-ES~0.0.1.0",
+   "identity": "Language.OCR~~~es-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~es-MX~0.0.1.0",
+   "identity": "Language.OCR~~~es-MX~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~fi-FI~0.0.1.0",
+   "identity": "Language.OCR~~~fi-FI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~fr-CA~0.0.1.0",
+   "identity": "Language.OCR~~~fr-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~fr-FR~0.0.1.0",
+   "identity": "Language.OCR~~~fr-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~hr-HR~0.0.1.0",
+   "identity": "Language.OCR~~~hr-HR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~hu-HU~0.0.1.0",
+   "identity": "Language.OCR~~~hu-HU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~it-IT~0.0.1.0",
+   "identity": "Language.OCR~~~it-IT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~ja-JP~0.0.1.0",
+   "identity": "Language.OCR~~~ja-JP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~ko-KR~0.0.1.0",
+   "identity": "Language.OCR~~~ko-KR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~nb-NO~0.0.1.0",
+   "identity": "Language.OCR~~~nb-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~nl-NL~0.0.1.0",
+   "identity": "Language.OCR~~~nl-NL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~pl-PL~0.0.1.0",
+   "identity": "Language.OCR~~~pl-PL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~pt-BR~0.0.1.0",
+   "identity": "Language.OCR~~~pt-BR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~pt-PT~0.0.1.0",
+   "identity": "Language.OCR~~~pt-PT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~ro-RO~0.0.1.0",
+   "identity": "Language.OCR~~~ro-RO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~ru-RU~0.0.1.0",
+   "identity": "Language.OCR~~~ru-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~sk-SK~0.0.1.0",
+   "identity": "Language.OCR~~~sk-SK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~sl-SI~0.0.1.0",
+   "identity": "Language.OCR~~~sl-SI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~sr-CYRL-RS~0.0.1.0",
+   "identity": "Language.OCR~~~sr-CYRL-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~sr-LATN-RS~0.0.1.0",
+   "identity": "Language.OCR~~~sr-LATN-RS~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~sv-SE~0.0.1.0",
+   "identity": "Language.OCR~~~sv-SE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~tr-TR~0.0.1.0",
+   "identity": "Language.OCR~~~tr-TR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~zh-CN~0.0.1.0",
+   "identity": "Language.OCR~~~zh-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~zh-HK~0.0.1.0",
+   "identity": "Language.OCR~~~zh-HK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.OCR~~~zh-TW~0.0.1.0",
+   "identity": "Language.OCR~~~zh-TW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~da-DK~0.0.1.0",
+   "identity": "Language.Speech~~~da-DK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~de-DE~0.0.1.0",
+   "identity": "Language.Speech~~~de-DE~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.Speech~~~en-AU~0.0.1.0",
+   "identity": "Language.Speech~~~en-AU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~en-CA~0.0.1.0",
+   "identity": "Language.Speech~~~en-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~en-GB~0.0.1.0",
+   "identity": "Language.Speech~~~en-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~en-IN~0.0.1.0",
+   "identity": "Language.Speech~~~en-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~en-US~0.0.1.0",
+   "identity": "Language.Speech~~~en-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~es-ES~0.0.1.0",
+   "identity": "Language.Speech~~~es-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~es-MX~0.0.1.0",
+   "identity": "Language.Speech~~~es-MX~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~fr-CA~0.0.1.0",
+   "identity": "Language.Speech~~~fr-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~fr-FR~0.0.1.0",
+   "identity": "Language.Speech~~~fr-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~it-IT~0.0.1.0",
+   "identity": "Language.Speech~~~it-IT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~ja-JP~0.0.1.0",
+   "identity": "Language.Speech~~~ja-JP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~pt-BR~0.0.1.0",
+   "identity": "Language.Speech~~~pt-BR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~zh-CN~0.0.1.0",
+   "identity": "Language.Speech~~~zh-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~zh-HK~0.0.1.0",
+   "identity": "Language.Speech~~~zh-HK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.Speech~~~zh-TW~0.0.1.0",
+   "identity": "Language.Speech~~~zh-TW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ar-EG~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ar-EG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ar-SA~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ar-SA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~bg-BG~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~bg-BG~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ca-ES~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ca-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~cs-CZ~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~cs-CZ~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~da-DK~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~da-DK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~de-AT~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~de-AT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~de-CH~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~de-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~de-DE~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~de-DE~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Language.TextToSpeech~~~el-GR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~el-GR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-AU~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-AU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-CA~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-GB~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-GB~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-IE~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-IE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-IN~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~en-US~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~en-US~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~es-ES~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~es-ES~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~es-MX~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~es-MX~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~fi-FI~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~fi-FI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~fr-CA~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~fr-CA~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~fr-CH~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~fr-CH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~fr-FR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~fr-FR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~he-IL~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~he-IL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~hi-IN~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~hi-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~hr-HR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~hr-HR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~hu-HU~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~hu-HU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~id-ID~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~id-ID~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~it-IT~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~it-IT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ja-JP~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ja-JP~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ko-KR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ko-KR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ms-MY~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ms-MY~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~nb-NO~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~nb-NO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~nl-BE~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~nl-BE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~nl-NL~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~nl-NL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~pl-PL~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~pl-PL~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~pt-BR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~pt-BR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~pt-PT~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~pt-PT~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ro-RO~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ro-RO~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ru-RU~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ru-RU~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~sk-SK~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~sk-SK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~sl-SI~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~sl-SI~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~sv-SE~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~sv-SE~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~ta-IN~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~ta-IN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~th-TH~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~th-TH~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~tr-TR~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~tr-TR~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~vi-VN~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~vi-VN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~zh-CN~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~zh-CN~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~zh-HK~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~zh-HK~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Language.TextToSpeech~~~zh-TW~0.0.1.0",
+   "identity": "Language.TextToSpeech~~~zh-TW~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "MathRecognizer",
+   "identity": "MathRecognizer~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Media.WindowsMediaPlayer",
+   "identity": "Media.WindowsMediaPlayer~~~~0.0.12.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Onecore.StorageManagement",
+   "identity": "Microsoft.Onecore.StorageManagement~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Wallpapers.Extended",
+   "identity": "Microsoft.Wallpapers.Extended~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.WebDriver",
+   "identity": "Microsoft.WebDriver~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Console.Legacy",
+   "identity": "Microsoft.Windows.Console.Legacy~~~~",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Ethernet.Client.Intel.E1i68x64",
+   "identity": "Microsoft.Windows.Ethernet.Client.Intel.E1i68x64~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Ethernet.Client.Intel.E2f68",
+   "identity": "Microsoft.Windows.Ethernet.Client.Intel.E2f68~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Ethernet.Client.Realtek.Rtcx21x64",
+   "identity": "Microsoft.Windows.Ethernet.Client.Realtek.Rtcx21x64~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Ethernet.Client.Vmware.Vmxnet3",
+   "identity": "Microsoft.Windows.Ethernet.Client.Vmware.Vmxnet3~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Notepad.System",
+   "identity": "Microsoft.Windows.Notepad.System~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.PowerShell.ISE",
+   "identity": "Microsoft.Windows.PowerShell.ISE~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Sense.Client",
+   "identity": "Microsoft.Windows.Sense.Client~~~~",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.StorageManagement",
+   "identity": "Microsoft.Windows.StorageManagement~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmpciedhd63",
+   "identity": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmpciedhd63~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmwl63al",
+   "identity": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmwl63al~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmwl63a",
+   "identity": "Microsoft.Windows.Wifi.Client.Broadcom.Bcmwl63a~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwbw02",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwbw02~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwew00",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwew00~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwew01",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwew01~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwlv64",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwlv64~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwns64",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwns64~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwsw00",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwsw00~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwtw02",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwtw02~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwtw04",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwtw04~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwtw06",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwtw06~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwtw08",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwtw08~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Intel.Netwtw10",
+   "identity": "Microsoft.Windows.Wifi.Client.Intel.Netwtw10~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Marvel.Mrvlpcie8897",
+   "identity": "Microsoft.Windows.Wifi.Client.Marvel.Mrvlpcie8897~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Qualcomm.Athw8x",
+   "identity": "Microsoft.Windows.Wifi.Client.Qualcomm.Athw8x~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Qualcomm.Athwnx",
+   "identity": "Microsoft.Windows.Wifi.Client.Qualcomm.Athwnx~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Qualcomm.Qcamain10x64",
+   "identity": "Microsoft.Windows.Wifi.Client.Qualcomm.Qcamain10x64~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Ralink.Netr28x",
+   "identity": "Microsoft.Windows.Wifi.Client.Ralink.Netr28x~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtl8187se",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtl8187se~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtl8192se",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtl8192se~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtl819xp",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtl819xp~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtl85n64",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtl85n64~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane01",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane01~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane13",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane13~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane",
+   "identity": "Microsoft.Windows.Wifi.Client.Realtek.Rtwlane~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "Msix.PackagingTool.Driver",
+   "identity": "Msix.PackagingTool.Driver~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "NetFX3",
+   "identity": "NetFX3~~~~",
+   "state": "Not Present"
+  },
+  {
+   "name": "Network.Irda",
+   "identity": "Network.Irda~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "OneCoreUAP.OneSync",
+   "identity": "OneCoreUAP.OneSync~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "OpenSSH.Client",
+   "identity": "OpenSSH.Client~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "OpenSSH.Server",
+   "identity": "OpenSSH.Server~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Print.Fax.Scan",
+   "identity": "Print.Fax.Scan~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Print.Management.Console",
+   "identity": "Print.Management.Console~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "RasCMAK.Client",
+   "identity": "RasCMAK.Client~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "RIP.Listener",
+   "identity": "RIP.Listener~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.ActiveDirectory.DS-LDS.Tools",
+   "identity": "Rsat.ActiveDirectory.DS-LDS.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.AzureStack.HCI.Management.Tools",
+   "identity": "Rsat.AzureStack.HCI.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.BitLocker.Recovery.Tools",
+   "identity": "Rsat.BitLocker.Recovery.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.CertificateServices.Tools",
+   "identity": "Rsat.CertificateServices.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.DHCP.Tools",
+   "identity": "Rsat.DHCP.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.Dns.Tools",
+   "identity": "Rsat.Dns.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.FailoverCluster.Management.Tools",
+   "identity": "Rsat.FailoverCluster.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.FileServices.Tools",
+   "identity": "Rsat.FileServices.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.GroupPolicy.Management.Tools",
+   "identity": "Rsat.GroupPolicy.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.IPAM.Client.Tools",
+   "identity": "Rsat.IPAM.Client.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.LLDP.Tools",
+   "identity": "Rsat.LLDP.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.NetworkController.Tools",
+   "identity": "Rsat.NetworkController.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.NetworkLoadBalancing.Tools",
+   "identity": "Rsat.NetworkLoadBalancing.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.RemoteAccess.Management.Tools",
+   "identity": "Rsat.RemoteAccess.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.RemoteDesktop.Services.Tools",
+   "identity": "Rsat.RemoteDesktop.Services.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.ServerManager.Tools",
+   "identity": "Rsat.ServerManager.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.StorageMigrationService.Management.Tools",
+   "identity": "Rsat.StorageMigrationService.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.StorageReplica.Tools",
+   "identity": "Rsat.StorageReplica.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.SystemInsights.Management.Tools",
+   "identity": "Rsat.SystemInsights.Management.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.VolumeActivation.Tools",
+   "identity": "Rsat.VolumeActivation.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Rsat.WSUS.Tools",
+   "identity": "Rsat.WSUS.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "SNMP.Client",
+   "identity": "SNMP.Client~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Tools.DeveloperMode.Core",
+   "identity": "Tools.DeveloperMode.Core~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Tools.Graphics.DirectX",
+   "identity": "Tools.Graphics.DirectX~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Tpm.TpmDiagnostics",
+   "identity": "Tpm.TpmDiagnostics~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "VBSCRIPT",
+   "identity": "VBSCRIPT~~~~",
+   "state": "Installed"
+  },
+  {
+   "name": "Windows.Desktop.EMS-SAC.Tools",
+   "identity": "Windows.Desktop.EMS-SAC.Tools~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "Windows.Kernel.LA57",
+   "identity": "Windows.Kernel.LA57~~~~0.0.1.0",
+   "state": "Installed"
+  },
+  {
+   "name": "WMI-SNMP-Provider.Client",
+   "identity": "WMI-SNMP-Provider.Client~~~~0.0.1.0",
+   "state": "Not Present"
+  },
+  {
+   "name": "XPS.Viewer",
+   "identity": "XPS.Viewer~~~~0.0.1.0",
+   "state": "Not Present"
+  }
+ ]
+}

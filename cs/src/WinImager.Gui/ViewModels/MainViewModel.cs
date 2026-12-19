@@ -58,7 +58,7 @@ public sealed class MainViewModel : ObservableObject
         Apply.OfferAdkInstall = () => _ = InstallAdkAsync(true);
         Apply.IsRunningChanged += _ => OnPropertyChanged(nameof(IsBuildRunning));
         Apply.SmokeAfterBuildChanged += v => { if (Field("smokeTest.enabled") is BoolFieldViewModel b) b.Value = v; };
-        Apps = new AppsViewModel(() => _ = ReadInventoryAsync());
+        Apps = new AppsViewModel(() => _ = ReadInventoryAsync(), ShowKnownInventory);
         Apps.Changed += MarkDirty;
 
         foreach (var g in GuiModel.Grids.Values)
@@ -239,7 +239,7 @@ public sealed class MainViewModel : ObservableObject
                         page.Sections.Add(new GridSection(gv));
                     }
                     if (def.Inventory)
-                        page.Sections.Add(new ActionsSection(new[] { new ActionViewModel("Inventar aus ISO lesen...", "ListBullet", new AsyncCommand(ReadInventoryAsync), false, "Liest Apps, Features und Funktionen aus der ISO und bietet sie zur Auswahl an") }));
+                        page.Sections.Add(new ActionsSection(new[] { new ActionViewModel("Inventar aus ISO lesen...", "ListBullet", new AsyncCommand(ReadInventoryAsync), false, "Liest Apps, Features und Funktionen aus der ISO und bietet sie zur Auswahl an"), new ActionViewModel("Aus mitgelieferter Liste wählen...", "ListBullet", new RelayCommand(ShowKnownInventory), false, "Sofort auswählen, ohne die ISO zu lesen") }));
                     break;
             }
             Pages.Add(page);
@@ -530,6 +530,15 @@ public sealed class MainViewModel : ObservableObject
         }
         catch (OperationCanceledException) { }
         catch (Exception ex) { _dlg.Show("Das Inventar konnte nicht gelesen werden:\n\n" + ex.Message, "Inventar", MessageKind.Error); }
+    }
+
+    /// <summary>Auswahl aus der mitgelieferten Liste (neuester Build), ohne ISO, ADK oder Adminrechte.</summary>
+    public void ShowKnownInventory()
+    {
+        var known = WinImager.Core.KnownInventory.All().FirstOrDefault();
+        if (known == null) { _dlg.Show("Es ist keine Liste mitgeliefert. Bitte \"Inventar aus ISO lesen...\" verwenden.", "Inventar", MessageKind.Info); return; }
+        known["edition"] = $"{known["edition"]} (Build {known["build"]}, {known["language"]}, mitgeliefert)";
+        _dlg.ShowInventory(new InventoryViewModel(WinImager.Gui.Services.ImageToolsService.ToInventory(known), names => Apps.MarkForRemoval(names), (target, other, names) => AddToLines(target, other, names)));
     }
 
     /// <summary>Namen zu einem "lines"-Feld hinzufuegen (ohne Duplikate) und aus dem Gegenfeld entfernen.</summary>
