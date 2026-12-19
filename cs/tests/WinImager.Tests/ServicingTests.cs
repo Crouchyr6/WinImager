@@ -256,6 +256,10 @@ public class DismImageToolsTests
         var tools = new ImageTools(h.Log, new ProcessRunner(h.Log), h.Dism);
         tools.ExportEditionImage(@"C:\s\install.wim", 5, @"C:\d d\pro.wim");
         Assert.Contains("/Export-Image /SourceImageFile:C:\\s\\install.wim /SourceIndex:5 /DestinationImageFile:\"C:\\d d\\pro.wim\" /Compress:max /CheckIntegrity", h.Calls[0]);
+        // Wegwerf-WIM fürs Inventar: schnell und ohne Prüfung
+        tools.ExportEditionImage(@"C:\s\install.esd", 5, @"C:\t\inv.wim", temporary: true);
+        Assert.Contains("/Compress:fast", h.Calls[1]);
+        Assert.DoesNotContain("/CheckIntegrity", h.Calls[1]);
         Assert.Equal(@"""C:\a b""", ImageTools.BuildRobocopyArgs(@"C:\a b\", @"D:\x\")[0]);
         Assert.Equal(@"D:\x", ImageTools.BuildRobocopyArgs(@"C:\a b\", @"D:\x\")[1]);
         Assert.Contains("install.esd", ImageTools.BuildRobocopyArgs("a", "b"));
