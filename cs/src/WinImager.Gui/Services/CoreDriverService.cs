@@ -59,7 +59,7 @@ public sealed class CoreDriverService : IDriverService
                 var code = h.StatusCode is { } sc ? $" (HTTP {(int)sc})" : "";
                 return $"{action}: Der Hersteller-Server ist nicht erreichbar oder hat die Anfrage abgelehnt{code}. Bitte Internetverbindung, Proxy und Firewall prüfen.\n\nDetails: {h.Message}";
             case UnauthorizedAccessException: return $"{action}: Zugriff verweigert. Bitte als Administrator starten und prüfen, dass der Treiber-Stammordner beschreibbar ist.\n\nDetails: {ex.Message}";
-            case PlatformNotSupportedException: return $"{action}: Diese Funktion ist nur unter Windows verfügbar.";
+            case PlatformNotSupportedException: return OperatingSystem.IsWindows() ? $"{action}: Die Windows-Komponente für diese Funktion (z. B. WMI) steht nicht zur Verfügung.\n\nDetails: {ex.Message}" : $"{action}: Diese Funktion ist nur unter Windows verfügbar.";
             case DirectoryNotFoundException or FileNotFoundException: return $"{action}: Datei oder Ordner nicht gefunden.\n\nDetails: {ex.Message}";
             case InvalidDataException or InvalidOperationException or ArgumentException or NotSupportedException: return $"{action}: {ex.Message}";
             case IOException: return $"{action}: Dateizugriff fehlgeschlagen (Speicherplatz, gesperrte Datei oder Pfad zu lang?).\n\nDetails: {ex.Message}";
