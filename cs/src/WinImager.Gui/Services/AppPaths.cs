@@ -32,6 +32,8 @@ public static class AppPaths
     /// <summary>Kleine Zustandsdatei der GUI (zuletzt benutztes Preset), pro Benutzer.</summary>
     public static string StepTimesFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinImager", "step-times.json");
     public static string StateFile => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinImager", "gui-state.json");
+    /// <summary>Temporäre Dateien und Zwischenspeicher des Inventars: lokal, nie im (evtl. synchronisierten) Arbeitsverzeichnis.</summary>
+    public static string InventoryDir => Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "WinImager", "inventory");
     public static string ConfigDir => Path.Combine(Root, "config");
 
     public static string Resolve(string? path)

@@ -52,6 +52,14 @@ public sealed class ImageToolsService : IImageToolsService
         if (!File.Exists(iso)) throw new FileNotFoundException($"Die Windows-ISO wurde nicht gefunden: {iso}");
         ConfigStore.ProjectRoot = AppPaths.Root;
 
+        // Schon einmal gelesen? Dann ohne DISM aus dem Zwischenspeicher (gilt, solange die ISO unverändert ist).
+        var edition = config.Str("source.edition");
+        var cacheDir = Path.Combine(AppPaths.InventoryDir, "cache");
+        var isoInfo = new FileInfo(iso);
+        var cacheKey = InventoryCache.Key(iso, isoInfo.Length, isoInfo.LastWriteTimeUtc, edition, typeof(ImageCustomizer).Assembly.GetName().Version?.ToString() ?? "");
+        var cached = InventoryCache.Load(cacheDir, cacheKey);
+        if (cached != null) return ToInventory(cached);
+
         var log = new BuildLog();
         try { var logRoot = AppPaths.Resolve(config.Str("paths.logDir", "logs")); if (logRoot.Length > 0) log.Initialize(logRoot, LogLevel.Info, "inventory"); } catch { /* Log ist optional */ }
         var runner = new ProcessRunner(log);
@@ -60,18 +68,23 @@ public sealed class ImageToolsService : IImageToolsService
         var dism = new DismTool(log, runner, tools) { Cancellation = ct };
         var images = new ImageTools(log, runner, dism);
         var custom = new ImageCustomizer(log, dism);
-        var work = AppPaths.Resolve(config.Str("paths.workDir", "work"));
-        var mount = Path.Combine(work.Length > 0 ? work : Path.Combine(AppPaths.Root, "work"), "mount_inv");
+        // Bewusst nicht im Arbeitsverzeichnis: das kann in einem synchronisierten Ordner (OneDrive) liegen.
+        var mount = Path.Combine(AppPaths.InventoryDir, "mount_inv");
         string? tempWim = null;
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(mount)!);
             dism.Invoke(new[] { "/Cleanup-Wim" }, "Cleanup-Wim", new[] { 0, 1 });   // verwaiste Mounts frueherer Laeufe
+            if (Directory.Exists(mount) && Directory.EnumerateFileSystemEntries(mount).Any())
+            {
+                // Rest eines abgebrochenen Laufs, womöglich noch eingehängt: erst verwerfen, dann löschen.
+                try { dism.Invoke(new[] { "/Unmount-Image", ProcessRunner.Option("/MountDir", mount), "/Discard" }, "Unmount-Image (Aufräumen)"); }
+                catch (Exception ex) when (ex is not OperationCanceledException) { log.Warn($"Alter Inventar-Mount ließ sich nicht verwerfen: {ex.Message}"); }
+            }
             if (Directory.Exists(mount)) Directory.Delete(mount, true);
             ct.ThrowIfCancellationRequested();
             var media = images.MountIso(iso);
             var wim = ImageTools.GetSourceWimFile(media) ?? throw new InvalidOperationException("In der ISO wurde keine install.wim/install.esd gefunden.");
-            var edition = config.Str("source.edition");
             var ed = ImageTools.FindEditionIndex(images.GetWimImages(wim), edition);
             var mountIndex = ed.Index;
             if (wim.EndsWith(".esd", StringComparison.OrdinalIgnoreCase))
@@ -79,13 +92,15 @@ public sealed class ImageToolsService : IImageToolsService
                 // Eine ESD lässt sich nicht einhängen: die gewählte Edition wird automatisch in eine temporäre WIM exportiert.
                 log.Info($"Die ISO enthält eine install.esd; '{ed.Name}' wird für das Inventar in eine temporäre WIM umgewandelt (dauert einige Minuten).");
                 tempWim = Path.Combine(Path.GetDirectoryName(mount)!, "inventar_tmp.wim");
-                images.ExportEditionImage(wim, ed.Index, tempWim);
+                images.ExportEditionImage(wim, ed.Index, tempWim, temporary: true);
                 wim = tempWim; mountIndex = 1;
             }
             log.Info($"Lese Inventar aus '{ed.Name}' (Index {mountIndex}), schreibgeschützt.");
             dism.MountWim(wim, mountIndex, mount, readOnly: true);
             var inv = custom.GetImageInventory(mount);
-            return new ImageInventory(ed.Name, Items(inv, "apps", withState: false), Items(inv, "features", withState: true), Items(inv, "capabilities", withState: true));
+            inv["edition"] = ed.Name;
+            InventoryCache.Save(cacheDir, cacheKey, inv);
+            return ToInventory(inv);
         }
         finally
         {
@@ -97,6 +112,9 @@ public sealed class ImageToolsService : IImageToolsService
             try { if (Directory.Exists(mount) && !Directory.EnumerateFileSystemEntries(mount).Any()) Directory.Delete(mount); } catch { }
         }
     }, ct);
+
+    static ImageInventory ToInventory(System.Text.Json.Nodes.JsonObject inv)
+        => new(inv["edition"]?.ToString() ?? "", Items(inv, "apps", withState: false), Items(inv, "features", withState: true), Items(inv, "capabilities", withState: true));
 
     static IReadOnlyList<InventoryItem> Items(System.Text.Json.Nodes.JsonObject inv, string key, bool withState)
         => (inv[key] as System.Text.Json.Nodes.JsonArray ?? new System.Text.Json.Nodes.JsonArray())

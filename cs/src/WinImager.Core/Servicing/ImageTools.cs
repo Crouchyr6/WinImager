@@ -195,13 +195,16 @@ public sealed class ImageTools
         foreach (var d in src.EnumerateDirectories()) CopyTree(d, new DirectoryInfo(Path.Combine(dst.FullName, d.Name)));
     }
 
-    public void ExportEditionImage(string sourceWim, int index, string destinationWim)
+    /// <summary>temporary: für eine Wegwerf-WIM (Inventar) schnell komprimieren und ohne Integritätsprüfung exportieren.</summary>
+    public void ExportEditionImage(string sourceWim, int index, string destinationWim, bool temporary = false)
     {
         if (File.Exists(destinationWim)) File.Delete(destinationWim);
-        _dism.Invoke(new[]
+        var args = new List<string>
         {
             "/Export-Image", ProcessRunner.Option("/SourceImageFile", sourceWim), $"/SourceIndex:{index}",
-            ProcessRunner.Option("/DestinationImageFile", destinationWim), "/Compress:max", "/CheckIntegrity"
-        }, "Export-Image (Pro)");
+            ProcessRunner.Option("/DestinationImageFile", destinationWim), temporary ? "/Compress:fast" : "/Compress:max"
+        };
+        if (!temporary) args.Add("/CheckIntegrity");
+        _dism.Invoke(args, "Export-Image (Pro)");
     }
 }
