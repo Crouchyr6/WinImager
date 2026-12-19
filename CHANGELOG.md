@@ -5,6 +5,11 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.0.5] – 2026-12-19
+
+### Geändert
+- *Inventar aus ISO lesen* zeigt die Liste, sobald sie gelesen ist; das Image wird danach im Hintergrund verworfen (vorher mehrere Minuten Wartezeit). Solange das läuft, lässt sich kein Build starten. Das Image wird mit `/Optimize` eingehängt. Noch nicht unter Windows gemessen.
+
 ## [1.0.4] – 2026-12-19
 
 ### Hinzugefügt
@@ -50,6 +55,7 @@ Erste öffentliche Version.
 - Optionaler Hyper-V-Smoke-Test der fertigen ISO.
 - Installer (Inno Setup) und portable ZIP, Update-Prüfung mit SHA-256-Prüfung des Installers, Logo.
 
-[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.4...HEAD
+[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.5...HEAD
+[1.0.5]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.5
 [1.0.4]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.4
 [1.0.3]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.3

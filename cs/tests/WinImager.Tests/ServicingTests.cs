@@ -282,6 +282,9 @@ public class DismImageToolsTests
             var ex = Assert.Throws<InvalidOperationException>(() => h.Dism.MountWim("x.wim", 5, dir));
             Assert.Contains("Mount-Verzeichnis ist nicht leer", ex.Message);
             bool cleared = false;
+            var opt = ServicingFixtures.TempDir("mnt-");
+            h.Dism.MountWim("x.wim", 5, opt, readOnly: true, optimize: true);
+            Assert.Contains("/ReadOnly /Optimize", h.Calls[^1]);
             h.Dism.DismountAll(() => cleared = true);
             Assert.True(cleared);
             Assert.Empty(h.Dism.TrackedMounts);

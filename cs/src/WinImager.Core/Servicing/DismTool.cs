@@ -244,7 +244,7 @@ public sealed class DismTool
 
     // ---------- Mount-Verwaltung ----------
 
-    public void MountWim(string wimPath, int index, string mountDir, bool readOnly = false)
+    public void MountWim(string wimPath, int index, string mountDir, bool readOnly = false, bool optimize = false)
     {
         if (Directory.Exists(mountDir) || File.Exists(mountDir))
         {
@@ -254,6 +254,7 @@ public sealed class DismTool
         else Directory.CreateDirectory(mountDir);
         var args = new List<string> { "/Mount-Image", ProcessRunner.Option("/ImageFile", wimPath), $"/Index:{index}", ProcessRunner.Option("/MountDir", mountDir) };
         if (readOnly) args.Add("/ReadOnly");
+        if (optimize) args.Add("/Optimize");
         Invoke(args, "Mount-Image");
         lock (_lock) _trackedMounts.Add(mountDir);
     }

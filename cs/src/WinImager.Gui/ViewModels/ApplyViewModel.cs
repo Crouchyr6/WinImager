@@ -113,6 +113,7 @@ public sealed class ApplyViewModel : ObservableObject
     void Start(RunMode mode)
     {
         if (_runner.IsRunning) { _dlg.Show("Es läuft bereits ein Vorgang.", "WinImager ISO Builder", MessageKind.Warning); return; }
+        if (WinImager.Gui.Services.ImageToolsService.InventoryBusy) { _dlg.Show("Das Image vom Inventar wird noch im Hintergrund aufgeräumt. Bitte in ein paar Minuten erneut starten.", "WinImager ISO Builder", MessageKind.Warning); return; }
         var cfg = _validConfig();
         if (cfg == null) return;
         if (mode == RunMode.Build &&

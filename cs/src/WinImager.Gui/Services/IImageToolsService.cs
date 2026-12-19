@@ -22,6 +22,12 @@ public interface IImageToolsService
 public sealed class ImageToolsService : IImageToolsService
 {
     /// <summary>Verdrahtet mit WinImager.Core.IsoDetector: erkennt Windows- und Sprach-/FoD-ISO am Inhalt (haengt ISOs kurz ein, braucht Administratorrechte).</summary>
+    // Hält Lesen und Aufräumen des Inventars zusammen: solange belegt, ist das Image noch eingehängt.
+    static readonly SemaphoreSlim InventoryGate = new(1, 1);
+
+    /// <summary>true, solange das Inventar gelesen oder sein Image noch im Hintergrund verworfen wird.</summary>
+    public static bool InventoryBusy => InventoryGate.CurrentCount == 0;
+
     public Task<IsoDetection> DetectIsosAsync(WinImagerConfig config, CancellationToken ct) => Task.Run(() =>
     {
         if (!AppPaths.IsAdministrator())
@@ -35,7 +41,11 @@ public sealed class ImageToolsService : IImageToolsService
         var images = new ImageTools(log, runner, dism);
         var lang = new LanguageTools(log, dism, images, runner);
         var det = new IsoDetector(log, images, lang, dism);
-        var res = det.Detect(work, AppPaths.Root);
+        // Nicht während des Aufräumens: sonst würde dort die ISO unter der Erkennung ausgehängt.
+        InventoryGate.Wait(ct);
+        IsoDetectResult res;
+        try { res = det.Detect(work, AppPaths.Root); }
+        finally { InventoryGate.Release(); }
         var msgs = IsoDetector.SetDetectedPaths(work, res, AppPaths.Root);
         return new IsoDetection(res.Windows != null ? work.Str("source.isoPath") : null, res.LanguagePack != null ? work.Str("languages.lpFodIsoPath") : null, msgs, res.Warnings);
     }, ct);
@@ -60,6 +70,11 @@ public sealed class ImageToolsService : IImageToolsService
         var cached = InventoryCache.Load(cacheDir, cacheKey);
         if (cached != null) return ToInventory(cached);
 
+        // Das Aufräumen eines vorigen Laufs kann noch laufen.
+        InventoryGate.Wait(ct);
+        var cleanupStarted = false;
+        try
+        {
         var log = new BuildLog();
         try { var logRoot = AppPaths.Resolve(config.Str("paths.logDir", "logs")); if (logRoot.Length > 0) log.Initialize(logRoot, LogLevel.Info, "inventory"); } catch { /* Log ist optional */ }
         var runner = new ProcessRunner(log);
@@ -71,6 +86,17 @@ public sealed class ImageToolsService : IImageToolsService
         // Bewusst nicht im Arbeitsverzeichnis: das kann in einem synchronisierten Ordner (OneDrive) liegen.
         var mount = Path.Combine(AppPaths.InventoryDir, "mount_inv");
         string? tempWim = null;
+
+        void Cleanup()
+        {
+            // Aufraeumen auch nach Abbruch: Abbruchtoken zuruecksetzen, sonst wuerde der Aufraeumaufruf sofort beendet.
+            dism.Cancellation = CancellationToken.None;
+            try { dism.DismountAll(); } catch { /* Cleanup ist best effort, Fehler stehen im Log */ }
+            try { images.DismountAllIsos(); } catch { }
+            try { if (tempWim != null && File.Exists(tempWim)) File.Delete(tempWim); } catch { }
+            try { if (Directory.Exists(mount) && !Directory.EnumerateFileSystemEntries(mount).Any()) Directory.Delete(mount); } catch { }
+            InventoryGate.Release();
+        }
         try
         {
             Directory.CreateDirectory(Path.GetDirectoryName(mount)!);
@@ -96,7 +122,7 @@ public sealed class ImageToolsService : IImageToolsService
                 wim = tempWim; mountIndex = 1;
             }
             log.Info($"Lese Inventar aus '{ed.Name}' (Index {mountIndex}), schreibgeschützt.");
-            dism.MountWim(wim, mountIndex, mount, readOnly: true);
+            dism.MountWim(wim, mountIndex, mount, readOnly: true, optimize: true);
             var inv = custom.GetImageInventory(mount);
             inv["edition"] = ed.Name;
             InventoryCache.Save(cacheDir, cacheKey, inv);
@@ -104,13 +130,12 @@ public sealed class ImageToolsService : IImageToolsService
         }
         finally
         {
-            // Aufraeumen auch nach Abbruch: Abbruchtoken zuruecksetzen, sonst wuerde der Aufraeumaufruf sofort beendet.
-            dism.Cancellation = CancellationToken.None;
-            try { dism.DismountAll(); } catch { /* Cleanup ist best effort, Fehler stehen im Log */ }
-            try { images.DismountAllIsos(); } catch { }
-            try { if (tempWim != null && File.Exists(tempWim)) File.Delete(tempWim); } catch { }
-            try { if (Directory.Exists(mount) && !Directory.EnumerateFileSystemEntries(mount).Any()) Directory.Delete(mount); } catch { }
+            // Das Verwerfen des Images dauert Minuten: im Hintergrund, damit die Liste sofort erscheint.
+            cleanupStarted = true;
+            _ = Task.Run(Cleanup);
         }
+        }
+        finally { if (!cleanupStarted) InventoryGate.Release(); }
     }, ct);
 
     static ImageInventory ToInventory(System.Text.Json.Nodes.JsonObject inv)
