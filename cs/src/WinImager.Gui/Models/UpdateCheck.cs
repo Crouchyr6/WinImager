@@ -68,7 +68,9 @@ public static class UpdateCheck
     public static async Task<UpdateOffer?> CheckAsync(HttpClient http, Version current, CancellationToken ct)
     {
         using var resp = await http.GetAsync(LatestApiUrl, ct).ConfigureAwait(false);
-        if (!resp.IsSuccessStatusCode) return null;   // 404: noch kein Release veröffentlicht
+        // Ohne Antwort ist unbekannt, ob die Version aktuell ist: als Fehler melden statt "aktuell" (beim Start wird er ignoriert).
+        if (resp.StatusCode == System.Net.HttpStatusCode.NotFound) throw new InvalidOperationException("Auf GitHub ist noch kein reguläres Release veröffentlicht (Vorabversionen zählen nicht).");
+        resp.EnsureSuccessStatusCode();
         return Parse(await resp.Content.ReadAsStringAsync(ct).ConfigureAwait(false), current);
     }
 

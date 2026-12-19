@@ -5,6 +5,8 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 
 ## [Unreleased]
 
+## [1.0.4] – 2026-12-19
+
 ### Hinzugefügt
 - Option `iso.secureBoot2023` (Standard aus, GUI: Seite *ISO*, erweiterte Einstellung): übernimmt aus der `boot.wim` die Startdateien mit Zertifikat „Windows UEFI CA 2023“ ins Medium (`bootmgfw_EX.efi` → `efi\boot\bootx64.efi`, `bootmgr_EX.efi` → `bootmgr.efi`, Fonts, `boot.stl`) und baut die ISO mit `efisys_(noprompt_)EX.bin`, wie Microsofts `Make2023BootableMedia.ps1` (KB5053484). Hintergrund: Die Microsoft-Zertifikate von 2011 laufen ab Juni 2026 aus. **Achtung:** Geräte ohne das 2023er-Zertifikat in der Firmware starten so ein Medium mit aktivem Secure Boot nicht. Die Quell-ISO braucht Stand 2024-04 oder neuer, sonst bricht der Build mit klarer Meldung ab. Noch nicht unter Windows getestet.
 - ISO bootfähig auf einen USB-Stick schreiben: GUI-Aktion *ISO auf USB-Stick schreiben…* (Seiten *ISO* und *Anwenden*, schlägt die neueste ISO vor) und Kommandozeile `--list-usb` / `--write-usb <Nr> --iso <Pfad> [--yes]`. Stick wird per `diskpart` gelöscht (MBR, aktive FAT32-Partition bis 32 GB), der ISO-Inhalt kopiert, eine `install.wim` über 4 GB mit DISM in `.swm` geteilt und der BIOS-Bootsektor gesetzt (`bootsect /nt60`). Nur Datenträger mit Anschluss USB (ca. 8–512 GB), nie Start-/Systemplatte und nie der Datenträger, auf dem die ISO liegt; Nummer, Kennung und Größe des Sticks werden direkt vor dem Löschen erneut geprüft. Die Sicherheitsabfrage zeigt die vorhandenen Partitionen; bei großen oder belegten Datenträgern kommt eine zweite Abfrage (in der Kommandozeile ist `--yes` dann gesperrt). Am Ende wird geprüft, ob alle Setup-Dateien auf dem Stick sind. Werte (Pfade, Datenträgerkennung) werden Base64-kodiert in die erzeugten PowerShell-Skripte eingebettet, damit Sonderzeichen wie typografische Hochkommas weder Fehler noch eingeschleusten Code verursachen; die Datenträgerliste kommt Base64-kodiert zurück (unabhängig von der Konsolen-Codepage). Noch nicht unter Windows getestet.
@@ -25,6 +27,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Test-Pakete aktualisiert (xunit 2.9, aktuelles Microsoft.NET.Test.Sdk 17.x).
 
 ### Behoben
+- Die Update-Prüfung meldete „Du hast die aktuelle Version“, auch wenn GitHub gar kein reguläres Release lieferte oder die Abfrage abgelehnt wurde. Sie zeigt jetzt den Fehler.
 - Geräteerkennung (und Treiber-Export) meldeten unter Windows „nur unter Windows verfügbar“: `System.Management` 11.0.1 (Dependabot) liefert für net8.0 nur einen Platzhalter. Zurück auf 8.0.0, Dependabot ignoriert Major-Updates dieses Pakets; die Meldung nennt unter Windows jetzt die Einzelheiten.
 - Die Nachinstallation (Programme, Aufräumaufgabe für das temporäre Konto, Löschen der Unattend-Reste mit Kennwörtern) lief nicht, wenn Windows mit einem OEM-Produktschlüssel installiert wurde: Windows überspringt `SetupComplete.cmd` dann (außer bei Enterprise). Die Unattend startet das Skript jetzt zusätzlich bei der ersten Anmeldung (`FirstLogonCommands`); eine Erledigt-Marke (`C:\ProgramData\WinImager\postsetup.done`) verhindert einen doppelten Lauf.
 - „Sofort abbrechen“ in der Oberfläche ließ eingehängte Images, ISOs und Registry-Hives zurück (`dism /Cleanup-Wim` entfernt nur beschädigte Mounts), sodass der nächste Build scheitern konnte. Jetzt räumt die Oberfläche nach dem Beenden mit `--recover` auf und meldet das Ende erst danach; jeder Build räumt zudem beim Start Reste früherer Läufe auf und bricht ab, statt ein noch eingehängtes Image-Verzeichnis zu löschen.
@@ -47,5 +50,6 @@ Erste öffentliche Version.
 - Optionaler Hyper-V-Smoke-Test der fertigen ISO.
 - Installer (Inno Setup) und portable ZIP, Update-Prüfung mit SHA-256-Prüfung des Installers, Logo.
 
-[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.3...HEAD
+[Unreleased]: https://github.com/Crouchyr6/WinImager/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.4
 [1.0.3]: https://github.com/Crouchyr6/WinImager/releases/tag/v1.0.3

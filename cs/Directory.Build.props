@@ -1,7 +1,7 @@
 <Project>
   <!-- Gemeinsame Metadaten für alle Projekte (Version wird in der Exe und im Fenstertitel angezeigt). -->
   <PropertyGroup>
-    <Version>1.0.3</Version>
+    <Version>1.0.4</Version>
     <Product>WinImager ISO Builder</Product>
     <Company>WinImager contributors</Company>
     <!-- Nur deutsche Sprachressourcen mitliefern (WPF bringt sonst ~13 Sprachen mit; Oberfläche ist deutsch). -->
