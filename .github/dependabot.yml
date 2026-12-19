@@ -5,6 +5,10 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 3
+    ignore:
+      # 10.x/11.x enthalten fuer net8.0 nur einen Platzhalter (Geraeteerkennung wirft PlatformNotSupportedException).
+      - dependency-name: "System.Management"
+        update-types: ["version-update:semver-major"]
     groups:
       nuget:
         patterns:

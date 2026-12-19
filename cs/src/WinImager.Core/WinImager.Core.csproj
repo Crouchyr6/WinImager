@@ -7,8 +7,9 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- WMI-Geraeteerkennung (Drivers/WmiDeviceInfoSource.cs). Kompiliert auf allen Plattformen; Aufrufe sind per OperatingSystem.IsWindows() geschuetzt. -->
-    <PackageReference Include="System.Management" Version="11.0.1" />
+    <!-- WMI-Geraeteerkennung (Drivers/WmiDeviceInfoSource.cs). Kompiliert auf allen Plattformen; Aufrufe sind per OperatingSystem.IsWindows() geschuetzt.
+         NICHT auf 10.x/11.x anheben: Fuer net8.0 liefern diese Versionen nur einen Platzhalter, der immer PlatformNotSupportedException wirft. -->
+    <PackageReference Include="System.Management" Version="8.0.0" />
   </ItemGroup>
 
   <ItemGroup>

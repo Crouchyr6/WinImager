@@ -24,6 +24,7 @@ Das Format folgt [Keep a Changelog](https://keepachangelog.com/de/1.1.0/), die V
 - Test-Pakete aktualisiert (xunit 2.9, aktuelles Microsoft.NET.Test.Sdk 17.x).
 
 ### Behoben
+- Geräteerkennung (und Treiber-Export) meldeten unter Windows „nur unter Windows verfügbar“: `System.Management` 11.0.1 (Dependabot) liefert für net8.0 nur einen Platzhalter. Zurück auf 8.0.0, Dependabot ignoriert Major-Updates dieses Pakets; die Meldung nennt unter Windows jetzt die Einzelheiten.
 - Die Nachinstallation (Programme, Aufräumaufgabe für das temporäre Konto, Löschen der Unattend-Reste mit Kennwörtern) lief nicht, wenn Windows mit einem OEM-Produktschlüssel installiert wurde: Windows überspringt `SetupComplete.cmd` dann (außer bei Enterprise). Die Unattend startet das Skript jetzt zusätzlich bei der ersten Anmeldung (`FirstLogonCommands`); eine Erledigt-Marke (`C:\ProgramData\WinImager\postsetup.done`) verhindert einen doppelten Lauf.
 - „Sofort abbrechen“ in der Oberfläche ließ eingehängte Images, ISOs und Registry-Hives zurück (`dism /Cleanup-Wim` entfernt nur beschädigte Mounts), sodass der nächste Build scheitern konnte. Jetzt räumt die Oberfläche nach dem Beenden mit `--recover` auf und meldet das Ende erst danach; jeder Build räumt zudem beim Start Reste früherer Läufe auf und bricht ab, statt ein noch eingehängtes Image-Verzeichnis zu löschen.
 
